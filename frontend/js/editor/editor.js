@@ -361,6 +361,9 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
         case "remove-item":
           node[key].splice(index, 1);
           break;
+        case "remove-last":
+          node[key].pop();
+          break;
         case "toggle-amp": {
           const arg = node.args[index];
           node.args[index] = arg.type === "un" && arg.op === "&" ? arg.expr : { type: "un", id: crypto.randomUUID(), op: "&", expr: arg };

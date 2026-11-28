@@ -1,6 +1,7 @@
 /** Layer 1 (pages): user profile with editable name and bio. */
 import { bindValidation, setAlert, withBusy } from "../components/form.js";
 import { icon } from "../components/icons.js";
+import { openIncidentModal } from "../components/incident-modal.js";
 import { toast } from "../components/toast.js";
 import { Avatar } from "../components/ui.js";
 import { MASCOT, ROUTES } from "../config/constants.js";
@@ -26,9 +27,13 @@ export async function initProfilePage() {
           <p>${roleLabel(user.role)} · ${center?.name ?? t("profile.noCenter")}</p>
         </div>
       </div>
-      <a class="btn btn--outline" href="${ROUTES.classrooms}">${icon("classroom")} ${t("nav.classrooms")}</a>
+      <div class="btn-row">
+        <a class="btn btn--outline" href="${ROUTES.classrooms}">${icon("classroom")} ${t("nav.classrooms")}</a>
+        ${user.role === "admin" ? "" : html`<button type="button" class="btn btn--emergency" data-emergency>${icon("alert")} ${t("nav.reportIncident")}</button>`}
+      </div>
     </div>`,
   );
+  qs("[data-emergency]")?.addEventListener("click", () => openIncidentModal());
 
   render(
     qs("#app-content"),

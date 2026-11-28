@@ -1,6 +1,7 @@
 /** Layer 1 (pages): sign in. */
 import { bindValidation, setAlert, wirePasswordToggles, withBusy } from "../components/form.js";
 import { toast } from "../components/toast.js";
+import { icon } from "../components/icons.js";
 import { Avatar } from "../components/ui.js";
 import { t } from "../i18n/index.js";
 import { errorMessage, getCurrentUser, homeFor, login, safeNextUrl } from "../services/auth.service.js";
@@ -59,7 +60,12 @@ export function initLoginPage() {
         ${Avatar(a)}
         <div><strong>${a.name}</strong><span>${t(a.roleKey)} · ${a.center}</span></div>
       </button>`,
-    )}`,
+    )}
+    <div class="live-pair" data-tour="live-pair">
+      <strong>${icon("live")} ${t("login.livePairTitle")}</strong>
+      <p>${t("login.livePairText")}</p>
+      <p class="small muted">${t("login.historyText")}</p>
+    </div>`,
   );
 
   list.addEventListener("click", (event) => {

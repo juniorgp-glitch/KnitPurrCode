@@ -50,7 +50,6 @@ export function mountFooter(container) {
             <ul>
               <li><button type="button" class="footer__link-button" data-action="tutorial">${t("footer.tutorial")}</button></li>
               <li><button type="button" class="footer__link-button" data-action="chat">${t("footer.askMichi")}</button></li>
-              <li><a href="https://github.com/juniorgp-glitch/KnitPurrCode" target="_blank" rel="noopener noreferrer">${t("footer.github")}</a></li>
             </ul>
           </div>
         </div>

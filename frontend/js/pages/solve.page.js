@@ -87,10 +87,11 @@ export async function initSolvePage() {
       </div>
       <div class="solve-header__meta">${exercise ? LevelBadge(exercise.level) : ""}</div>
       <div class="solve-header__actions">
+        <button type="button" class="btn btn--ghost btn--icon" data-action="tutorial" aria-label="${t("nav.tutorialAria")}" title="${t("nav.tutorial")}">${icon("play")}</button>
         <button type="button" class="btn btn--ghost btn--icon" data-toggle="brief" aria-controls="solve-brief" aria-expanded="true" title="${t("solve.toggleBrief")}" aria-label="${t("solve.toggleBrief")}">${icon("sidebar")}</button>
         ${LanguageSelect({ id: "solve-lang" })}
         ${ThemeToggle()}
-        <button type="button" class="btn btn--ghost btn--icon solve-header__michi" data-toggle="tutor" aria-controls="solve-tutor" aria-expanded="false" title="${t("michi.open")}" aria-label="${t("michi.open")}"><img src="${MASCOT.face.normal}" alt="" width="26" height="26"></button>
+        <button type="button" class="btn btn--ghost btn--icon solve-header__michi" data-toggle="tutor" aria-controls="solve-tutor" aria-expanded="false" title="${t("michi.open")}" aria-label="${t("michi.open")}"><img src="${MASCOT.face.normal}" alt="" width="26" height="26"><span class="chat-bubble chat-bubble--corner" aria-hidden="true">${t("faq.bubbleShort")}</span></button>
         <div class="solve-header__account"></div>
       </div>
     </header>

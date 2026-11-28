@@ -153,3 +153,51 @@
 .color-swatch input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
 .color-swatch:has(input:checked) { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--brand-teal); }
 .color-swatch:has(input:focus-visible) { outline: 2px solid var(--brand-teal); outline-offset: 4px; }
+
+/* ── Loading: a yarn ball rolling back and forth along its thread ── */
+.yarn-roller { position: relative; width: min(13rem, 70vw); height: 2.6rem; margin: 0.25rem auto; }
+.yarn-roller__thread {
+  position: absolute;
+  left: 0.6rem;
+  right: 0.6rem;
+  bottom: 0.25rem;
+  height: 3px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, var(--brand-sky) 0 7px, transparent 7px 11px);
+  opacity: 0.8;
+}
+.yarn-roller__ball {
+  position: absolute;
+  left: 0;
+  bottom: 0.25rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  animation: yarn-roll 1.9s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+.yarn-roller__ball svg { width: 100%; height: 100%; overflow: visible; animation: yarn-turn 1.9s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+.yarn-roller__ball circle { fill: var(--brand-sky); stroke: #2f6f79; stroke-width: 2.5; }
+.yarn-roller__ball path { stroke: #2f6f79; opacity: 0.7; }
+@keyframes yarn-roll { from { transform: translateX(0); } to { transform: translateX(calc(min(13rem, 70vw) - 2.2rem)); } }
+@keyframes yarn-turn { from { transform: rotate(0deg); } to { transform: rotate(540deg); } }
+
+/* Full-screen loading screen (logout, navigation) */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-toast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: var(--bg);
+  opacity: 0;
+  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.loading-screen.is-visible { opacity: 1; }
+.loading-screen__card { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; transform: translateY(10px); transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+.loading-screen.is-visible .loading-screen__card { transform: none; }
+.loading-screen__cat { width: min(11rem, 45vw); height: auto; }
+.loading-screen__text { margin: 0; font-weight: 700; color: var(--text-muted); }
+@media (prefers-reduced-motion: reduce) {
+  .yarn-roller__ball, .yarn-roller__ball svg { animation-duration: 4s; }
+}

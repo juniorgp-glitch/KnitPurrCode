@@ -5,11 +5,9 @@ import { getCurrentUser, logout, onAuthChange, roleLabel } from "../services/aut
 import { fromHtml, html, qs, qsa } from "../utils/dom.js";
 import { icon } from "./icons.js";
 import { openIncidentModal } from "./incident-modal.js";
-import { toast } from "./toast.js";
 import { Avatar } from "./ui.js";
 import { UserName } from "./user-name.js";
-
-const PRIVATE_PAGES = ["classrooms", "classroom", "profile", "settings", "solve", "admin"];
+import { navigateWithLoader } from "./yarn-loader.js";
 
 function AccountArea(user, { compact }) {
   if (!user) {
@@ -33,8 +31,8 @@ function AccountArea(user, { compact }) {
           ? html`<a class="dropdown__item" role="menuitem" href="${ROUTES.admin}">${icon("shield")} ${t("nav.admin")}</a>`
           : html`<a class="dropdown__item" role="menuitem" href="${ROUTES.classrooms}">${icon("classroom")} ${t("nav.classrooms")}</a>`}
         <a class="dropdown__item" role="menuitem" href="${ROUTES.profile}">${icon("user")} ${t("nav.profile")}</a>
+        ${user.role === "admin" ? "" : html`<button type="button" class="dropdown__item dropdown__item--emergency" role="menuitem" data-incident>${icon("alert")} ${t("nav.reportIncident")}</button>`}
         <a class="dropdown__item" role="menuitem" href="${ROUTES.settings}">${icon("settings")} ${t("nav.settings")}</a>
-        ${user.role === "admin" ? "" : html`<button type="button" class="dropdown__item" role="menuitem" data-incident>${icon("flag")} ${t("nav.reportIncident")}</button>`}
         <div class="dropdown__divider" role="separator"></div>
         <button type="button" class="dropdown__item dropdown__item--danger" role="menuitem" data-logout>${icon("logout")} ${t("nav.logout")}</button>
       </div>
@@ -84,9 +82,9 @@ function wire(root) {
   });
 
   qs("[data-logout]", menu).addEventListener("click", () => {
+    setOpen(false);
     logout();
-    toast(t("nav.loggedOut"));
-    if (PRIVATE_PAGES.includes(document.body.dataset.page)) setTimeout(() => location.assign(ROUTES.home), 600);
+    navigateWithLoader(ROUTES.home, t("nav.loggingOut"));
   });
 }
 

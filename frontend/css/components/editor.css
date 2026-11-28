@@ -520,13 +520,16 @@ body.kb-dragging * { cursor: grabbing !important; user-select: none; }
   .kb-slot, .kb.is-live > .kb-c__head, .kb.is-live { transition: none; animation: none; }
 }
 
-/* ══ Yarn skin ══════════════════════════════════════════════════════════════
-   Blocks are strands of yarn, not puzzle pieces: a twisted, rounded strand in the
-   category colour, a little yarn ball where you grab it and a loose thread at the end.
-   C-shaped blocks are a strand that loops around its contents. */
+/* ══ Yarn silhouette skin ═══════════════════════════════════════════════════
+   A block is not a filled piece: it is an outline drawn with a twisted strand of yarn in the
+   category colour, around a soft tint of that colour. A small yarn ball is the handle and a loose
+   thread trails from the end. Loops are a strand that wraps around their contents.
+   Text uses the theme's text colour, so it stays legible in light and dark themes. */
 .kb {
-  --twist: repeating-linear-gradient(118deg, rgba(255, 255, 255, 0.30) 0 2px, transparent 2px 7px),
-    repeating-linear-gradient(62deg, rgba(0, 0, 0, 0.08) 0 1.5px, transparent 1.5px 8px);
+  --tint: color-mix(in srgb, var(--c, #d9d2c7) 17%, var(--surface));
+  --strand-twist: repeating-linear-gradient(118deg, rgba(255, 255, 255, 0.45) 0 2px, rgba(255, 255, 255, 0) 2px 6px);
+  --ink: var(--text);
+  color: var(--text);
 }
 
 .kb-stmt:not(.kb-c),
@@ -534,70 +537,80 @@ body.kb-dragging * { cursor: grabbing !important; user-select: none; }
 .kb-c__mid,
 .kb-c__foot,
 .kb-expr {
-  background-color: var(--c, #d9d2c7);
-  background-image: var(--twist);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.38), inset 0 -3px 0 rgba(0, 0, 0, 0.2), 0 2px 4px rgba(42, 36, 32, 0.14);
+  border: 4px solid transparent;
+  background:
+    linear-gradient(var(--tint), var(--tint)) padding-box,
+    var(--strand-twist) border-box,
+    linear-gradient(var(--c, #d9d2c7), var(--c, #d9d2c7)) border-box;
+  box-shadow: 0 2px 5px rgba(42, 36, 32, 0.12);
 }
 
-.kb-stmt:not(.kb-c) {
-  border-radius: 999px;
-  padding: 0.34rem 1.1rem 0.34rem 0.3rem;
-  margin: 0 0 6px;
-}
+.kb-stmt:not(.kb-c) { border-radius: 999px; padding: 0.24rem 1rem 0.24rem 0.2rem; margin: 0 0 7px; }
 
 /* Loose thread at the end of each strand */
 .kb-stmt:not(.kb-c)::after,
 .kb-c__head::after {
   content: "";
   position: absolute;
-  right: -9px;
-  top: calc(50% - 2px);
-  width: 13px;
-  height: 9px;
-  border-bottom: 3px solid var(--c, #d9d2c7);
-  border-right: 3px solid var(--c, #d9d2c7);
-  border-radius: 0 0 10px 0;
-  transform: rotate(-12deg);
+  right: -12px;
+  top: calc(50% - 4px);
+  width: 14px;
+  height: 10px;
+  border-bottom: 4px solid var(--c, #d9d2c7);
+  border-right: 4px solid var(--c, #d9d2c7);
+  border-radius: 0 0 12px 0;
+  transform: rotate(-14deg);
   pointer-events: none;
 }
 .kb-c__head { position: relative; }
 
-/* Yarn ball handle (replaces the stitch grip) */
+/* Yarn ball handle */
 .kb-grip {
   align-self: center;
-  width: 1.35rem;
-  height: 1.35rem;
+  width: 1.3rem;
+  height: 1.3rem;
   min-height: 0;
-  margin-right: 0.2rem;
+  margin-right: 0.25rem;
   border-radius: 50%;
   opacity: 1;
   background-color: var(--c, #d9d2c7);
   background-image: repeating-linear-gradient(35deg, rgba(0, 0, 0, 0.22) 0 1.5px, transparent 1.5px 4px),
-    repeating-linear-gradient(-55deg, rgba(255, 255, 255, 0.35) 0 1.5px, transparent 1.5px 5px);
+    repeating-linear-gradient(-55deg, rgba(255, 255, 255, 0.4) 0 1.5px, transparent 1.5px 5px);
   background-size: auto;
-  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.18), 0 0 0 2px rgba(0, 0, 0, 0.18);
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.18);
   flex-shrink: 0;
 }
 
-/* Loop blocks: head strand, a vertical strand down the side, a short closing strand */
-.kb-c__head { border-radius: 999px 999px 999px 14px; padding: 0.34rem 1.1rem 0.34rem 0.3rem; }
-.kb-c__mid { border-radius: 14px 999px 999px 14px; }
-.kb-c__mouth { grid-template-columns: 14px minmax(0, 1fr); }
+/* Loops: an outlined head, a strand down the side, an outlined closing piece */
+.kb-c__head { border-radius: 999px 999px 999px 16px; padding: 0.24rem 1rem 0.24rem 0.2rem; }
+.kb-c__mid { border-radius: 16px 999px 999px 16px; }
+.kb-c__mouth { grid-template-columns: 16px minmax(0, 1fr); }
 .kb-c__arm {
   margin-left: 4px;
-  width: 10px;
-  border-radius: 0;
+  width: 6px;
+  border-radius: 6px;
   background-color: var(--c, #d9d2c7);
-  background-image: repeating-linear-gradient(28deg, rgba(255, 255, 255, 0.32) 0 2px, transparent 2px 7px);
-  box-shadow: inset -2px 0 0 rgba(0, 0, 0, 0.15);
+  background-image: repeating-linear-gradient(28deg, rgba(255, 255, 255, 0.45) 0 2px, transparent 2px 6px);
+  box-shadow: none;
 }
-.kb-c__mouth > .kb-stack { padding-left: 8px; }
-.kb-c__foot { width: 4.5rem; height: 12px; margin-left: 4px; border-radius: 0 999px 999px 999px; }
-.kb-c > .kb-c__mid:last-child { border-radius: 14px 999px 999px 999px; }
+.kb-c__mouth > .kb-stack { padding-left: 10px; }
+.kb-c__foot { width: 4.5rem; height: 14px; margin-left: 0; border-radius: 0 999px 999px 999px; }
+.kb-c > .kb-c__mid:last-child { border-radius: 16px 999px 999px 999px; }
 
-/* Values inside strands: little knots of the same yarn */
-.kb-expr { border-radius: 999px; padding: 0.12rem 0.4rem; }
+/* Values inside a strand: little knots of the same yarn */
+.kb-expr { border-width: 3px; border-radius: 999px; padding: 0.06rem 0.35rem; }
+
+/* Manual gaps stay paper-like and readable on the tint */
+.kb-gap,
+[data-cat="lib"] .kb-gap,
+[data-cat="io"] .kb-gap { border-color: color-mix(in srgb, var(--c, #8a7a6a) 70%, #1b2a2e); }
+.kb-slot { border-color: var(--c, currentColor); background: color-mix(in srgb, var(--surface) 70%, transparent); opacity: 1; }
+.kb-add, .kb-remove, .kb-amp { border-color: var(--c, currentColor); color: var(--text); background: var(--surface); }
+.kb-add:hover, .kb-add:focus-visible { background: var(--c); color: #1b2a2e; }
+.kb-minus { font-size: 1.05rem; }
+.kb-kw { color: var(--text); }
 
 .kb.is-selected > .kb-c__head,
 .kb-stmt.is-selected:not(.kb-c),
 .kb-expr.is-selected { outline-offset: 3px; }
+.kb-stack__empty { border-radius: 999px; }

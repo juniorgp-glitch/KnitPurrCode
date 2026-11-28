@@ -28,7 +28,7 @@ export function Sidebar({ course, isTeacher, active }) {
       <button type="button" class="btn btn--ghost btn--icon ws-sidebar__toggle" data-ws-toggle="sidebar" data-tour="sidebar-toggle" aria-controls="ws-sidebar" aria-expanded="false" aria-label="${t("ws.toggleSidebar")}" title="${t("ws.toggleSidebar")}">
         ${icon("sidebar")}
       </button>
-      <a class="ws-sidebar__brand" href="${ROUTES.classrooms}" aria-label="${t("app.nav.dashboard")}">
+      <a class="ws-sidebar__brand" href="${ROUTES.home}" aria-label="${t("nav.home")}">
         <img class="logo logo--on-light ws-sidebar__logo" src="${LOGO.onLight}" alt="KnitPurrCode" width="720" height="336">
         <img class="logo logo--on-dark ws-sidebar__logo" src="${LOGO.onDark}" alt="" width="720" height="338">
         <img class="ws-sidebar__mini" src="${MASCOT.face.normal}" alt="" width="40" height="40">

@@ -42,7 +42,7 @@ export function mountChatbot() {
         <form class="chatbot__form" autocomplete="off">
           <label class="sr-only" for="chatbot-input">${t("faq.inputLabel")}</label>
           <input id="chatbot-input" class="field__input" name="q" maxlength="300" placeholder="${t("faq.placeholder")}">
-          <button type="submit" class="btn btn--primary btn--icon" aria-label="${t("faq.send")}">${icon("send")}</button>
+          <button type="submit" class="send-btn" aria-label="${t("faq.send")}">${icon("send")}</button>
         </form>
         <p class="chatbot__disclaimer">${t("faq.disclaimer")}</p>
       </div>
@@ -50,6 +50,7 @@ export function mountChatbot() {
         <img src="${MASCOT.face.normal}" alt="" width="64" height="64">
         <span class="chatbot__launcher-badge" hidden></span>
       </button>
+      <span class="chat-bubble chatbot__bubble" aria-hidden="true">${icon("chat")} ${t("faq.bubble")}</span>
     </div>`);
   document.body.append(root);
 

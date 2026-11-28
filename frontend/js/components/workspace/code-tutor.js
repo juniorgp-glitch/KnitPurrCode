@@ -47,6 +47,7 @@ export function mountCodeTutor(container, { course, onOpenRequest }) {
     html`
     <button type="button" class="ws-tutor__rail" data-ws-toggle="tutor" data-tour="tutor-toggle" aria-controls="ws-tutor-panel" aria-expanded="false" aria-label="${t("tutor.open")}" title="${t("tutor.open")}">
       <img src="${MASCOT.face.thinking}" alt="" width="40" height="40">
+      <span class="chat-bubble chat-bubble--rail">${t("faq.bubbleShort")}</span>
       <span class="ws-tutor__rail-label">${t("tutor.railLabel")}</span>
       ${icon("code")}
     </button>
@@ -69,7 +70,7 @@ export function mountCodeTutor(container, { course, onOpenRequest }) {
       <form class="tutor__form" autocomplete="off">
         <label class="sr-only" for="tutor-input">${t("tutor.inputLabel")}</label>
         <textarea id="tutor-input" class="field__input" rows="2" maxlength="1200" placeholder="${t("tutor.placeholder.input")}"></textarea>
-        <button type="submit" class="btn btn--primary btn--icon" aria-label="${t("tutor.send")}">${icon("send")}</button>
+        <button type="submit" class="send-btn" aria-label="${t("tutor.send")}">${icon("send")}</button>
       </form>
       <p class="tutor__note">${t("tutor.note")}</p>
     </section>`,

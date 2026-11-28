@@ -199,3 +199,74 @@
 @media (max-width: 480px) {
   .chatbot__launcher { width: 3.5rem; height: 3.5rem; }
 }
+
+/* ── "This is a chatbot" speech bubbles ── */
+.chat-bubble {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 1rem;
+  background: var(--surface-raised);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.chat-bubble .icon { width: 0.95rem; height: 0.95rem; color: var(--brand-teal); }
+.chatbot__bubble {
+  position: absolute;
+  right: calc(100% + 0.7rem);
+  bottom: 1.1rem;
+  animation: bubble-in 500ms 1s cubic-bezier(0.22, 1, 0.36, 1) both, bubble-wiggle 5s 3s ease-in-out infinite;
+}
+.chatbot__bubble::after {
+  content: "";
+  position: absolute;
+  right: -7px;
+  bottom: 0.7rem;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  border-right: 1px solid var(--border-strong);
+  border-top: 1px solid var(--border-strong);
+  transform: rotate(45deg);
+}
+.chatbot:has(.chatbot__panel:not([hidden])) .chatbot__bubble { display: none; }
+@keyframes bubble-in { from { opacity: 0; transform: translateX(8px) scale(0.9); } }
+@keyframes bubble-wiggle { 0%, 92%, 100% { transform: none; } 95% { transform: rotate(-3deg); } 98% { transform: rotate(3deg); } }
+@media (max-width: 560px) { .chatbot__bubble { display: none; } }
+.chat-bubble--rail { font-size: 0.68rem; padding: 0.15rem 0.45rem; writing-mode: horizontal-tb; }
+.chat-bubble--inline { font-size: 0.65rem; padding: 0.1rem 0.45rem; margin-left: 0.3rem; vertical-align: middle; color: var(--text); }
+.chat-bubble--corner { position: absolute; top: -0.55rem; right: -0.9rem; font-size: 0.6rem; padding: 0.05rem 0.35rem; pointer-events: none; }
+.solve-header__michi { position: relative; overflow: visible; }
+@media (prefers-reduced-motion: reduce) { .chatbot__bubble { animation: none; } }
+
+/* ── WhatsApp-style send button: round, fixed size, next to a pill input ── */
+.send-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-self: flex-end;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--duration) var(--ease), background var(--duration);
+}
+.send-btn:hover { background: var(--primary-hover); transform: scale(1.06); }
+.send-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.send-btn .icon { width: 1.2rem; height: 1.2rem; transform: translateX(1px); }
+.chatbot__form,
+.tutor__form { align-items: flex-end; }
+.chatbot__form .field__input,
+.tutor__form .field__input { border-radius: 1.4rem; min-height: 2.75rem; padding: 0.6rem 1rem; resize: none; }

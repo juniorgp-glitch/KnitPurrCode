@@ -31,7 +31,7 @@ export function mountMichiPanel(container, { context, enabled = true, getState, 
     html`<section class="michi" aria-label="${t("michi.title")}">
       <header class="michi__header">
         <img src="${MASCOT.face.normal}" alt="" width="40" height="40">
-        <div class="michi__title"><strong>${t("michi.title")}</strong><span>${t("michi.subtitle")}</span></div>
+        <div class="michi__title"><strong>${t("michi.title")} <span class="chat-bubble chat-bubble--inline">${t("faq.bubbleShort")}</span></strong><span>${t("michi.subtitle")}</span></div>
         <button type="button" class="btn btn--ghost btn--icon btn--sm" data-michi-close aria-label="${t("michi.collapse")}" title="${t("michi.collapse")}">${icon("chevronRight")}</button>
       </header>
       <label class="switch switch--compact michi__switch">
@@ -53,7 +53,7 @@ export function mountMichiPanel(container, { context, enabled = true, getState, 
         : html`<form class="tutor__form" autocomplete="off">
             <label class="sr-only" for="michi-input">${t("michi.inputLabel")}</label>
             <textarea id="michi-input" class="field__input" rows="2" maxlength="1000" placeholder="${t("michi.placeholder")}"></textarea>
-            <button type="submit" class="btn btn--primary btn--icon" aria-label="${t("tutor.send")}">${icon("send")}</button>
+            <button type="submit" class="send-btn" aria-label="${t("tutor.send")}">${icon("send")}</button>
           </form>
           <p class="tutor__note">${t("michi.note")}</p>`}
     </section>`,

@@ -119,3 +119,7 @@
 }
 
 .centers-table code { font-family: var(--font-mono); }
+
+.live-pair { margin-top: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); border: 2px dashed var(--brand-teal); background: var(--primary-soft); }
+.live-pair strong { display: flex; align-items: center; gap: 0.4rem; }
+.live-pair p { margin: 0.35rem 0 0; font-size: 0.9rem; }

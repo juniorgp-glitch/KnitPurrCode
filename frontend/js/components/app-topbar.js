@@ -18,7 +18,7 @@ export function mountAppTopbar(container) {
     container,
     html`<header class="navbar navbar--app">
       <nav class="container navbar__inner" aria-label="${t("nav.main")}">
-        <a class="navbar__brand" href="${ROUTES.classrooms}" data-tour="brand" aria-label="${t("app.nav.dashboard")}">${Logo()}</a>
+        <a class="navbar__brand" href="${ROUTES.home}" data-tour="brand" aria-label="${t("nav.home")}">${Logo()}</a>
         <ul class="navbar__links navbar__links--app">
           ${LINKS.map((l) => html`<li><a href="${l.href}" ${l.page === page ? html`aria-current="page"` : ""}>${t(l.key)}</a></li>`)}
         </ul>

@@ -1,5 +1,6 @@
 /** Layer 1 (pages): preferences (language, theme, assistant, yarn ball, motion) and demo data. */
 import { icon } from "../components/icons.js";
+import { navigateWithLoader } from "../components/yarn-loader.js";
 import { LanguageSelect, wireLanguageSelects } from "../components/language-select.js";
 import { openModal } from "../components/modal.js";
 import { toast } from "../components/toast.js";
@@ -120,7 +121,7 @@ export function initSettingsPage() {
   qs("[data-restart-tutorial]").addEventListener("click", () => emit(EVENTS.tutorialStart, { page: "home" }));
   qs("[data-logout]").addEventListener("click", () => {
     logout();
-    location.assign(ROUTES.home);
+    navigateWithLoader(ROUTES.home, t("nav.loggingOut"));
   });
 
   qs("[data-reset]").addEventListener("click", () => {
