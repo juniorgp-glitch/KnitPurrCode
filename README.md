@@ -146,7 +146,7 @@ We built KnitPurrCode in **PyCharm with JetBrains Air**, running AI coding agent
 | Name | Role |
 |---|---|
 | [@juniorgp-glitch](https://github.com/juniorgp-glitch) | |
-| | |
+| [@Lian0307](https://github.com/Lian0307) | |
 
 ---
 
