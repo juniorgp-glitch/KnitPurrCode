@@ -31,11 +31,16 @@ testpaths = ["tests"]
 pythonpath = ["."]
 
 [tool.ruff]
-line-length = 110
+line-length = 120
 target-version = "py313"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# Exercise statements and test fixtures are long localized strings / code samples
+"backend/content/*.py" = ["E501"]
+"tests/**/*.py" = ["E501"]
 
 [tool.ruff.lint.isort]
 # The supabase/ folder (migrations) must not make the supabase package look first-party

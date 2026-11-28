@@ -1,5 +1,6 @@
 /** Layer 1 (pages): landing page. Static HTML (translated via data-i18n); this wires the interactive parts. */
 import { icon } from "../components/icons.js";
+import { mountReviews } from "../components/reviews.js";
 import { t } from "../i18n/index.js";
 import { getCurrentUser } from "../services/auth.service.js";
 import { getWindowsRelease } from "../services/download.service.js";
@@ -39,4 +40,6 @@ export function initHomePage() {
   qsa("[data-action='chat']").forEach((btn) => btn.addEventListener("click", () => emit(EVENTS.chatOpen)));
   setupAuthAwareCtas();
   setupDownload();
+  const reviews = qs("[data-reviews]");
+  if (reviews) mountReviews(reviews);
 }

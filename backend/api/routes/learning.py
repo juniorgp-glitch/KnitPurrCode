@@ -1,0 +1,53 @@
+"""Exercises, running code, graded submissions, live sync and MichiCode."""
+
+from fastapi import APIRouter, Path, Query
+
+from backend.core.security import UserDep
+from backend.schemas.requests import LivePush, RunReport, RunRequest, SubmitRequest, TutorRequest
+from backend.services import coursework, supervision, tutor
+
+router = APIRouter()
+SlugPath = Path(max_length=80, pattern=r"^[a-z0-9:\-]+$")
+
+
+@router.get("/courses/{course}/exercises")
+def course_exercises(user: UserDep, course: str = Path(max_length=20)) -> dict:
+    return coursework.list_course(user, course)
+
+
+@router.get("/exercises/{slug}")
+def exercise(user: UserDep, slug: str = SlugPath) -> dict:
+    return coursework.get_exercise(user, slug)
+
+
+@router.post("/code/run")
+def run(body: RunRequest, user: UserDep) -> dict:
+    return coursework.run(user, body.exercise, body.lang, body.code, body.stdin)
+
+
+@router.post("/exercises/{slug}/submit")
+def submit(body: SubmitRequest, user: UserDep, slug: str = SlugPath) -> dict:
+    return coursework.submit(user, slug, body.code)
+
+
+@router.post("/live")
+def live_push(body: LivePush, user: UserDep) -> dict:
+    return supervision.push(user, body.exercise, body.code, body.selected, body.course, body.lang)
+
+
+@router.post("/live/run")
+def live_run(body: RunReport, user: UserDep) -> dict:
+    supervision.report_run(user, body.exercise, body.output, body.ok)
+    return {"ok": True}
+
+
+@router.post("/tutor")
+def ask_tutor(body: TutorRequest, user: UserDep) -> dict:
+    return tutor.ask(
+        user, body.exercise, body.mode, body.message, body.locale, body.local_answer, body.code, body.course, body.lang
+    )
+
+
+@router.get("/tutor/history")
+def tutor_history(user: UserDep, exercise: str = Query(max_length=80)) -> list[dict]:
+    return tutor.history(user, exercise)

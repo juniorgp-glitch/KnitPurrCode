@@ -4,7 +4,7 @@ import { icon } from "../../../components/icons.js";
 import { openModal } from "../../../components/modal.js";
 import { toast } from "../../../components/toast.js";
 import { Avatar, YarnBall } from "../../../components/ui.js";
-import { YARN_COLORS } from "../../../config/constants.js";
+import { ROUTES, YARN_COLORS } from "../../../config/constants.js";
 import { t } from "../../../i18n/index.js";
 import { createProject, deleteProject, getProjects, updateProject } from "../../../services/coursework.service.js";
 import { html, qs, render } from "../../../utils/dom.js";
@@ -108,9 +108,10 @@ export async function renderProjects(el, ctx) {
       title: project.title,
       content: html`<div class="project-detail cover--${project.color}">${YarnBall({ color: "white", size: 72 })}</div>
         <p>${project.description}</p>
-        <p class="muted small">${t("projects.editorSoon")}</p>
+        <p class="muted small">${owned ? t("projects.editorOwn") : t("projects.editorView")}</p>
         <div class="btn-row">
-          <button type="button" class="btn btn--primary" data-ask-tutor>${icon("chat")} ${t("projects.askTutor")}</button>
+          <a class="btn btn--primary" href="${ROUTES.solve}?project=${encodeURIComponent(project.id)}" data-open-editor>${icon("blocks")} ${owned ? t("projects.openEditor") : t("projects.viewEditor")}</a>
+          <button type="button" class="btn btn--outline" data-ask-tutor>${icon("chat")} ${t("projects.askTutor")}</button>
           ${owned ? html`<button type="button" class="btn btn--outline" data-edit>${icon("edit")} ${t("common.edit")}</button><button type="button" class="btn btn--danger" data-delete>${icon("trash")} ${t("common.delete")}</button>` : ""}
         </div>
         <div class="confirm-row" hidden>

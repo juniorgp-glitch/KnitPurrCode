@@ -34,91 +34,105 @@ The AI is never allowed to complete the task for anyone:
 - **For the student**, it guides with questions and hints toward the fix instead of supplying it.
 - **For the teacher**, it gives a *read* on the class ("8 of 20 students confuse *repeat* with *if*"). It never makes the decision for them.
 
+## ✨ What's inside
+
+| | |
+|---|---|
+| 🧩 **Block editor** | C and C++ as blocks, following our own design sheet: ○ slots, `[tipo ▾]` dropdowns, ⊕ optional parts, ✎ manual gaps. Real two-way sync with the code view |
+| ⚙️ **Compiler and runner** | Our own engine checks programs like a compiler (missing `;`, `#include`, `&` in `scanf`, `%lf`…), runs them with C semantics and grades them against visible and hidden tests |
+| 🎯 **36 challenges** | Six courses × six levels (Easy, Normal, Hard, Extreme, Expert, Hacker), with objectives, assessment criteria and progressive hints |
+| 🐱 **MichiCode** | A programming tutor inside the editor: explains blocks, errors and concepts, gives hints one at a time, never the solution |
+| 👩‍🏫 **Live supervision** | Teachers watch each student's blocks, code, errors and MichiCode conversation in real time (Supabase Realtime + RLS) |
+| 🗂️ **Version history** | Every Submit is a saved version (no manual commits). Teachers and students compare versions line by line |
+| 🏆 **Recognitions** | Finish every Hacker challenge, or pass every challenge first time, to unlock a special colour for your name |
+| 🛡️ **Admin panel** | Incidents reported by students and teachers, with status and internal notes |
+| ⭐ **Reviews** | Five-star reviews from signed-in users; demo examples are clearly labelled |
+| 🌍 **es · ca · en** | The whole interface, the compiler messages and the exercises in three languages; light, dark and automatic themes |
+
 ## 🏗️ Architecture
 
 ```mermaid
 flowchart LR
-    S[👩‍🎓 Student browser<br/>block editor] -->|attempts, help requests| API
-    T[👨‍🏫 Teacher browser<br/>live dashboard] -->|class insights| API
-    API[FastAPI on Vercel] -->|hints · error-pattern analysis| AI[OpenAI API]
-    API <-->|users, exercises, attempts| DB[(Supabase Postgres)]
-    DB -.->|Realtime: live updates| T
+    S[👩‍🎓 Student browser<br/>block editor] -->|code, runs, submissions| API
+    T[👨‍🏫 Teacher browser<br/>live view] -->|overview, history| API
+    API[FastAPI on Vercel<br/>engine: parse · check · run · grade] -->|optional hints| AI[OpenAI API]
+    API <-->|users, results, versions| DB[(Supabase Postgres)]
+    DB -.->|Realtime + RLS| T
 ```
 
-- **Frontend:** vanilla JS (ES modules, no build step) in 4 layers (pages → components → services → api), served from Vercel's CDN.
-- **Backend:** layered FastAPI app (routes → services → repositories) deployed as a Vercel Function. It is the only place that holds secret keys.
-- **Database & realtime:** Supabase (Postgres + Realtime + Auth), with Row Level Security so each student only sees their own work.
-- **AI:** OpenAI models called from the backend, for multi-step diagnosis rather than single-shot answers.
+- **Frontend:** vanilla JS (ES modules, no build step) in 4 layers (pages → components → services → api).
+  The editor (`frontend/js/editor/`) parses and generates C/C++ in the browser for instant sync.
+- **Backend:** layered FastAPI app (routes → services → repositories) on Vercel. It validates every input,
+  re-parses code itself, enforces permissions and rate limits, and is the only place with secret keys.
+- **Engine:** `backend/engine/`, a teaching implementation of C and C++ in pure Python (no compiler binaries).
+- **Database & realtime:** Supabase Auth, Postgres with Row Level Security and Realtime.
+
+Read more: [architecture](docs/architecture.md) · [block editor and engine](docs/editor.md) · [database](docs/database.md).
 
 ## 📁 Project structure
 
 ```
 KnitPurrCode/
-├── backend/                # FastAPI application
-│   ├── main.py             #   entrypoint (API + frontend mounting)
-│   ├── core/               #   settings and cross-cutting concerns
-│   ├── api/routes/         #   HTTP layer (routers only)
-│   ├── services/           #   business logic (AI tutoring, class analytics)
-│   ├── repositories/       #   data access (Supabase)
-│   └── schemas/            #   Pydantic contracts
-├── frontend/               # Static web app (served from the CDN)
-│   ├── index.html
+├── backend/
+│   ├── main.py             # entrypoint (API + frontend mounting)
+│   ├── core/               # settings, auth (Supabase tokens), errors, rate limits
+│   ├── api/routes/         # HTTP layer: accounts, learning, staff (teacher, admin, reviews)
+│   ├── services/           # users, coursework, supervision, tutor, feedback
+│   ├── repositories/       # data access (Supabase)
+│   ├── engine/             # C / C++ lexer, parser, checker, interpreter, grader
+│   ├── content/            # the 36 challenges (reference solutions stay on the server)
+│   └── schemas/            # validated request bodies
+├── frontend/
+│   ├── *.html              # landing, auth, dashboard, classroom, solve (editor), admin…
 │   ├── css/  assets/
 │   └── js/
-│       ├── pages/          #   1. page controllers
-│       ├── components/     #   2. reusable UI (block editor…)
-│       ├── services/       #   3. business logic & state
-│       ├── api/            #   4. data access
-│       └── config/ utils/  #   shared support
-├── supabase/               # database migrations + demo seed data
-├── tests/                  # pytest suite
-├── docs/                   # architecture and design notes
-├── .github/workflows/      # CI: lint + tests on every push
-├── pyproject.toml          # dependencies, tooling, Vercel entrypoint
-└── uv.lock                 # pinned versions (same in local, CI and Vercel)
+│       ├── editor/         # block editor: lang/ (parser, codegen), blocks/ (model, render, dnd)
+│       ├── pages/ components/ services/ api/   # 4 layers
+│       └── i18n/           # es · ca · en
+├── supabase/migrations/    # schema, RLS, realtime publication
+├── scripts/                # seed_demo.py (demo accounts), check_i18n.mjs
+├── tests/                  # engine, content, parser parity (JS ↔ Python), API
+└── docs/
 ```
-
-See [docs/architecture.md](docs/architecture.md) for the layering rules and design decisions, and
-[docs/database.md](docs/database.md) for the data model and security rules.
 
 ## 🚀 Getting started
 
 ### Prerequisites
-- Python 3.13 and [uv](https://docs.astral.sh/uv/) (`pip install uv`)
+- Python 3.13 and [uv](https://docs.astral.sh/uv/) (`pip install uv`), Node.js (only for the i18n and parser-parity checks)
 - A [Supabase](https://supabase.com) project
-- An OpenAI API key (for the in-app AI features)
+- Optionally an OpenAI API key (MichiCode's free-question answers)
 
 ### Run locally
 ```bash
 git clone https://github.com/juniorgp-glitch/KnitPurrCode.git
 cd KnitPurrCode
 
-uv sync                   # creates .venv and installs everything from uv.lock
-cp .env.example .env      # then fill in your keys
+uv sync                       # creates .venv and installs everything from uv.lock
+cp .env.example .env          # then fill in your keys
+npx supabase db push          # apply the migrations (needs SUPABASE_ACCESS_TOKEN)
+uv run python scripts/seed_demo.py   # demo accounts, classrooms and labelled demo reviews
 uv run uvicorn backend.main:app --reload
 ```
 
-- App: http://localhost:8000
-- API docs: http://localhost:8000/api/docs
-- Health check: http://localhost:8000/api/health
+- App: http://localhost:8000 · API docs: http://localhost:8000/api/docs
 
 ### Tests and linting
 ```bash
-uv run pytest
+uv run pytest                 # engine, 36 exercises, parser parity, API
 uv run ruff check .
+node scripts/check_i18n.mjs   # es / ca / en have the same keys and every used key exists
 ```
-
-Add a dependency with `uv add <package>` (or `uv add --dev <package>` for tooling).
 
 ### Environment variables
 
 | Variable | Where it's used | Description |
 |---|---|---|
 | `SUPABASE_URL` | backend + frontend | Your Supabase project URL |
-| `SUPABASE_PUBLISHABLE_KEY` | backend + frontend | Public key (`sb_publishable_…`), protected by RLS |
-| `SUPABASE_SECRET_KEY` | **backend only** | Secret key (`sb_secret_…`). Never expose it to the browser |
-| `OPENAI_API_KEY` | **backend only** | Key for the in-app AI features |
-| `OPENAI_MODEL` | backend | Model name to use |
+| `SUPABASE_PUBLISHABLE_KEY` | backend + frontend | Public key, protected by RLS (used for sign-in and Realtime) |
+| `SUPABASE_SECRET_KEY` | **backend only** | Secret key. Never expose it to the browser |
+| `OPENAI_API_KEY` / `OPENAI_MODEL` | **backend only** | Optional: AI answers for MichiCode (in-app feature only) |
+| `SUPABASE_ACCESS_TOKEN` | local tooling | Applying migrations. Never set it on Vercel |
+| `DEMO_ADMIN_PASSWORD` | local tooling | Written by `seed_demo.py` for the admin account. Never commit it |
 
 > ⚠️ `.env` is git-ignored. Never commit real keys.
 
@@ -127,7 +141,6 @@ The project deploys to **Vercel** with zero config (FastAPI preset). Set the var
 ```bash
 vercel deploy --prod
 ```
-
 ## 🤖 How we built it: agentic development with JetBrains Air
 
 We built KnitPurrCode in **PyCharm with JetBrains Air**, running AI coding agents (Claude Agent and Junie) side by side, each on a different part of the project. We reviewed, steered and rejected their changes; we didn't just accept them. Just as our tool keeps the teacher in the loop, we kept ourselves in the loop with our agents.
@@ -146,16 +159,23 @@ We built KnitPurrCode in **PyCharm with JetBrains Air**, running AI coding agent
 - [x] Learning environment from the design spec: dashboard (deadlines, classes, calendar) and classroom
       workspace (projects, summary, content, practice, mock exams, assignments, forum, students)
 - [x] Programming tutor panel (UI and conversation flow; AI integration pending)
-- [ ] Connect the frontend to the backend (Supabase Auth + API)
-- [ ] Custom block editor with exercises
-- [ ] AI tutor endpoint: hints that guide without giving the answer
-- [ ] Real-time teacher dashboard and class-wide error-pattern detection
+- [x] Sign-in and registration with Supabase Auth through the backend (validated, role-protected)
+- [x] Block editor for C and C++ with real two-way sync with the code
+- [x] Own compiler checks, interpreter and grader with hidden tests and requirements
+- [x] 36 original challenges in six difficulty levels, assignments and mock exams
+- [x] MichiCode tutor in the editor: block / error explanations and progressive hints (rate-limited)
+- [x] Real-time supervision and Git-style version history for teachers
+- [x] Recognitions (Hacker, First time), admin incident panel and five-star reviews
+- [ ] Class-wide error-pattern insights from the stored diagnostics
+- [ ] Move the remaining demo catalogue (forum, projects, course content) to the database
 
 ### Try the demo
 
 Open the site, click **Iniciar sesión** and pick a demo account (password `Demo1234`):
-student `aina.costa@knitpurrcode.com` or teacher `marta.vidal@knitpurrcode.com`.
-All people and centres are fictional, and demo data lives only in your browser.
+student `aina.costa@knitpurrcode.com`, teacher `marta.vidal@knitpurrcode.com` (open *Supervisión en directo*
+in one window and a challenge as Aina in another). All people and centres are fictional. Accounts,
+submissions and recognitions are stored in Supabase; the class catalogue, forum and projects are demo
+content kept in the browser. The admin account's password is not public.
 
 ## 👥 Team
 

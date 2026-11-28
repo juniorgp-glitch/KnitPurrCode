@@ -50,6 +50,9 @@ svg {
   max-width: 100%;
 }
 
+/* Default size for inline icons; components override it with more specific rules */
+svg.icon { width: 1.15em; height: 1.15em; flex-shrink: 0; }
+
 img {
   height: auto;
 }

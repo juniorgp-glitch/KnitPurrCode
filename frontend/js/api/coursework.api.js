@@ -99,11 +99,18 @@ export async function updateProject(projectId, ownerId, patch) {
   await delay(150);
   const project = getDb().projects.find((p) => p.id === projectId && p.ownerId === ownerId);
   if (!project) throw new MockApiError("not_found");
-  ["title", "description", "color"].forEach((k) => {
+  ["title", "description", "color", "code"].forEach((k) => {
     if (k in patch) project[k] = patch[k];
   });
   project.updatedDaysAgo = 0;
   saveDb();
+  return structuredClone(project);
+}
+
+export async function getProject(projectId) {
+  await delay(80);
+  const project = getDb().projects.find((p) => p.id === projectId);
+  if (!project) throw new MockApiError("not_found");
   return structuredClone(project);
 }
 

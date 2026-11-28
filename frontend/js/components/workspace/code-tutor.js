@@ -1,17 +1,17 @@
 /**
  * Layer 2: MichiCode programming tutor panel (right column of the classroom workspace).
- * Different from the landing FAQ assistant: modes (explain / hint / review), optional
- * exercise context, code-aware messages. AI integration comes in the next phase; the
- * service returns a transparent placeholder meanwhile.
+ * Different from the landing FAQ assistant: modes (explain / hint / review). In the classroom
+ * it answers concept questions from the editor knowledge base; progressive hints and code
+ * review live inside each exercise (solve page), where MichiCode sees the student's code.
  */
 import { MASCOT } from "../../config/constants.js";
 import { t } from "../../i18n/index.js";
-import { ask, clearConversation, isConnected, loadConversation, saveConversation, TUTOR_MODES } from "../../services/code-tutor.service.js";
+import { ask, clearConversation, loadConversation, saveConversation, TUTOR_MODES } from "../../services/code-tutor.service.js";
 import { escapeHtml, fromHtml, html, qs, raw, render } from "../../utils/dom.js";
 import { icon } from "../icons.js";
 
 /** Minimal, safe markdown: ```code fences``` and `inline code` (everything else escaped). */
-function richText(text) {
+export function richText(text) {
   const parts = String(text).split(/```/);
   return raw(
     parts
@@ -30,9 +30,8 @@ const Message = (m) =>
   m.from === "user"
     ? html`<div class="tutor-msg tutor-msg--user"><div class="tutor-msg__bubble">${richText(m.text)}</div></div>`
     : html`<div class="tutor-msg tutor-msg--bot">
-        <img src="${m.pending ? MASCOT.face.thinking : MASCOT.face.normal}" alt="" width="30" height="30">
+        <img src="${MASCOT.face.normal}" alt="" width="30" height="30">
         <div class="tutor-msg__bubble">
-          ${m.pending ? html`<span class="badge badge--warn badge--plain tutor-msg__flag">${icon("info")} ${t("tutor.pendingAi")}</span>` : ""}
           ${richText(m.text)}
         </div>
       </div>`;
@@ -58,8 +57,8 @@ export function mountCodeTutor(container, { course, onOpenRequest }) {
         <button type="button" class="btn btn--ghost btn--icon btn--sm" data-tutor-clear aria-label="${t("tutor.clear")}" title="${t("tutor.clear")}">${icon("trash")}</button>
         <button type="button" class="btn btn--ghost btn--icon btn--sm" data-ws-toggle="tutor" aria-label="${t("tutor.collapse")}" title="${t("tutor.collapse")}">${icon("chevronRight")}</button>
       </header>
-      <div class="tutor__status ${isConnected() ? "is-online" : ""}">
-        <span class="tutor__dot"></span>${isConnected() ? t("tutor.online") : t("tutor.offline")}
+      <div class="tutor__status is-online">
+        <span class="tutor__dot"></span>${t("tutor.classroomStatus")}
       </div>
       <div class="tutor__modes" role="radiogroup" aria-label="${t("tutor.modeLabel")}">
         ${TUTOR_MODES.map((m) => html`<button type="button" role="radio" class="tutor__mode" data-mode="${m}" aria-checked="${String(m === mode)}">${t(`tutor.modes.${m}`)}</button>`)}
@@ -128,7 +127,7 @@ export function mountCodeTutor(container, { course, onOpenRequest }) {
     messagesEl.scrollTop = messagesEl.scrollHeight;
 
     const reply = await ask({ message, mode, context });
-    messages.push({ from: "bot", text: reply.text, pending: reply.pending });
+    messages.push({ from: "bot", text: reply.text });
     saveConversation(course.id, messages);
     busy = false;
     renderMessages();

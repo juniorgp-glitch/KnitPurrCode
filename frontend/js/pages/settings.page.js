@@ -5,7 +5,9 @@ import { openModal } from "../components/modal.js";
 import { toast } from "../components/toast.js";
 import { ROUTES } from "../config/constants.js";
 import { t } from "../i18n/index.js";
-import { logout, requireAuth } from "../services/auth.service.js";
+import { UserName } from "../components/user-name.js";
+import { errorMessage, getCurrentUser, logout, refreshUser, requireAuth, updateProfile } from "../services/auth.service.js";
+import { myProgress } from "../services/learning.service.js";
 import { getSettings, resetDemoData, updateSettings } from "../services/settings.service.js";
 import { getPreference, setPreference } from "../services/theme.service.js";
 import { html, qs, qsa, render } from "../utils/dom.js";
@@ -53,6 +55,21 @@ export function initSettingsPage() {
         </label>`)}
       </section>
 
+      <section class="card settings-section" aria-labelledby="michi-title">
+        <h2 id="michi-title" class="h3">${t("settings.michiTitle")}</h2>
+        <p class="muted small">${t("settings.michiText")}</p>
+        <label class="switch">
+          <span class="switch__text"><strong>${t("michi.contextual")}</strong><span>${t("michi.contextualText")}</span></span>
+          <input type="checkbox" role="switch" data-michi-pref ${(getCurrentUser().prefs?.tutorContext ?? true) ? "checked" : ""}>
+        </label>
+      </section>
+
+      ${getCurrentUser().role === "student" ? html`<section class="card settings-section" aria-labelledby="ach-title" id="achievements">
+        <h2 id="ach-title" class="h3">${t("achievements.title")}</h2>
+        <p class="muted small">${t("achievements.text")}</p>
+        <div class="achievements" data-achievements><div class="section-loading"><span class="spinner"></span>${t("common.loading")}</div></div>
+      </section>` : ""}
+
       <section class="card settings-section" aria-labelledby="help-title">
         <h2 id="help-title" class="h3">${t("settings.help")}</h2>
         <p class="muted small">${t("settings.helpText")}</p>
@@ -87,6 +104,19 @@ export function initSettingsPage() {
     }),
   );
 
+  qs("[data-michi-pref]").addEventListener("change", async (event) => {
+    try {
+      await updateProfile({ prefs: { tutorContext: event.target.checked } });
+      toast(t("settings.saved"));
+    } catch (error) {
+      toast(errorMessage(error));
+      event.target.checked = !event.target.checked;
+    }
+  });
+
+  const achEl = qs("[data-achievements]");
+  if (achEl) renderAchievements(achEl);
+
   qs("[data-restart-tutorial]").addEventListener("click", () => emit(EVENTS.tutorialStart, { page: "home" }));
   qs("[data-logout]").addEventListener("click", () => {
     logout();
@@ -105,5 +135,60 @@ export function initSettingsPage() {
         });
       },
     });
+  });
+}
+
+async function renderAchievements(el) {
+  let progress;
+  try {
+    await refreshUser();
+    progress = await myProgress();
+  } catch (error) {
+    render(el, html`<p class="form-alert form-alert--error is-visible">${errorMessage(error)}</p>`);
+    return;
+  }
+  const user = getCurrentUser();
+  const unlocked = new Set(progress.achievements);
+  const both = unlocked.has("hacker") && unlocked.has("flawless");
+  const options = [
+    { id: "none", enabled: true },
+    { id: "hacker", enabled: unlocked.has("hacker") },
+    { id: "flawless", enabled: unlocked.has("flawless") },
+    { id: "alternate", enabled: both },
+  ];
+  const card = (key, info) => {
+    const done = unlocked.has(key);
+    const pct = info.total ? Math.round((info.done / info.total) * 100) : 0;
+    return html`<div class="achievement achievement--${key} ${done ? "is-done" : ""}">
+      <div class="achievement__icon" aria-hidden="true">${key === "hacker" ? "⌨" : "✦"}</div>
+      <div class="achievement__body">
+        <strong>${t(`achievements.badge.${key}`)}</strong>
+        <p class="small muted">${t(`achievements.how.${key}`)}</p>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${t(`achievements.badge.${key}`)}"><span style="width:${pct}%"></span></div>
+        <p class="small">${done ? t("achievements.unlockedLabel") : key === "flawless" && info.broken ? t("achievements.flawlessBroken") : t("achievements.progress", { done: info.done, total: info.total })}</p>
+      </div>
+    </div>`;
+  };
+  render(
+    el,
+    html`<div class="achievement-grid">${card("hacker", progress.hacker)}${card("flawless", progress.flawless)}</div>
+    <fieldset class="badge-picker">
+      <legend class="label">${t("achievements.show")}</legend>
+      ${options.map((o) => html`<label class="badge-option ${o.enabled ? "" : "is-locked"}">
+        <input type="radio" name="badge" value="${o.id}" ${user.displayBadge === o.id ? "checked" : ""} ${o.enabled ? "" : "disabled"}>
+        <span>${t(`achievements.choice.${o.id}`)}</span>
+        <span class="badge-option__preview">${UserName(user.name.split(" ")[0], o.id)}</span>
+        ${o.enabled ? "" : html`<span class="small muted">${t("achievements.locked")}</span>`}
+      </label>`)}
+    </fieldset>`,
+  );
+  el.addEventListener("change", async (event) => {
+    if (event.target.name !== "badge") return;
+    try {
+      await updateProfile({ displayBadge: event.target.value });
+      toast(t("achievements.saved"));
+    } catch (error) {
+      toast(errorMessage(error));
+    }
   });
 }

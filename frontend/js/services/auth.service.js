@@ -1,21 +1,20 @@
-/** Layer 3: session management on top of the auth API. */
+/** Layer 3: session management on top of the auth API (Supabase Auth via the backend). */
 import * as authApi from "../api/auth.api.js";
-import { ROUTES, STORAGE_KEYS } from "../config/constants.js";
+import { getSession } from "../api/session.js";
+import { ROUTES } from "../config/constants.js";
 import { t } from "../i18n/index.js";
-import { local } from "../utils/storage.js";
 
 const listeners = new Set();
-let currentUser = local.get(STORAGE_KEYS.session)?.user ?? null;
+let currentUser = getSession()?.user ?? null;
 
-function setSession(user) {
+function setUser(user) {
   currentUser = user;
-  if (user) local.set(STORAGE_KEYS.session, { user, startedAt: new Date().toISOString() });
-  else local.remove(STORAGE_KEYS.session);
   listeners.forEach((fn) => fn(user));
 }
 
 export const getCurrentUser = () => currentUser;
 export const isAuthenticated = () => Boolean(currentUser);
+export const isAdmin = () => currentUser?.role === "admin";
 
 export function onAuthChange(fn) {
   listeners.add(fn);
@@ -24,29 +23,43 @@ export function onAuthChange(fn) {
 
 export async function login(email, password) {
   const user = await authApi.login(email, password);
-  setSession(user);
+  setUser(user);
   return user;
 }
 
 export async function register(payload) {
   const user = await authApi.register(payload);
-  setSession(user);
+  setUser(user);
   return user;
 }
 
 export function logout() {
-  setSession(null);
+  authApi.logout();
+  setUser(null);
+}
+
+/** Refresh the signed-in user from the server (achievements, badge, prefs). */
+export async function refreshUser() {
+  if (!currentUser) return null;
+  try {
+    const user = await authApi.fetchMe();
+    setUser(user);
+    return user;
+  } catch (error) {
+    if (error.status === 401) setUser(null);
+    return currentUser;
+  }
 }
 
 export async function updateProfile(patch) {
-  const user = await authApi.updateUser(currentUser.id, patch);
-  setSession(user);
+  const user = await authApi.updateMe(patch);
+  setUser(user);
   return user;
 }
 
 /** Guard for private pages: redirects to login and returns false when signed out. */
 export function requireAuth() {
-  if (currentUser) return true;
+  if (currentUser && getSession()?.accessToken) return true;
   const next = encodeURIComponent(location.pathname + location.search + location.hash);
   location.replace(`${ROUTES.login}?next=${next}`);
   return false;
@@ -58,11 +71,13 @@ export function safeNextUrl(fallback = ROUTES.classrooms) {
   return next && next.startsWith("/") && !next.startsWith("//") ? next : fallback;
 }
 
+export const homeFor = (user) => (user?.role === "admin" ? ROUTES.admin : ROUTES.classrooms);
+
 export const roleLabel = (role) => t(`roles.${role}`);
 
 /** Translates an API error code (errors.<code>) with a generic fallback. */
 export function errorMessage(error) {
   const key = `errors.${error?.code ?? "generic"}`;
-  const text = t(key);
+  const text = t(key, error?.params ?? {});
   return text === key ? t("errors.generic") : text;
 }

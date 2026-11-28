@@ -4,7 +4,7 @@
  * are matched (people mix languages); the answer is given in the active locale.
  */
 import { ROUTES } from "../config/constants.js";
-import { getLocale } from "../i18n/index.js";
+import { getLocale, t } from "../i18n/index.js";
 import { normalize } from "../utils/text.js";
 import { getCurrentUser } from "./auth.service.js";
 import ca from "./faq/ca.js";
@@ -92,6 +92,31 @@ function build(id) {
     actions: linkedActions(id),
     chips: chipsFor(behaviour.chips ?? []),
   };
+}
+
+/* Usage limit (per browser session): the landing assistant answers locally, but it is still
+   rate-limited so it cannot be spammed. 12 questions per minute, 150 per session. */
+const LIMIT_KEY = "kpc.faq-usage";
+export function allowQuestion(now = Date.now()) {
+  let stamps = [];
+  try {
+    stamps = JSON.parse(sessionStorage.getItem(LIMIT_KEY) ?? "[]");
+  } catch {
+    stamps = [];
+  }
+  const lastMinute = stamps.filter((s) => now - s < 60_000);
+  if (lastMinute.length >= 12 || stamps.length >= 150) return false;
+  stamps.push(now);
+  try {
+    sessionStorage.setItem(LIMIT_KEY, JSON.stringify(stamps.slice(-150)));
+  } catch {
+    // storage unavailable: allow
+  }
+  return true;
+}
+
+export function rateLimitedMessage() {
+  return { intent: "rate_limited", mood: "angry", text: t("faq.rateLimited"), list: [], after: [], actions: [], chips: [] };
 }
 
 export function welcomeMessage() {

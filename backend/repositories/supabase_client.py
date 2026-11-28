@@ -1,4 +1,5 @@
 """Server-side Supabase client (uses the secret key, bypasses RLS: keep it in the backend)."""
+
 from functools import lru_cache
 
 from supabase import Client, create_client

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es" data-title-key="meta.solveTitle">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editor · KnitPurrCode</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fcf8f1">
+  <link rel="icon" type="image/png" href="/assets/img/brand/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
+  <script>
+    (function () {
+      var d = document.documentElement, t = "light";
+      try {
+        var s = JSON.parse(localStorage.getItem("kpc.theme") || '"system"');
+        t = s === "dark" || s === "light" ? s : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        var l = JSON.parse(localStorage.getItem("kpc.locale") || "null");
+        if (l) d.lang = l;
+      } catch (e) {}
+      d.dataset.theme = t;
+      d.classList.add("js");
+    })();
+  </script>
+  <link rel="stylesheet" href="/css/main.css">
+  <script type="module" src="/js/main.js"></script>
+</head><body data-page="solve" data-shell="solve">
+  <a class="skip-link" href="#main" data-i18n="common.skip">Saltar al contenido</a>
+  <div class="solve" id="solve">
+    <div class="section-loading container" role="status"><span class="spinner" aria-hidden="true"></span><span data-i18n="common.loading">Cargando…</span></div>
+  </div>
+</body>
+</html>

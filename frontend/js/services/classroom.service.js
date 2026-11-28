@@ -1,14 +1,24 @@
-/** Layer 3: classroom view models (dashboard, calendar, classroom detail) for students and teachers. */
+/**
+ * Layer 3: classroom view models (dashboard, calendar, classroom detail) for students and teachers.
+ * The course catalogue (classes, schedule, assignments list) is demo content; progress comes
+ * from real submissions stored in Supabase (/api/me/progress and the teacher overview).
+ */
 import * as classroomsApi from "../api/classrooms.api.js";
+import * as staffApi from "../api/staff.api.js";
 import { loc, t } from "../i18n/index.js";
+import { myResults, resultStatus } from "./learning.service.js";
 
 export const STATUS_TONE = { not_started: "", in_progress: "info", stuck: "warn", completed: "ok" };
 
 export const statusLabel = (status) => t(`status.${status}`);
 export const difficultyLabel = (level) => t(`difficulty.${level}`);
 
-function statusOf(progressRows, activityId, studentId) {
-  return progressRows.find((p) => p.activityId === activityId && p.studentId === studentId)?.status ?? "not_started";
+/** completed / stuck (3+ failed submissions) / in_progress / not_started */
+function statusFromResult(result) {
+  if (!result) return "not_started";
+  if (result.passed) return "completed";
+  if (result.attempts >= 3) return "stuck";
+  return resultStatus(result);
 }
 
 function percent(part, total) {
@@ -41,26 +51,44 @@ export function localizeActivity(activity) {
   };
 }
 
+/** Results of every student of a course, from the teacher overview: Map studentId -> Map slug -> result. */
+async function classResults(courseId) {
+  try {
+    const overview = await staffApi.classroomOverview(courseId);
+    return new Map(overview.students.map((s) => [s.id, new Map(Object.entries(s.results))]));
+  } catch {
+    return new Map();
+  }
+}
+
+/** Just the course (no progress): used by the solve page header. */
+export async function getCourseInfo(courseId, user) {
+  return localizeCourse(await classroomsApi.getCourse(courseId, user));
+}
+
 /** Dashboard: deadlines, classes and calendar events for the signed-in user. */
 export async function getDashboard(user) {
   const courses = (await classroomsApi.listCoursesForUser(user)).map(localizeCourse);
   const courseIds = courses.map((c) => c.id);
   const activities = (await classroomsApi.listActivities(courseIds)).map(localizeActivity);
   const isTeacher = user.role === "teacher";
-  const progress = await classroomsApi.listProgress(activities.map((a) => a.id), isTeacher ? null : user.id);
   const teachers = await classroomsApi.listUsers([...new Set(courses.map((c) => c.teacherId))]);
   const courseById = new Map(courses.map((c) => [c.id, c]));
+  const mine = isTeacher ? {} : await myResults();
+  const perCourse = isTeacher ? new Map(await Promise.all(courses.map(async (c) => [c.id, await classResults(c.id)]))) : new Map();
+
+  const statusOf = (activity, studentId) =>
+    isTeacher ? statusFromResult(perCourse.get(activity.courseId)?.get(studentId)?.get(activity.exerciseId)) : statusFromResult(mine[activity.exerciseId]);
 
   const classes = courses.map((course) => {
     const list = activities.filter((a) => a.courseId === course.id);
     const teacher = teachers.find((tch) => tch.id === course.teacherId);
     if (isTeacher) {
-      const rows = progress.filter((p) => list.some((a) => a.id === p.activityId));
-      const done = rows.filter((p) => p.status === "completed").length;
-      const stuck = new Set(rows.filter((p) => p.status === "stuck").map((p) => p.studentId)).size;
-      return { ...course, teacher, activityCount: list.length, studentCount: course.studentIds.length, progress: percent(done, course.studentIds.length * list.length), stuckCount: stuck };
+      const statuses = course.studentIds.flatMap((s) => list.map((a) => statusOf(a, s)));
+      const stuck = course.studentIds.filter((s) => list.some((a) => statusOf(a, s) === "stuck")).length;
+      return { ...course, teacher, activityCount: list.length, studentCount: course.studentIds.length, progress: percent(statuses.filter((s) => s === "completed").length, statuses.length), stuckCount: stuck };
     }
-    const completed = list.filter((a) => statusOf(progress, a.id, user.id) === "completed").length;
+    const completed = list.filter((a) => statusOf(a, user.id) === "completed").length;
     return { ...course, teacher, activityCount: list.length, completedCount: completed, progress: percent(completed, list.length) };
   });
 
@@ -68,16 +96,10 @@ export async function getDashboard(user) {
     .map((a) => {
       const course = courseById.get(a.courseId);
       if (isTeacher) {
-        const rows = progress.filter((p) => p.activityId === a.id);
-        return {
-          ...a,
-          course,
-          submitted: rows.filter((p) => p.status === "completed").length,
-          stuck: rows.filter((p) => p.status === "stuck").length,
-          total: course.studentIds.length,
-        };
+        const statuses = course.studentIds.map((s) => statusOf(a, s));
+        return { ...a, course, submitted: statuses.filter((s) => s === "completed").length, stuck: statuses.filter((s) => s === "stuck").length, total: course.studentIds.length };
       }
-      return { ...a, course, status: statusOf(progress, a.id, user.id) };
+      return { ...a, course, status: statusOf(a, user.id) };
     })
     .filter((a) => (isTeacher ? a.dueInDays >= -7 : a.status !== "completed"))
     .sort((a, b) => a.dueInDays - b.dueInDays);
@@ -120,9 +142,9 @@ function buildEvents(courses, activities) {
     const iso = (day.getDay() + 6) % 7 + 1;
     courses.forEach((course) => {
       if (course.schedule?.days.includes(iso)) {
-        const local = new Date(day.getTime() - day.getTimezoneOffset() * 60_000);
+        const localDay = new Date(day.getTime() - day.getTimezoneOffset() * 60_000);
         events.push({
-          date: local.toISOString().slice(0, 10),
+          date: localDay.toISOString().slice(0, 10),
           type: "session",
           title: t("calendar.session", { time: course.schedule.time }),
           course,
@@ -139,14 +161,17 @@ export async function getClassroom(courseId, user) {
   const course = localizeCourse(await classroomsApi.getCourse(courseId, user));
   const isTeacher = user.role === "teacher";
   const activities = (await classroomsApi.listActivities([course.id])).map(localizeActivity).sort((a, b) => a.dueInDays - b.dueInDays);
-  const progress = await classroomsApi.listProgress(activities.map((a) => a.id), isTeacher ? null : user.id);
   const people = await classroomsApi.listUsers([course.teacherId, ...course.studentIds]);
   const teacher = people.find((p) => p.id === course.teacherId);
   const students = people.filter((p) => p.id !== course.teacherId).sort((a, b) => a.name.localeCompare(b.name));
+  const results = isTeacher ? await classResults(course.id) : null;
+  const mine = isTeacher ? null : await myResults();
+  const statusOf = (activity, studentId) =>
+    isTeacher ? statusFromResult(results.get(studentId)?.get(activity.exerciseId)) : statusFromResult(mine[activity.exerciseId]);
 
   const assignments = activities.map((activity) => {
     if (isTeacher) {
-      const statuses = students.map((s) => ({ student: s, status: statusOf(progress, activity.id, s.id) }));
+      const statuses = students.map((s) => ({ student: s, status: statusOf(activity, s.id) }));
       return {
         ...activity,
         statuses,
@@ -155,12 +180,12 @@ export async function getClassroom(courseId, user) {
         total: students.length,
       };
     }
-    return { ...activity, status: statusOf(progress, activity.id, user.id) };
+    return { ...activity, status: statusOf(activity, user.id) };
   });
 
   const studentRows = isTeacher
     ? students.map((student) => {
-        const statuses = activities.map((a) => statusOf(progress, a.id, student.id));
+        const statuses = activities.map((a) => statusOf(a, student.id));
         const completed = statuses.filter((s) => s === "completed").length;
         return { ...student, completed, stuck: statuses.filter((s) => s === "stuck").length, progress: percent(completed, activities.length), current: currentStatus(statuses) };
       })
@@ -178,6 +203,3 @@ export async function getClassroom(courseId, user) {
       : percent(myCompleted, activities.length),
   };
 }
-
-export const startActivity = (activityId, user) => classroomsApi.setProgress(activityId, user.id, "in_progress");
-export const submitActivity = (activityId, user) => classroomsApi.setProgress(activityId, user.id, "completed");

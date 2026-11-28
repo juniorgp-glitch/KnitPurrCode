@@ -1,0 +1,132 @@
+/**
+ * Code view: a plain <textarea> (native editing, undo, IME, screen readers) layered over a
+ * highlighted <pre>, with a line-number gutter and error / warning markers per line.
+ */
+import { escapeHtml, html, qs, render } from "../utils/dom.js";
+
+const KEYWORDS = new Set([
+  "int", "float", "double", "char", "bool", "void", "long", "short", "unsigned", "signed", "const", "auto",
+  "if", "else", "while", "for", "do", "return", "break", "continue", "true", "false", "using", "namespace",
+  "string", "vector", "std", "size_t", "struct", "switch", "case",
+]);
+const CONSOLE = new Set(["printf", "scanf", "cout", "cin", "endl", "getline", "puts", "putchar", "getchar"]);
+
+export function highlight(code) {
+  const out = [];
+  const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(^[ \t]*#[^\n]*)|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)|(\b\d[\w.]*\b|\.\d+\w*)|([A-Za-z_]\w*)|(\s+)|([^\sA-Za-z_\d"'/#]+|[/#])/gm;
+  let m;
+  while ((m = re.exec(code))) {
+    const [text, comment, pp, str, num, ident] = m;
+    if (comment) out.push(`<span class="tk-comment">${escapeHtml(text)}</span>`);
+    else if (pp) out.push(`<span class="tk-pp">${escapeHtml(text)}</span>`);
+    else if (str) out.push(`<span class="tk-str">${escapeHtml(text)}</span>`);
+    else if (num) out.push(`<span class="tk-num">${escapeHtml(text)}</span>`);
+    else if (ident) {
+      const cls = KEYWORDS.has(text) ? "tk-kw" : CONSOLE.has(text) ? "tk-io" : code[m.index + text.length] === "(" ? "tk-fn" : "";
+      out.push(cls ? `<span class="${cls}">${escapeHtml(text)}</span>` : escapeHtml(text));
+    } else out.push(escapeHtml(text));
+  }
+  return out.join("");
+}
+
+export function createCodeView(container, { label, onInput, readonly = false } = {}) {
+  render(
+    container,
+    html`<div class="code-view ${readonly ? "code-view--readonly" : ""}">
+      <div class="code-view__gutter" aria-hidden="true"></div>
+      <div class="code-view__scroller">
+        <pre class="code-view__highlight" aria-hidden="true"><code></code></pre>
+        <textarea class="code-view__input" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="${label}" ${readonly ? "readonly" : ""}></textarea>
+      </div>
+    </div>`,
+  );
+  const root = qs(".code-view", container);
+  const gutter = qs(".code-view__gutter", root);
+  const pre = qs(".code-view__highlight code", root);
+  const input = qs(".code-view__input", root);
+  const scroller = qs(".code-view__scroller", root);
+  let marks = new Map();
+
+  const paint = () => {
+    const value = input.value;
+    pre.innerHTML = `${highlight(value)}\n`;
+    const lines = value.split("\n").length;
+    gutter.innerHTML = Array.from({ length: lines }, (_, i) => {
+      const mark = marks.get(i + 1);
+      return `<span class="code-view__line ${mark ? `is-${mark.severity}` : ""}" ${mark ? `title="${escapeHtml(mark.message)}"` : ""}>${i + 1}</span>`;
+    }).join("");
+    input.style.height = "auto";
+    input.style.height = `${Math.max(input.scrollHeight, scroller.clientHeight)}px`;
+    input.style.width = "auto";
+    input.style.width = `${Math.max(input.scrollWidth, scroller.clientWidth)}px`;
+  };
+
+  input.addEventListener("input", () => {
+    paint();
+    onInput?.(input.value);
+  });
+  input.addEventListener("keydown", (event) => {
+    if (readonly) return;
+    // Tab inserts 4 spaces (Esc then Tab leaves the editor, like most code editors)
+    if (event.key === "Tab" && !event.shiftKey && !input.dataset.escaped) {
+      event.preventDefault();
+      const { selectionStart: s, selectionEnd: e } = input;
+      input.setRangeText("    ", s, e, "end");
+      input.dispatchEvent(new Event("input"));
+    } else if (event.key === "Escape") {
+      input.dataset.escaped = "1";
+    } else if (event.key === "Enter") {
+      // Keep indentation of the current line (+4 after "{")
+      const { selectionStart: s } = input;
+      const lineStart = input.value.lastIndexOf("\n", s - 1) + 1;
+      const current = input.value.slice(lineStart, s);
+      let indent = current.match(/^\s*/)[0];
+      if (current.trimEnd().endsWith("{")) indent += "    ";
+      event.preventDefault();
+      input.setRangeText(`\n${indent}`, s, input.selectionEnd, "end");
+      input.dispatchEvent(new Event("input"));
+    } else if (event.key === "}" ) {
+      const { selectionStart: s } = input;
+      const lineStart = input.value.lastIndexOf("\n", s - 1) + 1;
+      const before = input.value.slice(lineStart, s);
+      if (/^\s{4,}$/.test(before)) {
+        event.preventDefault();
+        input.setRangeText(`${before.slice(4)}}`, lineStart, s, "end");
+        input.dispatchEvent(new Event("input"));
+      }
+    }
+  });
+  input.addEventListener("blur", () => delete input.dataset.escaped);
+  new ResizeObserver(paint).observe(scroller);
+
+  return {
+    input,
+    get value() {
+      return input.value;
+    },
+    setValue(value) {
+      if (input.value === value) return;
+      const { selectionStart, selectionEnd, scrollTop } = input;
+      input.value = value;
+      if (document.activeElement === input) input.setSelectionRange(selectionStart, selectionEnd);
+      scroller.scrollTop = scrollTop;
+      paint();
+    },
+    /** marks: [{ line, severity: "error" | "warning", message }] */
+    setMarks(list) {
+      marks = new Map();
+      list.forEach((m) => {
+        if (!marks.has(m.line) || m.severity === "error") marks.set(m.line, m);
+      });
+      paint();
+    },
+    revealLine(line) {
+      const lineHeight = parseFloat(getComputedStyle(input).lineHeight) || 20;
+      scroller.scrollTop = Math.max(0, (line - 3) * lineHeight);
+    },
+    focus() {
+      input.focus();
+    },
+    hasFocus: () => document.activeElement === input,
+  };
+}

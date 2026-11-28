@@ -25,6 +25,22 @@ export function formatDate(iso, { long = false, weekday = false } = {}) {
   return new Intl.DateTimeFormat(intlLocale(), options).format(date);
 }
 
+export function formatDateTime(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat(intlLocale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(date);
+}
+
+/** "hace 2 min" style relative time for live views. */
+export function timeAgo(iso) {
+  const seconds = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
+  const rtf = new Intl.RelativeTimeFormat(intlLocale(), { numeric: "auto" });
+  if (Math.abs(seconds) < 60) return rtf.format(-seconds, "second");
+  if (Math.abs(seconds) < 3600) return rtf.format(-Math.round(seconds / 60), "minute");
+  if (Math.abs(seconds) < 86400) return rtf.format(-Math.round(seconds / 3600), "hour");
+  return rtf.format(-Math.round(seconds / 86400), "day");
+}
+
 export function formatMonth(date) {
   const text = new Intl.DateTimeFormat(intlLocale(), { month: "long", year: "numeric" }).format(date);
   return text.charAt(0).toUpperCase() + text.slice(1);

@@ -1,0 +1,14 @@
+/** Layer 4 (data access): exercises, code runs, submissions, live sync and MichiCode. */
+import { apiGet, apiPost } from "./http-client.js";
+
+export const courseExercises = (course) => apiGet(`/courses/${encodeURIComponent(course)}/exercises`);
+export const exercise = (slug) => apiGet(`/exercises/${encodeURIComponent(slug)}`);
+export const run = ({ exercise: slug, lang, code, stdin }) => apiPost("/code/run", { exercise: slug, lang, code, stdin });
+export const submit = (slug, code) => apiPost(`/exercises/${encodeURIComponent(slug)}/submit`, { code });
+export const livePush = (payload) => apiPost("/live", payload);
+export const liveRun = (payload) => apiPost("/live/run", payload);
+export const askTutor = (payload) => apiPost("/tutor", payload);
+export const tutorHistory = (slug) => apiGet(`/tutor/history?exercise=${encodeURIComponent(slug)}`);
+export const myProgress = () => apiGet("/me/progress");
+export const mySubmissions = (slug) => apiGet(`/me/submissions${slug ? `?exercise=${encodeURIComponent(slug)}` : ""}`);
+export const submission = (id) => apiGet(`/submissions/${Number(id)}`);

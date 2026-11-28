@@ -19,6 +19,8 @@ import { renderAssignments } from "./sections/assignments.js";
 import { renderContent } from "./sections/content.js";
 import { renderExam } from "./sections/exam.js";
 import { renderForum } from "./sections/forum.js";
+import { renderHistory } from "./sections/history.js";
+import { renderLive, stopLive } from "./sections/live.js";
 import { renderPractice } from "./sections/practice.js";
 import { renderProjects } from "./sections/projects.js";
 import { loadingState } from "./sections/shared.js";
@@ -34,6 +36,8 @@ const RENDERERS = {
   assignments: renderAssignments,
   forum: renderForum,
   students: renderStudents,
+  live: renderLive,
+  history: renderHistory,
 };
 
 function NotFound(message) {
@@ -111,13 +115,38 @@ export async function initClassroomPage() {
       return classroom;
     },
     askTutor: (context) => tutor.focusWith(context),
+    openLive(studentId) {
+      pendingLive = studentId;
+      navigate("live");
+    },
+    openHistory(studentId, exerciseId) {
+      pendingHistory = { student: studentId, exercise: exerciseId };
+      navigate("history");
+    },
+    consumeLiveStudent() {
+      const value = pendingLive;
+      pendingLive = null;
+      return value;
+    },
+    consumeHistoryTarget() {
+      const value = pendingHistory;
+      pendingHistory = null;
+      return value;
+    },
     async refresh() {
       classroom = await getClassroom(course.id, user);
     },
   };
 
   let current = null;
+  let pendingLive = null;
+  let pendingHistory = null;
+  function navigate(id) {
+    if (location.hash !== `#${id}`) history.pushState(null, "", `#${id}`);
+    show(id).then(() => content.focus({ preventScroll: true }));
+  }
   async function show(sectionId) {
+    stopLive();
     const id = sections.includes(sectionId) ? sectionId : "projects";
     if (id !== current) {
       // Fresh data for sections that depend on progress
@@ -153,7 +182,7 @@ export async function initClassroomPage() {
   content.addEventListener("click", (event) => {
     // In-content links to other sections (e.g. "See assignments")
     const link = event.target.closest("a[href^='#']");
-    if (link && sections.includes(link.getAttribute("href").slice(1))) {
+    if (link && !link.dataset.liveStudent && !link.dataset.historyStudent && sections.includes(link.getAttribute("href").slice(1))) {
       event.preventDefault();
       history.pushState(null, "", link.getAttribute("href"));
       show(link.getAttribute("href").slice(1));

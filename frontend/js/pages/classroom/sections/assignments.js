@@ -1,22 +1,25 @@
-/** Classroom section: Assignments — graded block exercises with due dates, submit (student) / submissions (teacher). */
+/**
+ * Classroom section: Assignments — graded challenges with due dates. Students open them in the
+ * solution editor (status comes from their real submissions); teachers see who passed.
+ */
 import { icon } from "../../../components/icons.js";
 import { openModal } from "../../../components/modal.js";
-import { toast } from "../../../components/toast.js";
-import { Avatar, Badge, BlockPreview } from "../../../components/ui.js";
+import { LevelBadge } from "../../../components/solve/brief.js";
+import { Avatar, Badge } from "../../../components/ui.js";
+import { ROUTES } from "../../../config/constants.js";
 import { t } from "../../../i18n/index.js";
-import { difficultyLabel, startActivity, submitActivity } from "../../../services/classroom.service.js";
-import { html, qs, qsa, render } from "../../../utils/dom.js";
+import { html, qsa, render } from "../../../utils/dom.js";
 import { DueBadge, Empty, SectionHeader, StatusBadge } from "./shared.js";
 
+const solveUrl = (a) => `${ROUTES.solve}?exercise=${encodeURIComponent(a.exerciseId)}`;
+
 export function renderAssignments(el, ctx) {
-  const { user, isTeacher, classroom } = ctx;
+  const { isTeacher, classroom } = ctx;
   const assignments = classroom.assignments;
   let tab = "pending";
 
   const filtered = () =>
-    isTeacher
-      ? assignments
-      : assignments.filter((a) => (tab === "pending" ? a.status !== "completed" : a.status === "completed"));
+    isTeacher ? assignments : assignments.filter((a) => (tab === "pending" ? a.status !== "completed" : a.status === "completed"));
 
   const Item = (a) => html`<li class="card activity">
     <span class="card__icon ${isTeacher ? "" : "card__icon--green"}">${icon("clipboard")}</span>
@@ -24,13 +27,17 @@ export function renderAssignments(el, ctx) {
       <h3>${a.title}</h3>
       <p>${a.description}</p>
       <div class="activity__meta">
-        ${Badge(a.concept, "info")} ${Badge(difficultyLabel(a.difficulty), "plain")} ${DueBadge(a)}
+        ${LevelBadge(a.difficulty)} ${Badge(a.concept, "info")} ${DueBadge(a)}
         ${isTeacher
           ? html`${Badge(t("assignments.submittedCount", { done: a.completed, total: a.total }), "ok")}${a.stuck ? Badge(t("assignments.stuckCount", { count: a.stuck }), "warn") : ""}`
           : StatusBadge(a.status)}
       </div>
     </div>
-    <button type="button" class="btn btn--outline btn--sm" data-assignment="${a.id}">${isTeacher ? t("assignments.viewSubmissions") : t("assignments.open")}</button>
+    <div class="activity__actions">
+      ${isTeacher
+        ? html`<button type="button" class="btn btn--outline btn--sm" data-assignment="${a.id}">${t("assignments.viewSubmissions")}</button>`
+        : html`<a class="btn ${a.status === "completed" ? "btn--outline" : "btn--primary"} btn--sm" href="${solveUrl(a)}">${icon("blocks")} ${a.status === "completed" ? t("assignments.review") : a.status === "not_started" ? t("assignments.start") : t("assignments.continue")}</a>`}
+    </div>
   </li>`;
 
   const draw = () => {
@@ -48,40 +55,25 @@ export function renderAssignments(el, ctx) {
     );
   };
 
-  function openAssignment(a) {
+  function openSubmissions(a) {
     openModal({
       title: a.title,
       size: "wide",
-      content: html`<div class="activity__meta">${Badge(a.concept, "info")} ${Badge(difficultyLabel(a.difficulty), "plain")} ${DueBadge(a)}</div>
+      content: html`<div class="activity__meta">${LevelBadge(a.difficulty)} ${Badge(a.concept, "info")} ${DueBadge(a)}</div>
         <p style="margin-top:var(--space-4)">${a.description}</p>
-        <div class="activity-detail__blocks">${BlockPreview(a.blocks)}</div>
-        ${isTeacher
-          ? html`<h3 class="h4">${t("assignments.submissions")}</h3>
-            <ul class="people submissions">${a.statuses.map((s) => html`<li>${Avatar(s.student)}<span>${s.student.name}</span>${StatusBadge(s.status)}</li>`)}</ul>`
-          : html`<p class="muted small">${t("assignments.hint")}</p>
-            <div class="btn-row">
-              ${a.status === "not_started" ? html`<button type="button" class="btn btn--primary" data-start autofocus>${icon("play")} ${t("assignments.start")}</button>` : ""}
-              ${a.status === "in_progress" || a.status === "stuck" ? html`<button type="button" class="btn btn--accent" data-submit autofocus>${icon("upload")} ${t("assignments.submit")}</button>` : ""}
-              ${a.status !== "completed" ? html`<button type="button" class="btn btn--outline" data-ask>${icon("chat")} ${t("assignments.askTutor")}</button>` : html`<span class="badge badge--ok">${icon("checkCircle")} ${t("assignments.submitted")}</span>`}
-            </div>`}`,
+        <h3 class="h4">${t("assignments.submissions")}</h3>
+        <ul class="people submissions">${a.statuses.map(
+          (s) => html`<li>${Avatar(s.student)}<span>${s.student.name}</span>${StatusBadge(s.status)}
+            <a class="btn btn--ghost btn--sm" href="#history" data-history-student="${s.student.id}" data-history-exercise="${a.exerciseId}">${icon("history")} ${t("assignments.versions")}</a></li>`,
+        )}</ul>
+        <div class="btn-row"><a class="btn btn--outline" href="${solveUrl(a)}">${icon("blocks")} ${t("practice.try")}</a><button type="button" class="btn btn--ghost" data-close>${t("common.close")}</button></div>`,
       onOpen(dialog, close) {
-        qs("[data-start]", dialog)?.addEventListener("click", async () => {
-          await startActivity(a.id, user);
-          a.status = "in_progress";
+        dialog.addEventListener("click", (event) => {
+          const link = event.target.closest("[data-history-student]");
+          if (!link) return;
+          event.preventDefault();
           close();
-          toast(t("assignments.started"));
-          draw();
-        });
-        qs("[data-submit]", dialog)?.addEventListener("click", async () => {
-          await submitActivity(a.id, user);
-          a.status = "completed";
-          close();
-          toast(t("assignments.submittedToast"));
-          draw();
-        });
-        qs("[data-ask]", dialog)?.addEventListener("click", () => {
-          close();
-          ctx.askTutor({ title: a.title });
+          ctx.openHistory?.(link.dataset.historyStudent, link.dataset.historyExercise);
         });
       },
     });
@@ -96,13 +88,15 @@ export function renderAssignments(el, ctx) {
       return;
     }
     const btn = event.target.closest("[data-assignment]");
-    if (btn) openAssignment(assignments.find((a) => a.id === btn.dataset.assignment));
+    if (btn) openSubmissions(assignments.find((a) => a.id === btn.dataset.assignment));
   };
 
   draw();
   const deepLink = new URLSearchParams(location.search).get("activity");
-  if (deepLink && assignments.some((a) => a.id === deepLink)) {
-    openAssignment(assignments.find((a) => a.id === deepLink));
+  const target = assignments.find((a) => a.id === deepLink);
+  if (target) {
     history.replaceState(null, "", `${location.pathname}?id=${ctx.course.id}${location.hash}`);
+    if (isTeacher) openSubmissions(target);
+    else location.assign(solveUrl(target));
   }
 }

@@ -61,27 +61,39 @@
         <div class="hero__visual">
           <svg class="yarn-ball yarn--peach hero__yarn" width="56" height="56" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" class="yarn-ball__body"/><g class="yarn-ball__strands" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M10 26c12-2 28 2 44 16"/><path d="M14 16c10 6 22 18 26 38"/><path d="M30 6.5c4 12 4 30-6 50"/><path d="M8 38c14-4 30-2 46-14"/></g></svg>
           <div class="ide" role="img" aria-label="Editor de bloques con un error marcado y una pista de MichiCode" data-i18n-attr="aria-label:home.hero.ideAria">
-            <div class="ide__bar"><span class="ide__dots"><span></span><span></span><span></span></span><span data-i18n="home.hero.file">teje-la-bufanda.kpc</span></div>
+            <div class="ide__bar"><span class="ide__dots"><span></span><span></span><span></span></span><span data-i18n="home.hero.file">bufanda.c</span></div>
             <div class="ide__body">
               <div class="ide__palette" aria-hidden="true">
-                <span style="--c:#f4c96b" data-i18n="home.hero.cat1">Eventos</span>
-                <span style="--c:var(--brand-sky)" data-i18n="home.hero.cat2">Bucles</span>
-                <span style="--c:var(--brand-mint)" data-i18n="home.hero.cat3">Acciones</span>
-                <span style="--c:#d3c3f2" data-i18n="home.hero.cat4">Lógica</span>
+                <span style="--c:#6BCCF0" data-i18n="editor.cat.data">Datos</span>
+                <span style="--c:#C586C0" data-i18n="editor.cat.cond">Condicionales</span>
+                <span style="--c:#FEC3E0" data-i18n="editor.cat.loop">Bucles</span>
+                <span style="--c:#D5C270" data-i18n="editor.cat.func">Funciones</span>
+                <span style="--c:#B9FF90" data-i18n="editor.cat.op">Operadores</span>
+                <span style="--c:#1E7830" data-i18n="editor.cat.lib">Librerías</span>
+                <span style="--c:#B65D3A" data-i18n="editor.cat.io">Consola</span>
               </div>
               <div class="ide__canvas" aria-hidden="true">
-                <div class="block-group">
-                  <span class="block block--event" data-i18n="home.hero.b1">al hacer clic en ▶</span>
-                  <span class="block block--loop"><span data-i18n="home.hero.b2">repetir</span> <em>10</em></span>
-                  <div class="block-group block-group--nested">
-                    <span class="block block--action" data-i18n="home.hero.b3">tejer un punto</span>
-                    <span class="block block--action block--bug" data-i18n="home.hero.b4">cambiar de color</span>
+                <div class="kb-mini">
+                  <div class="kb kb-stmt" data-cat="lib"><span class="kb-grip"></span><span class="kb-kw">#include</span><span class="kb-gap"><span class="kb-gap__icon">✎</span><span class="kb-gap__text">&lt;stdio.h&gt;</span></span></div>
+                  <div class="kb kb-c" data-cat="func">
+                    <div class="kb-c__head"><span class="kb-grip"></span><span class="kb-type">int</span><span class="kb-name">main</span><span class="kb-p">( )</span></div>
+                    <div class="kb-c__mouth"><span class="kb-c__arm"></span><div class="kb-stack">
+                      <div class="kb kb-stmt" data-cat="data"><span class="kb-grip"></span><span class="kb-type">int</span><span class="kb-name">ovillos</span><span class="kb-p">=</span><span class="kb-lit">10</span><span class="kb-p">;</span></div>
+                      <div class="kb kb-c kb-mini__bug" data-cat="loop">
+                        <div class="kb-c__head"><span class="kb-grip"></span><span class="kb-kw">for</span><span class="kb-p">(</span><span class="kb-type">int</span><span class="kb-name">i</span><span class="kb-p">=</span><span class="kb-lit">0</span><span class="kb-p">;</span><span class="kb kb-expr" data-cat="op"><span class="kb-lit kb-lit--var">i</span><span class="kb-op">&lt;=</span><span class="kb-lit kb-lit--var">ovillos</span></span><span class="kb-p">;</span><span class="kb-lit kb-lit--var">i</span><span class="kb-p">++ )</span></div>
+                        <div class="kb-c__mouth"><span class="kb-c__arm"></span><div class="kb-stack">
+                          <div class="kb kb-stmt" data-cat="io"><span class="kb-grip"></span><span class="kb-kw">printf</span><span class="kb-p">("</span><span class="kb-gap"><span class="kb-gap__icon">✎</span><span class="kb-gap__text">punto %d\n</span></span><span class="kb-p">",</span><span class="kb-lit kb-lit--var">i</span><span class="kb-add">+</span><span class="kb-p">);</span></div>
+                        </div></div>
+                        <div class="kb-c__foot"></div>
+                      </div>
+                      <div class="kb kb-stmt" data-cat="func"><span class="kb-grip"></span><span class="kb-kw">return</span><span class="kb-lit">0</span><span class="kb-p">;</span></div>
+                    </div></div>
+                    <div class="kb-c__foot"></div>
                   </div>
-                  <span class="block block--action" data-i18n="home.hero.b5">rematar la bufanda</span>
                 </div>
                 <div class="ide__hint">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
-                  <span data-i18n-html="home.hero.hint"><strong>Pista:</strong> la bufanda debería tener rayas de 10 puntos. ¿Cuántas veces cambia de color dentro del bucle?</span>
+                  <span data-i18n-html="home.hero.hint"><strong>Pista:</strong> la bufanda debería tener 10 puntos, pero el bucle teje 11. ¿Qué cambia entre &lt; y &lt;=?</span>
                 </div>
               </div>
             </div>
@@ -315,7 +327,19 @@
       </div>
     </section>
 
-    <!-- ── How to start ── -->
+    <!-- ── Reviews (five stars). Demo entries are labelled as such. ── -->
+    <section class="section" id="resenas" aria-labelledby="reviews-title">
+      <div class="container">
+        <header class="section__header reveal">
+          <span class="eyebrow" data-i18n="reviews.eyebrow">Reseñas</span>
+          <h2 id="reviews-title" data-i18n="reviews.title">Lo que opinan quienes la usan</h2>
+          <p data-i18n="reviews.text">Valoraciones de alumnos y profesores con cuenta. Mientras no haya reseñas reales, verás ejemplos marcados como demostración.</p>
+        </header>
+        <div class="reviews" data-reviews>
+          <p class="muted" data-i18n="common.loading">Cargando…</p>
+        </div>
+      </div>
+    </section>
     <section class="section" id="empezar">
       <div class="container">
         <header class="section__header reveal">

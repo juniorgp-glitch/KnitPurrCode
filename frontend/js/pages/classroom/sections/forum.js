@@ -3,6 +3,7 @@ import { bindValidation, withBusy } from "../../../components/form.js";
 import { icon } from "../../../components/icons.js";
 import { toast } from "../../../components/toast.js";
 import { Avatar, Badge } from "../../../components/ui.js";
+import { UserName } from "../../../components/user-name.js";
 import { t } from "../../../i18n/index.js";
 import { roleLabel } from "../../../services/auth.service.js";
 import { addReply, createThread, getThreads, setPinned } from "../../../services/coursework.service.js";
@@ -14,7 +15,7 @@ import { Empty, SectionHeader } from "./shared.js";
 const when = (daysAgo) => relativeDays(new Date(Date.now() - daysAgo * 86_400_000).toISOString());
 
 function Author(person, daysAgo) {
-  return html`<div class="post__author">${Avatar(person)}<div><strong>${person?.name ?? "—"}</strong>
+  return html`<div class="post__author">${Avatar(person)}<div><strong>${person ? UserName(person.name, person.badge) : "—"}</strong>
     <span class="muted small">${person ? roleLabel(person.role) : ""} · ${when(daysAgo)}</span></div></div>`;
 }
 

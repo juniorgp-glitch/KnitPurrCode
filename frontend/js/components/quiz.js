@@ -1,13 +1,14 @@
 /** Layer 2: self-check quiz runner (exam practice). One question at a time, explanation after answering. */
 import { MASCOT } from "../config/constants.js";
+import { highlight } from "../editor/code-view.js";
 import { t } from "../i18n/index.js";
-import { html, qs, render } from "../utils/dom.js";
+import { html, qs, raw, render } from "../utils/dom.js";
 import { icon } from "./icons.js";
 import { BlockPreview, ProgressBar } from "./ui.js";
 
 /**
  * runQuiz(container, exam, { onFinish(score, total), onExit() })
- * exam.questions: [{ prompt, options[], answer, explanation, blocks? }]
+ * exam.questions: [{ prompt, options[], answer, explanation, code? }]
  */
 export function runQuiz(container, exam, { onFinish, onExit }) {
   const total = exam.questions.length;
@@ -27,7 +28,7 @@ export function runQuiz(container, exam, { onFinish, onExit }) {
         </div>
         ${ProgressBar(((index + (answered !== null ? 1 : 0)) / total) * 100, { label: t("exam.progress") })}
         <h3 class="quiz__prompt">${q.prompt}</h3>
-        ${q.blocks ? html`<div class="activity-detail__blocks">${BlockPreview(q.blocks)}</div>` : ""}
+        ${q.code ? html`<pre class="quiz__code"><code>${raw(highlight(q.code))}</code></pre>` : q.blocks ? html`<div class="activity-detail__blocks">${BlockPreview(q.blocks)}</div>` : ""}
         <div class="quiz__options" role="radiogroup" aria-label="${q.prompt}">
           ${q.options.map((opt, i) => {
             const state = answered === null ? "" : i === q.answer ? "is-correct" : i === answered ? "is-wrong" : "";

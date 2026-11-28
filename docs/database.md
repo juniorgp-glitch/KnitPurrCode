@@ -67,6 +67,25 @@ erDiagram
 | `attempts` | Each student's live block workspace (streamed to the teacher) |
 | `attempt_events` | Runs, errors and hints: the data behind class-wide insights |
 
+## Learning platform tables
+
+Added by `20261129100000_learning_platform.sql`:
+
+| Table | What it stores | Who can read it (RLS) |
+|---|---|---|
+| `exercise_results` | Per student and exercise: attempts, passed, first try, best score | The student, and teachers of their classrooms |
+| `submissions` | Every Submit as a numbered version: code, diagnostics, test and requirement results, score | The student, and the classroom teacher |
+| `live_sessions` | The code a student is editing now, its diagnostics, status and last output (Realtime) | The student, and the classroom teacher |
+| `tutor_messages` | The MichiCode conversation of each live session (Realtime) | Whoever can see the session |
+| `achievements` | Unlocked recognitions: `hacker`, `flawless` | The student, and their teachers |
+| `incidents` | Reports from students/teachers: category, description, page, status, admin note | The reporter, and admins |
+| `reviews` | Five-star reviews (one per account); seeded demo rows have `is_demo = true` | Everyone |
+| `usage_counters` | Fixed-window counters for rate limits (`bump_usage`) | Nobody (backend only) |
+
+`profiles` gained `slug`, `email`, `bio`, `display_badge` (which recognition colours the name) and `prefs`;
+`classrooms` gained `slug` and `language` (`c` / `cpp`). Writes to all these tables go through the backend
+after validation; authenticated users have read policies only.
+
 ## Security (Row Level Security)
 
 RLS is enabled on every table. In short:

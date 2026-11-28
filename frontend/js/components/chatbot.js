@@ -1,7 +1,7 @@
 /** Layer 2: floating MichiCode FAQ chat (public pages + dashboard), bottom-right. */
 import { MASCOT, STORAGE_KEYS } from "../config/constants.js";
 import { getLocale, t } from "../i18n/index.js";
-import { answer, welcomeMessage } from "../services/chatbot.service.js";
+import { allowQuestion, answer, rateLimitedMessage, welcomeMessage } from "../services/chatbot.service.js";
 import { getSettings } from "../services/settings.service.js";
 import { fromHtml, html, qs, render } from "../utils/dom.js";
 import { emit, EVENTS, on } from "../utils/events.js";
@@ -123,7 +123,7 @@ export function mountChatbot() {
 
     setTimeout(() => {
       typing.remove();
-      pushBot(answer({ intent, question }));
+      pushBot(allowQuestion() ? answer({ intent, question }) : rateLimitedMessage());
       busy = false;
     }, 450 + Math.min(question.length * 12, 600));
   }

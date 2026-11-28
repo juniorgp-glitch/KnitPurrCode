@@ -4,10 +4,12 @@ import { t } from "../i18n/index.js";
 import { getCurrentUser, logout, onAuthChange, roleLabel } from "../services/auth.service.js";
 import { fromHtml, html, qs, qsa } from "../utils/dom.js";
 import { icon } from "./icons.js";
+import { openIncidentModal } from "./incident-modal.js";
 import { toast } from "./toast.js";
 import { Avatar } from "./ui.js";
+import { UserName } from "./user-name.js";
 
-const PRIVATE_PAGES = ["classrooms", "classroom", "profile", "settings"];
+const PRIVATE_PAGES = ["classrooms", "classroom", "profile", "settings", "solve", "admin"];
 
 function AccountArea(user, { compact }) {
   if (!user) {
@@ -19,17 +21,20 @@ function AccountArea(user, { compact }) {
     <div class="user-menu" data-tour="account">
       <button type="button" class="user-menu__trigger ${compact ? "user-menu__trigger--compact" : ""}" aria-haspopup="menu" aria-expanded="false" aria-label="${t("nav.accountMenu")}">
         ${Avatar(user)}
-        <span class="user-menu__name">${user.name.split(" ")[0]}</span>
+        <span class="user-menu__name">${UserName(user.name.split(" ")[0], user.displayBadge)}</span>
         ${icon("chevronDown")}
       </button>
       <div class="dropdown" role="menu" hidden>
         <div class="dropdown__header">
           ${Avatar(user, { size: "md" })}
-          <div><strong>${user.name}</strong><span>${roleLabel(user.role)} · ${user.email}</span></div>
+          <div><strong>${UserName(user.name, user.displayBadge)}</strong><span>${roleLabel(user.role)} · ${user.email}</span></div>
         </div>
-        <a class="dropdown__item" role="menuitem" href="${ROUTES.classrooms}">${icon("classroom")} ${t("nav.classrooms")}</a>
+        ${user.role === "admin"
+          ? html`<a class="dropdown__item" role="menuitem" href="${ROUTES.admin}">${icon("shield")} ${t("nav.admin")}</a>`
+          : html`<a class="dropdown__item" role="menuitem" href="${ROUTES.classrooms}">${icon("classroom")} ${t("nav.classrooms")}</a>`}
         <a class="dropdown__item" role="menuitem" href="${ROUTES.profile}">${icon("user")} ${t("nav.profile")}</a>
         <a class="dropdown__item" role="menuitem" href="${ROUTES.settings}">${icon("settings")} ${t("nav.settings")}</a>
+        ${user.role === "admin" ? "" : html`<button type="button" class="dropdown__item" role="menuitem" data-incident>${icon("flag")} ${t("nav.reportIncident")}</button>`}
         <div class="dropdown__divider" role="separator"></div>
         <button type="button" class="dropdown__item dropdown__item--danger" role="menuitem" data-logout>${icon("logout")} ${t("nav.logout")}</button>
       </div>
@@ -71,6 +76,11 @@ function wire(root) {
   });
   document.addEventListener("click", (event) => {
     if (!root.contains(event.target)) setOpen(false);
+  });
+
+  qs("[data-incident]", menu)?.addEventListener("click", () => {
+    setOpen(false);
+    openIncidentModal();
   });
 
   qs("[data-logout]", menu).addEventListener("click", () => {

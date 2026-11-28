@@ -28,6 +28,8 @@ import { initLoginPage } from "./pages/login.page.js";
 import { initProfilePage } from "./pages/profile.page.js";
 import { initRegisterPage } from "./pages/register.page.js";
 import { initSettingsPage } from "./pages/settings.page.js";
+import { initSolvePage } from "./pages/solve.page.js";
+import { initAdminPage } from "./pages/admin.page.js";
 import { applySettings } from "./services/settings.service.js";
 import { initTheme } from "./services/theme.service.js";
 import { EVENTS, on } from "./utils/events.js";
@@ -40,6 +42,8 @@ const pages = {
   classroom: initClassroomPage,
   profile: initProfilePage,
   settings: initSettingsPage,
+  solve: initSolvePage,
+  admin: initAdminPage,
 };
 
 function initReveal() {
@@ -73,7 +77,8 @@ function mountShell(shell) {
     if (navbar) mountAppTopbar(navbar);
     mountChatbot();
   }
-  mountYarnBall();
+  // The solution editor needs every pixel: no FAQ assistant and no rolling yarn ball there
+  if (shell !== "solve") mountYarnBall();
 }
 
 function boot() {

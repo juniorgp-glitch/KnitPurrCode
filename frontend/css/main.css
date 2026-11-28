@@ -8,6 +8,9 @@
 @import url("./components/tutorial.css");
 @import url("./components/yarn.css");
 @import url("./components/workspace.css");
+@import url("./components/editor.css");
 @import url("./pages/home.css");
 @import url("./pages/auth.css");
 @import url("./pages/app.css");
+@import url("./pages/solve.css");
+@import url("./pages/platform.css");

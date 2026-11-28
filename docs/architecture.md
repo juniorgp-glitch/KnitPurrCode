@@ -31,9 +31,11 @@ backend/
 ├── api/              # HTTP layer: routers only, no business logic
 │   ├── router.py
 │   └── routes/
-├── services/         # business logic (AI tutoring, class analytics…)
+├── services/         # business logic: users, coursework, supervision, tutor, feedback
 ├── repositories/     # data access: the only layer that talks to Supabase
-└── schemas/          # Pydantic request/response contracts
+├── engine/           # C / C++ lexer, parser, checker ("compiler"), interpreter, grader
+├── content/          # exercise catalogue (reference solutions never leave the server)
+└── schemas/          # Pydantic request bodies with explicit limits
 ```
 
 Dependency rule: `api → services → repositories`. `schemas` and `core` can be used by all.
@@ -57,7 +59,8 @@ frontend/
     ├── pages/         # 1. home, login, register, classrooms, classroom, profile, settings
     ├── components/    # 2. navbar, footer, chatbot, tutorial, modal, toast, form, icons, ui
     ├── services/      # 3. auth, theme, classroom, center, chatbot (FAQ), tutorial, settings…
-    ├── api/           # 4. auth, centers, classrooms (+ mock/ demo data until the backend exists)
+    ├── api/           # 4. http-client + session (tokens), auth, learning, staff, realtime, mock/ catalogue
+    ├── editor/        # block editor: lang/ (lexer, parser, codegen), blocks/ (model, catalog, render, dnd), code view
     ├── config/        # constants (never secrets)
     └── utils/         # dom (safe html templates), storage, validation, text, events
 ```
@@ -101,14 +104,29 @@ UI (including dates via `Intl`) is rendered consistently. Missing keys log a con
 - **Safe rendering**: `html` tagged templates escape every interpolated value unless it is
   explicitly marked `raw()` (icons). No user text is ever injected as HTML.
 
-### Demo mode (until the backend is wired)
+### Data: real backend + demo catalogue
 
-`api/*.api.js` expose the contract the real backend will implement (`login`, `register`,
-`listCoursesForUser`, `getCourse`…). Today they read and write an in-browser store seeded
-from `api/mock/demo-data.js` (fictional centres, teachers and students, mirroring the
-Supabase schema). The UI says so wherever it matters. Swapping in the real API only
-touches the `api/` layer.
+Accounts (Supabase Auth via `/api/auth/*`), submissions, results, live sessions, MichiCode conversations,
+recognitions, incidents and reviews are stored in Supabase through the API. The course catalogue (classes,
+schedule, units, forum, projects) is still demo content in `api/mock/`, mirrored by slug in the database
+(`profiles.slug`, `classrooms.slug`) so permissions are enforced on real data.
 
+### API overview
+
+| Area | Endpoints |
+|---|---|
+| Accounts | `POST /auth/login · /auth/refresh · /auth/register`, `GET/PATCH /me`, `GET /me/progress`, `GET /users/badges` |
+| Learning | `GET /courses/{id}/exercises`, `GET /exercises/{slug}`, `POST /code/run`, `POST /exercises/{slug}/submit`, `GET /me/submissions`, `GET /submissions/{id}` |
+| Live & tutor | `POST /live` (save code, returns compile diagnostics), `POST /live/run`, `POST /tutor`, `GET /tutor/history` |
+| Teacher | `GET /teacher/classrooms/{id}`, `GET /teacher/sessions/{id}`, `GET /teacher/classrooms/{id}/students/{slug}/submissions` |
+| Feedback | `POST /incidents`, `GET /incidents/mine`, `GET/PATCH /admin/incidents`, `GET /reviews`, `PUT/DELETE /reviews/mine` |
+
+Errors are `{ "error": { "code", "params" } }`; the frontend translates the code.
+
+### Solution editor
+
+`solve.html` = statement / results / history | block editor + console | MichiCode. See
+[editor.md](editor.md) for the block design, the two-way sync and the engine.
 ### MichiCode assistant
 
 Floating FAQ assistant (`services/chatbot.service.js`): weighted keyword matching over
@@ -135,6 +153,18 @@ later without changing the layer structure.
 
 ## Real-time teacher view
 
-Students' block-workspace changes are stored in Supabase. The teacher's dashboard
-subscribes to Supabase Realtime, so updates arrive without polling and without
+While a student works, the editor sends the code to `POST /live` (debounced). The server re-parses and
+checks it, stores it in `live_sessions` with the diagnostics and returns them to the student. The teacher's
+browser subscribes to `live_sessions` and `tutor_messages` with Supabase Realtime, authenticated with the
+teacher's own access token, so RLS only delivers sessions of that teacher's classrooms. No polling and no
 long-lived connections on Vercel functions.
+
+## Security and limits
+
+- Every request body has explicit size/format limits (Pydantic); code is re-parsed on the server.
+- Roles come from `profiles.role`, writable only by the backend. Admin endpoints check the role.
+- Per-user rate limits counted atomically in Postgres (`bump_usage`): runs, submissions, live pushes,
+  MichiCode questions (per hour and per day), incidents and reviews. The landing FAQ assistant has a
+  per-session limit in the browser.
+- The engine has step, output, recursion and size limits, so no program can hang the server.
+- Reference solutions, hidden tests and hints are never sent to students; hints are released one by one.

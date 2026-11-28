@@ -5,10 +5,12 @@ Run locally from the project root:
 
 On Vercel the entrypoint is declared in pyproject.toml ([tool.vercel]).
 """
+
 from fastapi import FastAPI
 
 from backend.api.router import api_router
 from backend.core.config import get_settings
+from backend.core.errors import install_error_handlers
 
 settings = get_settings()
 
@@ -18,6 +20,7 @@ app = FastAPI(
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
 )
+install_error_handlers(app)
 
 # API routes always take priority over frontend files.
 app.include_router(api_router, prefix="/api")

@@ -4,19 +4,21 @@ export const API_BASE_URL = "/api";
 export const APP_NAME = "KnitPurrCode";
 export const PLATFORM_EMAIL_DOMAIN = "knitpurrcode.com";
 
-/** Until the backend auth is wired, accounts and progress live in this browser only. */
+/** Accounts, submissions and progress live in Supabase; the course catalogue (classes, forum,
+ * projects) is still demo content kept in this browser. */
 export const DEMO_MODE = true;
 
 export const STORAGE_KEYS = {
   theme: "kpc.theme",
   locale: "kpc.locale",
   session: "kpc.session",
-  db: "kpc.demo-db.v2",
+  db: "kpc.demo-db.v3",
   settings: "kpc.settings",
   tutorialSeen: "kpc.tutorial-seen",
   chat: "kpc.chat",
   tutorChat: "kpc.tutor-chat",
   workspace: "kpc.workspace",
+  drafts: "kpc.draft",
 };
 
 export const ROUTES = {
@@ -27,6 +29,8 @@ export const ROUTES = {
   classroom: "/classroom.html",
   profile: "/profile.html",
   settings: "/settings.html",
+  solve: "/solve.html",
+  admin: "/admin.html",
 };
 
 export const DOWNLOAD = {
@@ -42,6 +46,10 @@ export const MASCOT = {
   thinking: `${MASCOT_BASE}/michicode-pensando.webp`,
   sad: `${MASCOT_BASE}/michicode-triste.webp`,
   angry: `${MASCOT_BASE}/michicode-enfadado.webp`,
+  compiling: `${MASCOT_BASE}/michicode-compilando.webp`,
+  success: `${MASCOT_BASE}/michicode-exito.webp`,
+  fail: `${MASCOT_BASE}/michicode-fallo.webp`,
+  loop: `${MASCOT_BASE}/michicode-bucle.webp`,
   face: {
     normal: `${MASCOT_BASE}/michicode-normal-face.webp`,
     thinking: `${MASCOT_BASE}/michicode-pensando-face.webp`,

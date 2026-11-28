@@ -3,7 +3,7 @@ import { bindValidation, setAlert, wirePasswordToggles, withBusy } from "../comp
 import { toast } from "../components/toast.js";
 import { Avatar } from "../components/ui.js";
 import { t } from "../i18n/index.js";
-import { errorMessage, getCurrentUser, login, safeNextUrl } from "../services/auth.service.js";
+import { errorMessage, getCurrentUser, homeFor, login, safeNextUrl } from "../services/auth.service.js";
 import { html, qs, render } from "../utils/dom.js";
 import { platformEmail, required } from "../utils/validation.js";
 
@@ -16,7 +16,7 @@ const DEMO_PASSWORD = "Demo1234";
 
 export function initLoginPage() {
   if (getCurrentUser()) {
-    location.replace(safeNextUrl());
+    location.replace(safeNextUrl(homeFor(getCurrentUser())));
     return;
   }
 
@@ -36,7 +36,7 @@ export function initLoginPage() {
       try {
         const user = await login(email, password);
         toast(t("login.welcome", { name: user.name.split(" ")[0] }));
-        location.assign(safeNextUrl());
+        location.assign(safeNextUrl(homeFor(user)));
       } catch (error) {
         setAlert(alertEl, errorMessage(error));
         qs("#login-password").select();

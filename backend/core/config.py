@@ -1,4 +1,5 @@
 """Typed application settings loaded from environment variables (and `.env` locally)."""
+
 from functools import lru_cache
 from typing import Annotated
 

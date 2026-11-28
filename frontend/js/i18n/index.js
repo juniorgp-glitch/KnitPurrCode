@@ -11,9 +11,28 @@ import { STORAGE_KEYS } from "../config/constants.js";
 import { local } from "../utils/storage.js";
 import ca from "./locales/ca.js";
 import en from "./locales/en.js";
+import caEditor from "./locales/editor/ca.js";
+import enEditor from "./locales/editor/en.js";
+import esEditor from "./locales/editor/es.js";
 import es from "./locales/es.js";
+import caPlatform from "./locales/platform/ca.js";
+import enPlatform from "./locales/platform/en.js";
+import esPlatform from "./locales/platform/es.js";
 
-const DICTIONARIES = { es, ca, en };
+/** Deep merge: later dictionaries add keys to (or override) namespaces of earlier ones. */
+function merge(...dicts) {
+  const out = {};
+  dicts.forEach((dict) => {
+    Object.entries(dict).forEach(([key, value]) => {
+      const isObject = value && typeof value === "object" && !Array.isArray(value) && !("one" in value && "other" in value);
+      out[key] = isObject && out[key] && typeof out[key] === "object" ? merge(out[key], value) : value;
+    });
+  });
+  return out;
+}
+
+// Each locale = general UI strings + editor / compiler / runtime messages + platform features
+const DICTIONARIES = { es: merge(es, esEditor, esPlatform), ca: merge(ca, caEditor, caPlatform), en: merge(en, enEditor, enPlatform) };
 
 export const LOCALES = [
   { code: "es", label: "Español", short: "ES" },

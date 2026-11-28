@@ -14,6 +14,8 @@ export const SECTIONS = [
   { id: "assignments", icon: "clipboard" },
   { id: "forum", icon: "forum" },
   { id: "students", icon: "users", teacherOnly: true },
+  { id: "live", icon: "live", teacherOnly: true },
+  { id: "history", icon: "history", teacherOnly: true },
 ];
 
 export function sectionsFor(isTeacher) {

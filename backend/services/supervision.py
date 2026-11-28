@@ -1,0 +1,161 @@
+"""Live sessions (student side) and classroom supervision (teacher side)."""
+
+from __future__ import annotations
+
+from backend.content import catalog
+from backend.core import ratelimit
+from backend.core.errors import ApiError
+from backend.core.security import CurrentUser
+from backend.engine import compile_code
+from backend.repositories import classrooms as classrooms_repo
+from backend.repositories import coursework as coursework_repo
+from backend.repositories import live as live_repo
+from backend.repositories import profiles as profiles_repo
+from backend.services.coursework import SANDBOX_PREFIX, classroom_access, exercise_access
+from backend.services.users import effective_badge
+
+
+def _context(user: CurrentUser, slug: str, course: str | None, lang: str | None) -> tuple[dict, str]:
+    if slug.startswith(SANDBOX_PREFIX):
+        if not course:
+            raise ApiError(422, "invalid_input")
+        if lang not in ("c", "cpp"):
+            raise ApiError(422, "invalid_lang")
+        return classroom_access(user, course), lang
+    exercise, classroom = exercise_access(user, slug)
+    return classroom, exercise.lang
+
+
+def push(user: CurrentUser, slug: str, code: str, selected: str, course: str | None, lang: str | None) -> dict:
+    """Save the student's current code (teacher sees it live) and return compile diagnostics."""
+    if user.role != "student":
+        raise ApiError(403, "students_only")
+    classroom, lang = _context(user, slug, course, lang)
+    ratelimit.enforce(user.id, "live")
+    diagnostics = compile_code(code, lang)["diagnostics"]
+    session = live_repo.upsert_session(
+        {
+            "student_id": user.id,
+            "classroom_id": classroom["id"],
+            "exercise_slug": slug,
+            "lang": lang,
+            "code": code,
+            "diagnostics": diagnostics,
+            "selected": selected[:200],
+            "status": "editing",
+        }
+    )
+    return {"sessionId": session["id"], "diagnostics": diagnostics}
+
+
+def report_run(user: CurrentUser, slug: str, output: str, ok: bool) -> None:
+    session = live_repo.session_for(user.id, slug)
+    if session:
+        live_repo.upsert_session(
+            {
+                **{k: session[k] for k in ("student_id", "classroom_id", "exercise_slug", "lang", "code")},
+                "status": "running" if ok else "error",
+                "last_output": output[:4000],
+            }
+        )
+
+
+def _teacher_classroom(user: CurrentUser, course_slug: str) -> dict:
+    classroom = classrooms_repo.by_slug(course_slug)
+    if not classroom:
+        raise ApiError(404, "classroom_not_found")
+    if not (user.is_admin or classroom["teacher_id"] == user.id):
+        raise ApiError(403, "classroom_forbidden")
+    return classroom
+
+
+def _session_view(row: dict, people: dict[str, dict]) -> dict:
+    person = people.get(row["student_id"], {})
+    errors = sum(1 for d in row.get("diagnostics") or [] if d.get("severity") == "error")
+    return {
+        "id": row["id"],
+        "student": person.get("slug"),
+        "studentName": person.get("full_name", ""),
+        "exercise": row["exercise_slug"],
+        "lang": row["lang"],
+        "status": row["status"],
+        "errors": errors,
+        "updatedAt": row["updated_at"],
+    }
+
+
+def overview(user: CurrentUser, course_slug: str) -> dict:
+    classroom = _teacher_classroom(user, course_slug)
+    ids = classrooms_repo.member_ids(classroom["id"])
+    people = {p["id"]: p for p in profiles_repo.by_ids(ids)}
+    unlocked = profiles_repo.achievements(ids)
+    results = coursework_repo.results_for(ids, course_slug)
+    exercises = catalog.for_course(course_slug)
+    students = []
+    for sid, person in people.items():
+        mine = {r["exercise_slug"]: r for r in results if r["student_id"] == sid}
+        students.append(
+            {
+                "id": person["slug"],
+                "name": person["full_name"],
+                "badge": effective_badge(person.get("display_badge") or "none", unlocked.get(sid, [])),
+                "results": {
+                    slug: {"passed": r["passed"], "attempts": r["attempts"], "bestScore": r["best_score"]}
+                    for slug, r in mine.items()
+                },
+            }
+        )
+    students.sort(key=lambda s: s["name"])
+    sessions = [_session_view(s, people) for s in live_repo.sessions_in(classroom["id"])]
+    return {
+        "classroomId": classroom["id"],
+        "course": course_slug,
+        "exercises": [e.summary() for e in exercises],
+        "students": students,
+        "sessions": sessions,
+    }
+
+
+def session_detail(user: CurrentUser, session_id: str) -> dict:
+    session = live_repo.session(session_id)
+    if not session:
+        raise ApiError(404, "not_found")
+    if session["student_id"] != user.id:
+        rows = classrooms_repo.by_id(session["classroom_id"])
+        if not (user.is_admin or (rows and rows["teacher_id"] == user.id)):
+            raise ApiError(403, "forbidden")
+    person = (profiles_repo.by_ids([session["student_id"]]) or [{}])[0]
+    return {
+        **_session_view(session, {session["student_id"]: person}),
+        "code": session["code"],
+        "diagnostics": session["diagnostics"],
+        "selected": session["selected"],
+        "lastOutput": session["last_output"],
+        "messages": live_repo.messages(session_id),
+    }
+
+
+def student_submissions(user: CurrentUser, course_slug: str, student_slug: str, exercise: str | None) -> dict:
+    classroom = _teacher_classroom(user, course_slug)
+    people = profiles_repo.by_slugs([student_slug])
+    if not people or not classrooms_repo.is_member(classroom["id"], people[0]["id"]):
+        raise ApiError(404, "not_found")
+    rows = coursework_repo.submissions(people[0]["id"], exercise, limit=100)
+    rows = [
+        r for r in rows if catalog.get(r["exercise_slug"]) and catalog.get(r["exercise_slug"]).course == course_slug
+    ]
+    return {
+        "student": {"id": student_slug, "name": people[0]["full_name"]},
+        "submissions": [
+            {
+                "id": r["id"],
+                "exercise": r["exercise_slug"],
+                "version": r["version"],
+                "compileOk": r["compile_ok"],
+                "score": r["score"],
+                "passed": r["passed"],
+                "createdAt": r["created_at"],
+            }
+            for r in rows
+        ],
+    }

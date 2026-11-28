@@ -15,11 +15,18 @@ jobs:
         with:
           enable-cache: true
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Install dependencies
         run: uv sync --locked
 
       - name: Lint
         run: uv run ruff check .
 
-      - name: Test
+      - name: Test (engine, exercises, JS/Python parser parity, API)
         run: uv run pytest -q
+
+      - name: Translations (es / ca / en in sync)
+        run: node scripts/check_i18n.mjs

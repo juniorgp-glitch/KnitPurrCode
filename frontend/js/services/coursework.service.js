@@ -1,5 +1,6 @@
 /** Layer 3: course content, practice, exam practice, forum and projects view models. */
 import * as api from "../api/coursework.api.js";
+import { badges } from "../api/auth.api.js";
 import { listUsers } from "../api/classrooms.api.js";
 import { loc } from "../i18n/index.js";
 import { localizeBlocks } from "./classroom.service.js";
@@ -63,6 +64,13 @@ export async function getThreads(courseId) {
   const threads = await api.listThreads(courseId);
   const authorIds = [...new Set(threads.flatMap((t) => [t.authorId, ...t.replies.map((r) => r.authorId)]))];
   const authors = new Map((await listUsers(authorIds)).map((u) => [u.id, u]));
+  // Recognition colours chosen by each author (from the server; optional)
+  try {
+    const chosen = await badges(authorIds);
+    authors.forEach((person, id) => authors.set(id, { ...person, badge: chosen[id] ?? "none" }));
+  } catch {
+    // names keep their default colour
+  }
   return threads
     .map((thread) => ({
       ...thread,
@@ -88,3 +96,10 @@ export async function getProjects(courseId) {
 export const createProject = (courseId, user, data) => api.createProject(courseId, user.id, data);
 export const updateProject = (projectId, user, data) => api.updateProject(projectId, user.id, data);
 export const deleteProject = (projectId, user) => api.deleteProject(projectId, user.id);
+
+export async function getProject(projectId) {
+  const p = await api.getProject(projectId);
+  return { ...p, title: loc(p.title), description: loc(p.description) };
+}
+
+export const saveProjectCode = (projectId, user, code) => api.updateProject(projectId, user.id, { code });

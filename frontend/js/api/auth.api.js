@@ -1,56 +1,43 @@
 /**
- * Layer 4 (data access): authentication.
- * Demo implementation backed by mock-db. The function signatures are the contract the
- * real backend (Supabase Auth + /api) will implement. Errors carry a `code` that the UI
- * translates (errors.<code> in the locale files).
+ * Layer 4 (data access): authentication against the backend (Supabase Auth behind it).
+ * Errors carry a `code` the UI translates (errors.<code> in the locale files).
  */
-import { delay, getDb, MockApiError, publicUser, saveDb } from "./mock/mock-db.js";
+import { apiGet, apiPatch, apiPost } from "./http-client.js";
+import { setSession, updateStoredUser } from "./session.js";
+
+function store(data) {
+  setSession({ user: data.user, ...data.session });
+  return data.user;
+}
 
 export async function login(email, password) {
-  await delay();
-  const user = getDb().users.find((u) => u.email === email.trim().toLowerCase());
-  if (!user || user.password !== password) throw new MockApiError("invalid_credentials");
-  return publicUser(user);
+  return store(await apiPost("/auth/login", { email: email.trim().toLowerCase(), password }, { auth: false }));
 }
 
 export async function register({ name, email, password, role, centerId, centerCode }) {
-  await delay(400);
-  const db = getDb();
-  const normalizedEmail = email.trim().toLowerCase();
-
-  if (db.users.some((u) => u.email === normalizedEmail)) throw new MockApiError("email_taken");
-
-  const center = db.centers.find((c) => c.id === centerId);
-  if (!center) throw new MockApiError("center_not_found");
-  if (center.code !== centerCode.trim().toUpperCase()) throw new MockApiError("center_code_mismatch");
-
-  const user = {
-    id: `u-${crypto.randomUUID()}`,
-    name: name.trim(),
-    email: normalizedEmail,
-    password,
-    role,
-    centerId,
-    bio: "",
-    joinedAt: new Date().toISOString(),
-  };
-  db.users.push(user);
-  saveDb();
-  return publicUser(user);
+  return store(
+    await apiPost(
+      "/auth/register",
+      { name: name.trim(), email: email.trim().toLowerCase(), password, role, centerId, centerCode: centerCode.trim().toUpperCase() },
+      { auth: false },
+    ),
+  );
 }
 
-export async function getUser(id) {
-  await delay(60);
-  return publicUser(getDb().users.find((u) => u.id === id));
+export async function fetchMe() {
+  const user = await apiGet("/me");
+  updateStoredUser(user);
+  return user;
 }
 
-export async function updateUser(id, patch) {
-  await delay(250);
-  const user = getDb().users.find((u) => u.id === id);
-  if (!user) throw new MockApiError("not_found");
-  ["name", "bio"].forEach((key) => {
-    if (key in patch) user[key] = String(patch[key]).trim();
-  });
-  saveDb();
-  return publicUser(user);
+export async function updateMe(patch) {
+  const user = await apiPatch("/me", patch);
+  updateStoredUser(user);
+  return user;
 }
+
+export function logout() {
+  setSession(null);
+}
+
+export const badges = (slugs) => apiGet(`/users/badges?slugs=${encodeURIComponent(slugs.join(","))}`);
