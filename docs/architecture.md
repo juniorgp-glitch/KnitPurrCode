@@ -62,6 +62,33 @@ frontend/
     └── utils/         # dom (safe html templates), storage, validation, text, events
 ```
 
+### Shells
+
+`<body data-shell>` selects what `main.js` mounts:
+
+| Shell | Pages | Mounted |
+|---|---|---|
+| `site` | landing, login, register | navbar, footer, FAQ assistant, yarn ball |
+| `app` | dashboard, profile, settings | app top bar, FAQ assistant, yarn ball |
+| `workspace` | classroom | own sidebar + header, programming tutor, yarn ball limited to the main column |
+
+### Classroom workspace
+
+`pages/classroom/classroom.page.js` builds a three-column CSS grid: **sidebar | section | tutor**
+(`components/workspace/`). Both side panels start collapsed (icon rail / vertical tab). Expanding
+one widens its grid track, so the content is pushed instead of overlapped; between 900 and 1279 px
+only one panel can be open, and below 900 px they become drawers with a backdrop. Each section
+(`pages/classroom/sections/*.js`) is an independent module with `render(container, ctx)`; the active
+section lives in the URL hash so back/forward navigation works.
+
+### Internationalisation
+
+`js/i18n/` holds `es` (reference), `ca` and `en`. `t(key, params)` supports `{placeholders}` and
+`{ one, other }` plurals; static HTML is translated through `data-i18n`, `data-i18n-html` and
+`data-i18n-attr`. Demo content stores `{ es, ca, en }` fields resolved with `loc()`. The language
+is detected from the browser, saved when changed, and applied with a reload so every part of the
+UI (including dates via `Intl`) is rendered consistently. Missing keys log a console warning.
+
 ### Shell and cross-cutting behaviour
 
 - **Theme**: `light | dark | system`, stored in `localStorage`. A tiny inline script in each

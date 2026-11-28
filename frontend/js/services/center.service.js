@@ -1,7 +1,10 @@
-/** Layer 3: schools and academies. */
+/** Layer 3: schools, institutes and academies. */
 import * as centersApi from "../api/centers.api.js";
+import { CENTER_TYPES } from "../api/mock/centers.data.js";
+import { t } from "../i18n/index.js";
 
-export const CENTER_TYPE_LABEL = { school: "Escuela / instituto", academy: "Academia" };
+export { CENTER_TYPES };
+export const centerTypeLabel = (type) => t(`centerTypes.${type}`);
 
 export const listCenters = () => centersApi.listCenters();
 export const getCenter = (id) => centersApi.getCenter(id);

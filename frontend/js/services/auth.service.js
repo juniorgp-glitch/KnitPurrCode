@@ -1,6 +1,7 @@
 /** Layer 3: session management on top of the auth API. */
 import * as authApi from "../api/auth.api.js";
 import { ROUTES, STORAGE_KEYS } from "../config/constants.js";
+import { t } from "../i18n/index.js";
 import { local } from "../utils/storage.js";
 
 const listeners = new Set();
@@ -13,13 +14,8 @@ function setSession(user) {
   listeners.forEach((fn) => fn(user));
 }
 
-export function getCurrentUser() {
-  return currentUser;
-}
-
-export function isAuthenticated() {
-  return Boolean(currentUser);
-}
+export const getCurrentUser = () => currentUser;
+export const isAuthenticated = () => Boolean(currentUser);
 
 export function onAuthChange(fn) {
   listeners.add(fn);
@@ -48,18 +44,10 @@ export async function updateProfile(patch) {
   return user;
 }
 
-/** Re-reads the user from the API (e.g. the demo DB was reset). Logs out if it vanished. */
-export async function refreshSession() {
-  if (!currentUser) return null;
-  const user = await authApi.getUser(currentUser.id);
-  setSession(user);
-  return user;
-}
-
 /** Guard for private pages: redirects to login and returns false when signed out. */
 export function requireAuth() {
   if (currentUser) return true;
-  const next = encodeURIComponent(location.pathname + location.search);
+  const next = encodeURIComponent(location.pathname + location.search + location.hash);
   location.replace(`${ROUTES.login}?next=${next}`);
   return false;
 }
@@ -70,4 +58,11 @@ export function safeNextUrl(fallback = ROUTES.classrooms) {
   return next && next.startsWith("/") && !next.startsWith("//") ? next : fallback;
 }
 
-export const ROLE_LABELS = { student: "Alumno/a", teacher: "Profesor/a", admin: "Administración" };
+export const roleLabel = (role) => t(`roles.${role}`);
+
+/** Translates an API error code (errors.<code>) with a generic fallback. */
+export function errorMessage(error) {
+  const key = `errors.${error?.code ?? "generic"}`;
+  const text = t(key);
+  return text === key ? t("errors.generic") : text;
+}

@@ -1,0 +1,7 @@
+Self-hosted web fonts (no external requests at runtime).
+
+Nunito  - Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+Caveat  - Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
+
+Both are licensed under the SIL Open Font License, Version 1.1:
+https://openfontlicense.org

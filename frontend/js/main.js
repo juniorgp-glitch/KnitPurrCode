@@ -1,19 +1,27 @@
 /**
- * Frontend entrypoint: mounts the shared shell (navbar, footer, chatbot, tutorial) and
- * picks the page controller from <body data-page="...">.
+ * Frontend entrypoint: translates static markup, mounts the shell for the page type and
+ * runs the page controller from <body data-page="..." data-shell="site|app|workspace">.
+ *
+ * Shells:
+ *   site       public pages — navbar, footer, MichiCode FAQ assistant, yarn ball
+ *   app        learning dashboard / profile / settings — app top bar, FAQ assistant, yarn ball
+ *   workspace  classroom — own sidebar/header, programming tutor (no FAQ assistant), yarn ball in main column
  *
  * Layers (each one only imports from the layers below it):
- *   1. pages/       page controllers: wire a screen together
- *   2. components/  reusable UI pieces (navbar, chatbot, tutorial, modal…)
- *   3. services/    business logic and state, framework-agnostic
- *   4. api/         data access: backend HTTP calls (demo data until the backend is wired)
- *   (+ config/ and utils/ as shared support modules)
+ *   1. pages/       page controllers
+ *   2. components/  reusable UI (navbar, chatbot, tutorial, workspace, calendar…)
+ *   3. services/    business logic and state
+ *   4. api/         data access (demo data until the backend is wired)
+ *   (+ config/, i18n/ and utils/ as shared support modules)
  */
+import { mountAppTopbar } from "./components/app-topbar.js";
 import { mountChatbot } from "./components/chatbot.js";
 import { mountFooter } from "./components/footer.js";
 import { mountNavbar } from "./components/navbar.js";
 import { startTutorial } from "./components/tutorial.js";
-import { initClassroomPage } from "./pages/classroom.page.js";
+import { mountYarnBall } from "./components/yarn-ball.js";
+import { translateDom } from "./i18n/index.js";
+import { initClassroomPage } from "./pages/classroom/classroom.page.js";
 import { initClassroomsPage } from "./pages/classrooms.page.js";
 import { initHomePage } from "./pages/home.page.js";
 import { initLoginPage } from "./pages/login.page.js";
@@ -54,27 +62,37 @@ function initReveal() {
   items.forEach((el) => observer.observe(el));
 }
 
+function mountShell(shell) {
+  const navbar = document.getElementById("app-navbar");
+  const footer = document.getElementById("app-footer");
+  if (shell === "site") {
+    if (navbar) mountNavbar(navbar);
+    if (footer) mountFooter(footer);
+    mountChatbot();
+  } else if (shell === "app") {
+    if (navbar) mountAppTopbar(navbar);
+    mountChatbot();
+  }
+  mountYarnBall();
+}
+
 function boot() {
   initTheme();
   applySettings();
+  translateDom();
 
-  const navbar = document.getElementById("app-navbar");
-  const footer = document.getElementById("app-footer");
-  if (navbar) mountNavbar(navbar);
-  if (footer) mountFooter(footer);
-  mountChatbot();
-
+  const shell = document.body.dataset.shell ?? "site";
+  mountShell(shell);
   on(EVENTS.tutorialStart, ({ page }) => startTutorial(page));
 
   const pageName = document.body.dataset.page;
   pages[pageName]?.();
   initReveal();
 
-  // /?tutorial=1 starts the tour (used when the tutorial is launched from another page)
   const params = new URLSearchParams(location.search);
   if (params.get("tutorial") === "1") {
     history.replaceState(null, "", location.pathname + location.hash);
-    setTimeout(() => startTutorial(pageName), 300);
+    setTimeout(() => startTutorial(pageName), 400);
   }
 }
 

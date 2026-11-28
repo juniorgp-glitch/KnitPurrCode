@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-title-key="meta.loginTitle" data-description-key="meta.loginDescription">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Iniciar sesión · KnitPurrCode</title>
   <meta name="description" content="Inicia sesión en KnitPurrCode con tu correo de la plataforma.">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#fcf8f1">
   <link rel="icon" type="image/png" href="/assets/img/brand/favicon.png">
   <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
   <script>
@@ -14,6 +14,8 @@
       try {
         var s = JSON.parse(localStorage.getItem("kpc.theme") || '"system"');
         t = s === "dark" || s === "light" ? s : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        var l = JSON.parse(localStorage.getItem("kpc.locale") || "null");
+        if (l) d.lang = l;
       } catch (e) {}
       d.dataset.theme = t;
       d.classList.add("js");
@@ -22,55 +24,56 @@
   <link rel="stylesheet" href="/css/main.css">
   <script type="module" src="/js/main.js"></script>
 </head>
-<body data-page="login">
-  <a class="skip-link" href="#main">Saltar al contenido</a>
+<body data-page="login" data-shell="site">
+  <a class="skip-link" href="#main" data-i18n="common.skip">Saltar al contenido</a>
   <div id="app-navbar"></div>
 
   <main id="main" class="auth">
     <aside class="auth__aside">
       <div>
-        <span class="eyebrow">Bienvenido/a de nuevo</span>
-        <h2>Tus aulas te están esperando</h2>
-        <p>Retoma tus actividades donde las dejaste o revisa cómo va tu clase.</p>
+        <span class="eyebrow" data-i18n="login.asideEyebrow">Bienvenido/a de nuevo</span>
+        <h2 data-i18n="login.asideTitle">Tus aulas te están esperando</h2>
+        <p data-i18n="login.asideText">Retoma tus proyectos donde los dejaste o revisa cómo va tu clase.</p>
       </div>
-      <img class="auth__mascot" src="/assets/img/mascot/michicode-normal.jpg" alt="MichiCode con su ovillo" width="720" height="960">
-      <p class="auth__quote">«Programar es como tejer: si te saltas un punto, todo se deshace. Por eso vamos paso a paso.» — MichiCode</p>
+      <img class="auth__mascot" src="/assets/img/mascot/michicode-normal.webp" alt="MichiCode con su ovillo" data-i18n-attr="alt:login.mascotAlt" width="640" height="726">
+      <p class="auth__quote" data-i18n="login.quote">«Programar es como tejer: si te saltas un punto, todo se deshace. Por eso vamos paso a paso.» — MichiCode</p>
     </aside>
 
     <div class="auth__main">
       <div class="auth__panel">
-        <h1>Iniciar sesión</h1>
-        <p class="muted">Usa tu correo de la plataforma <strong>@knitpurrcode.com</strong>.</p>
+        <span class="hand" data-i18n="login.hand">¡Hola otra vez!</span>
+        <h1 data-i18n="login.title">Iniciar sesión</h1>
+        <p class="muted" data-i18n-html="login.lead">Usa tu correo de la plataforma <strong>@knitpurrcode.com</strong>.</p>
 
         <form class="form" id="login-form" novalidate>
           <div class="form-alert form-alert--info" id="login-info" role="status"></div>
           <div class="form-alert form-alert--error" id="login-alert" role="alert"></div>
 
           <div class="field">
-            <label class="field__label" for="login-email">Correo de la plataforma</label>
-            <input class="field__input" id="login-email" name="email" type="email" autocomplete="username" placeholder="nombre.apellido@knitpurrcode.com" required>
+            <label class="field__label" for="login-email" data-i18n="login.email">Correo de la plataforma</label>
+            <input class="field__input" id="login-email" name="email" type="email" autocomplete="username" placeholder="nombre.apellido@knitpurrcode.com" data-i18n-attr="placeholder:login.emailPh" required>
             <span class="field__error" aria-live="polite"></span>
           </div>
 
           <div class="field">
-            <label class="field__label" for="login-password">Contraseña</label>
+            <label class="field__label" for="login-password" data-i18n="login.password">Contraseña</label>
             <div class="field__control">
               <input class="field__input" id="login-password" name="password" type="password" autocomplete="current-password" required>
-              <button type="button" class="btn btn--ghost btn--icon field__toggle" data-toggle-password aria-controls="login-password" aria-pressed="false" aria-label="Mostrar contraseña">
+              <button type="button" class="btn btn--ghost btn--icon field__toggle" data-toggle-password aria-controls="login-password" aria-pressed="false" aria-label="Mostrar contraseña" data-i18n-attr="aria-label:login.showPassword">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
               </button>
             </div>
             <span class="field__error" aria-live="polite"></span>
           </div>
 
-          <button type="submit" class="btn btn--primary btn--lg btn--block">Entrar</button>
+          <button type="submit" class="btn btn--primary btn--lg btn--block" data-i18n="login.submit">Entrar</button>
         </form>
 
-        <p class="auth__switch">¿Todavía no tienes cuenta? <a href="/register.html">Regístrate</a></p>
+        <p class="auth__switch"><span data-i18n="login.noAccount">¿Todavía no tienes cuenta?</span> <a href="/register.html" data-i18n="login.registerLink">Regístrate</a></p>
 
         <div class="demo-box">
-          <strong>Cuentas de demostración</strong>
-          Pulsa una para entrar directamente (contraseña <code>Demo1234</code>). Los datos son ficticios.
+          <strong data-i18n="login.demoTitle">Cuentas de demostración</strong>
+          <span data-i18n-html="login.demoText">Pulsa una para entrar directamente (contraseña <code>Demo1234</code>). Los datos son ficticios.</span>
           <div class="demo-box__accounts" id="demo-accounts"></div>
         </div>
       </div>

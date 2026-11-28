@@ -88,10 +88,10 @@ h4 {
   letter-spacing: -0.015em;
 }
 
-h1 { font-size: clamp(2.2rem, 4.5vw + 0.5rem, 3.75rem); font-weight: 700; }
-h2 { font-size: clamp(1.7rem, 2.2vw + 0.8rem, 2.6rem); font-weight: 700; }
-h3 { font-size: 1.25rem; font-weight: 650; }
-h4 { font-size: 1.05rem; font-weight: 650; }
+h1 { font-size: clamp(2.2rem, 4.5vw + 0.5rem, 3.75rem); font-weight: 800; }
+h2 { font-size: clamp(1.7rem, 2.2vw + 0.8rem, 2.6rem); font-weight: 800; }
+h3 { font-size: 1.2rem; font-weight: 750; }
+h4 { font-size: 1.05rem; font-weight: 750; }
 
 p {
   margin: 0 0 var(--space-4);
@@ -138,7 +138,11 @@ p {
   padding-block: clamp(3rem, 7vw, 6rem);
 }
 
-.section--subtle { background: var(--bg-subtle); }
+.section--subtle {
+  background-color: var(--bg-subtle);
+  background-image: var(--knit);
+  background-size: 24px 20px;
+}
 
 .section__header {
   max-width: 46rem;
@@ -184,7 +188,61 @@ p {
   transform: none;
 }
 
-.h3 { font-size: 1.25rem; font-weight: 650; }
+.h3 { font-size: 1.25rem; font-weight: 750; }
+.h4 { font-size: 1.05rem; font-weight: 750; margin-top: var(--space-5); }
+
+/* Handwritten accent (Caveat) */
+.hand {
+  display: inline-block;
+  font-family: var(--font-hand);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--brand-teal);
+  transform: rotate(-3deg);
+}
+
+:root[data-theme="dark"] .hand { color: var(--brand-sky); }
+
+/* Subtle knitted texture */
+.knit-bg {
+  background-image: var(--knit);
+  background-size: 24px 20px;
+}
+
+/* Loose-thread divider between sections */
+.thread-divider {
+  height: 40px;
+  margin-block: -20px;
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.thread-divider svg { width: 100%; height: 100%; display: block; }
+.thread--sky { stroke: var(--brand-sky); }
+.thread--mint { stroke: var(--brand-mint); }
+.thread--teal { stroke: var(--brand-teal); }
+
+/* Loading spinner (a tiny rolling yarn) */
+.section-loading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-7) 0;
+  color: var(--text-muted);
+}
+
+.spinner {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  border: 3px solid var(--brand-sky);
+  border-top-color: var(--brand-teal);
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
 
 /* User turned animations off in Settings */
 .no-motion *,

@@ -23,8 +23,9 @@ erDiagram
 
     organizations { uuid id PK
         text name
-        enum type "school | academy"
-        text city }
+        enum type "school | institute | academy"
+        text city
+        text code "unique, e.g. TEIX-2041" }
     profiles { uuid id PK "= auth.users.id"
         uuid organization_id FK
         text full_name
@@ -57,7 +58,7 @@ erDiagram
 
 | Table | What it stores |
 |---|---|
-| `organizations` | Schools and academies (top-level tenant) |
+| `organizations` | Schools, institutes and academies (top-level tenant), each with a unique `code` users type on sign-up |
 | `profiles` | Every user, with role. Created automatically on sign-up |
 | `classrooms` | A teacher's group. Students join with a 6-character `join_code` |
 | `exercises` | Block exercises. `organization_id = null` means the shared library |

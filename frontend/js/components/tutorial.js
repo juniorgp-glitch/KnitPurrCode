@@ -1,5 +1,6 @@
 /** Layer 2: guided tour with spotlight. Next / back / skip / close, keyboard and resize aware. */
 import { MASCOT, ROUTES } from "../config/constants.js";
+import { t } from "../i18n/index.js";
 import { getSteps, hasTutorial, markSeen } from "../services/tutorial.service.js";
 import { fromHtml, html, qs, render, trapFocus } from "../utils/dom.js";
 import { icon } from "./icons.js";
@@ -49,26 +50,28 @@ export function startTutorial(page = document.body.dataset.page) {
     render(
       card,
       html`
-      <button type="button" class="btn btn--ghost btn--icon btn--sm tour__close" data-tour-close aria-label="Cerrar tutorial">${icon("close")}</button>
+      <button type="button" class="btn btn--ghost btn--icon btn--sm tour__close" data-tour-close aria-label="${t("tour.ui.close")}">${icon("close")}</button>
       <div class="tour__head">
         <img src="${FACE[step.mood] ?? FACE.normal}" alt="" width="44" height="44">
         <div>
-          <div class="tour__step">Paso ${index + 1} de ${steps.length}</div>
+          <div class="tour__step" data-step="${index + 1}" data-total="${steps.length}">${t("tour.ui.step", { current: index + 1, total: steps.length })}</div>
           <h3 id="tour-title">${step.title}</h3>
         </div>
       </div>
       <p>${step.text}</p>
       <div class="tour__dots" aria-hidden="true">${steps.map((_, i) => html`<span class="${i === index ? "is-active" : ""}"></span>`)}</div>
       <div class="tour__nav">
-        ${last ? html`<span class="tour__skip"></span>` : html`<button type="button" class="btn btn--ghost btn--sm tour__skip" data-tour-skip>Saltar tutorial</button>`}
-        <button type="button" class="btn btn--outline btn--sm" data-tour-prev ${index === 0 ? "disabled" : ""}>${icon("chevronLeft")} Atrás</button>
-        <button type="button" class="btn btn--primary btn--sm" data-tour-next>${last ? html`Terminar ${icon("check")}` : html`Siguiente ${icon("chevronRight")}`}</button>
+        ${last ? html`<span class="tour__skip"></span>` : html`<button type="button" class="btn btn--ghost btn--sm tour__skip" data-tour-skip>${t("tour.ui.skip")}</button>`}
+        <button type="button" class="btn btn--outline btn--sm" data-tour-prev ${index === 0 ? "disabled" : ""}>${icon("chevronLeft")} ${t("tour.ui.back")}</button>
+        <button type="button" class="btn btn--primary btn--sm" data-tour-next data-last="${String(last)}">${last ? html`${t("tour.ui.finish")} ${icon("check")}` : html`${t("tour.ui.next")} ${icon("chevronRight")}`}</button>
       </div>`,
     );
     qs("[data-tour-next]", card).focus();
   }
 
-  function position() {
+  /** Places spotlight and card. With { moveCard: false } only the spotlight follows the target. */
+  function position(options) {
+    const moveCard = options?.moveCard !== false;
     const step = steps[index];
     if (!target || !isVisible(target)) {
       root.classList.remove("has-target");
@@ -86,6 +89,8 @@ export function startTutorial(page = document.body.dataset.page) {
       width: `${rect.width + PAD * 2}px`,
       height: `${rect.height + PAD * 2}px`,
     });
+    // Keep the card still while a moving target (the yarn ball) is followed: buttons stay clickable
+    if (!moveCard && !card.classList.contains("is-centered")) return;
 
     card.classList.remove("is-centered");
     const vw = window.innerWidth;
@@ -146,6 +151,7 @@ export function startTutorial(page = document.body.dataset.page) {
   }
 
   function close() {
+    clearInterval(ticker);
     cancelAnimationFrame(frame);
     window.removeEventListener("resize", schedule);
     window.removeEventListener("scroll", schedule, true);
@@ -172,6 +178,8 @@ export function startTutorial(page = document.body.dataset.page) {
   window.addEventListener("resize", schedule);
   window.addEventListener("scroll", schedule, true);
   document.addEventListener("keydown", onKey);
+  // Some targets move on their own (the yarn ball, panels that animate open): follow them with the spotlight
+  const ticker = setInterval(() => position({ moveCard: false }), 200);
 
   active = { close };
   go(0);

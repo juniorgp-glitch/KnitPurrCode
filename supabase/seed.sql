@@ -1,12 +1,6 @@
--- Demo data: fictional schools and academies + a shared exercise library.
+-- Demo data: a shared exercise library.
+-- Schools, institutes and academies are created by migration 20261128200100_seed_centers.sql.
 -- Users (teachers/students) are created through Supabase Auth, not here.
-
-insert into public.organizations (id, name, type, city) values
-  ('00000000-0000-4000-a000-000000000001', 'Escola Teixidors del Codi', 'school',  'Lleida'),
-  ('00000000-0000-4000-a000-000000000002', 'Institut Fil i Agulla',      'school',  'Balaguer'),
-  ('00000000-0000-4000-a000-000000000003', 'Acadèmia Cabdell',           'academy', 'Lleida'),
-  ('00000000-0000-4000-a000-000000000004', 'Acadèmia Ronroneig',         'academy', 'Tàrrega')
-on conflict (id) do nothing;
 
 -- Shared library (organization_id null): one exercise per core concept.
 -- starter_blocks stay empty until the block format of the editor is defined.

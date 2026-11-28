@@ -1,9 +1,11 @@
-/** Layer 2: site footer (includes the existing live system status badges). */
-import { LOGO, ROUTES } from "../config/constants.js";
+/** Layer 2: site footer (includes the live system status badges). */
+import { MASCOT, ROUTES } from "../config/constants.js";
+import { t } from "../i18n/index.js";
 import { getServicesStatus } from "../services/system.service.js";
 import { html, qs, render } from "../utils/dom.js";
 import { emit, EVENTS } from "../utils/events.js";
 import { icon } from "./icons.js";
+import { Logo } from "./navbar.js";
 import { StatusBadge } from "./status-badge.js";
 
 export function mountFooter(container) {
@@ -12,60 +14,55 @@ export function mountFooter(container) {
     container,
     html`
     <footer class="footer">
+      <img class="footer__peek" src="${MASCOT.face.normal}" alt="" width="120" height="120" loading="lazy">
       <div class="container">
         <div class="footer__grid">
           <div class="footer__brand">
-            <img class="logo logo--on-light" src="${LOGO.onLight}" alt="KnitPurrCode" width="720" height="336" loading="lazy">
-            <img class="logo logo--on-dark" src="${LOGO.onDark}" alt="" width="720" height="338" loading="lazy">
-            <p>Aprender a programar con bloques, en clase y con el profesor al lado. Tejemos código, punto a punto.</p>
+            ${Logo()}
+            <p>${t("footer.tagline")}</p>
           </div>
           <div>
-            <h3>Plataforma</h3>
+            <h3>${t("footer.platform")}</h3>
             <ul>
-              <li><a href="/#funciones">Funciones</a></li>
-              <li><a href="/#alumnos">Para alumnos</a></li>
-              <li><a href="/#profesores">Para profesores</a></li>
-              <li><a href="/#descarga">Descargar</a></li>
+              <li><a href="/#funciones">${t("nav.features")}</a></li>
+              <li><a href="/#alumnos">${t("footer.forStudents")}</a></li>
+              <li><a href="/#profesores">${t("nav.teachers")}</a></li>
+              <li><a href="/#descarga">${t("nav.download")}</a></li>
             </ul>
           </div>
           <div>
-            <h3>Cuenta</h3>
+            <h3>${t("footer.account")}</h3>
             <ul>
-              <li><a href="${ROUTES.login}">Iniciar sesión</a></li>
-              <li><a href="${ROUTES.register}">Crear cuenta</a></li>
-              <li><a href="${ROUTES.classrooms}">Aulas virtuales</a></li>
-              <li><a href="${ROUTES.settings}">Configuración</a></li>
+              <li><a href="${ROUTES.login}">${t("nav.login")}</a></li>
+              <li><a href="${ROUTES.register}">${t("nav.register")}</a></li>
+              <li><a href="${ROUTES.classrooms}">${t("nav.classrooms")}</a></li>
+              <li><a href="${ROUTES.settings}">${t("nav.settings")}</a></li>
             </ul>
           </div>
           <div>
-            <h3>Ayuda</h3>
+            <h3>${t("footer.help")}</h3>
             <ul>
-              <li><button type="button" class="footer__link-button" data-action="tutorial">Tutorial guiado</button></li>
-              <li><button type="button" class="footer__link-button" data-action="chat">Preguntar a MichiCode</button></li>
-              <li><a href="https://github.com/juniorgp-glitch/KnitPurrCode" target="_blank" rel="noopener noreferrer">Código en GitHub</a></li>
+              <li><button type="button" class="footer__link-button" data-action="tutorial">${t("footer.tutorial")}</button></li>
+              <li><button type="button" class="footer__link-button" data-action="chat">${t("footer.askMichi")}</button></li>
+              <li><a href="https://github.com/juniorgp-glitch/KnitPurrCode" target="_blank" rel="noopener noreferrer">${t("footer.github")}</a></li>
             </ul>
           </div>
         </div>
         <div class="footer__bottom">
-          <span>© ${year} KnitPurrCode · Proyecto educativo creado en HackEPS 2026</span>
-          <div class="footer__status" aria-live="polite" aria-label="Estado del sistema">
-            <span class="badge badge--plain">${icon("refresh")} Comprobando estado…</span>
+          <span>© ${year} KnitPurrCode · ${t("footer.made")}</span>
+          <div class="footer__status" aria-live="polite" aria-label="${t("footer.status")}">
+            <span class="badge badge--plain">${icon("refresh")} ${t("footer.checking")}</span>
           </div>
         </div>
       </div>
     </footer>`,
   );
 
-  qs("[data-action='tutorial']", container).addEventListener("click", () =>
-    emit(EVENTS.tutorialStart, { page: document.body.dataset.page }),
-  );
+  qs("[data-action='tutorial']", container).addEventListener("click", () => emit(EVENTS.tutorialStart, { page: document.body.dataset.page }));
   qs("[data-action='chat']", container).addEventListener("click", () => emit(EVENTS.chatOpen));
 
   const status = qs(".footer__status", container);
   getServicesStatus()
     .then((services) => status.replaceChildren(...services.map(StatusBadge)))
-    .catch(() => {
-      status.replaceChildren();
-      status.append(StatusBadge({ name: "API", ok: false }));
-    });
+    .catch(() => status.replaceChildren(StatusBadge({ name: "API", ok: false })));
 }

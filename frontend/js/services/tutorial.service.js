@@ -1,57 +1,51 @@
 /**
- * Layer 3: guided-tour content per page. A step without `target` (or whose target is
- * not visible, e.g. on mobile) is shown as a centred card.
+ * Layer 3: guided-tour content per page (texts live in the locale files under "tour").
+ * A step without `target` (or whose target is not visible, e.g. on mobile) is centred.
  */
 import { STORAGE_KEYS } from "../config/constants.js";
+import { t } from "../i18n/index.js";
 import { local } from "../utils/storage.js";
-
-const COMMON_END = {
-  target: "[data-tour='chatbot']",
-  title: "MichiCode siempre está aquí",
-  text: "Si tienes dudas sobre el registro, los centros o las aulas, pregúntame en este chat. ¡Ya conoces lo básico!",
-  mood: "normal",
-  placement: "top",
-};
 
 const STEPS = {
   home: [
-    { title: "¡Bienvenido a KnitPurrCode!", text: "Soy MichiCode y te voy a enseñar la plataforma en menos de un minuto. Puedes avanzar, volver atrás o saltar cuando quieras.", mood: "normal" },
-    { target: "[data-tour='brand']", title: "Esto es KnitPurrCode", text: "Una plataforma para aprender programación con bloques, pensada para la clase: alumnos y profesor trabajando juntos.", placement: "bottom" },
-    { target: "#inicio .hero__visual", title: "Programar sin escribir código", text: "Los alumnos leen, ordenan y arreglan bloques. Aquí ves un ejemplo con un error marcado y una pista que guía sin dar la solución.", placement: "left", mood: "thinking" },
-    { target: "#caminos", title: "Un camino para cada rol", text: "Alumnos, profesores y centros tienen su propio espacio. Elige el tuyo para empezar.", placement: "top" },
-    { target: "#profesores", title: "El profesor, en el centro", text: "El profesor ve el progreso de toda la clase y detecta dónde se atasca el grupo para decidir cómo ayudar.", placement: "top" },
-    { target: "#michicode", title: "Mis estados de ánimo", text: "Cambio de cara según lo que pase: pienso cuando busco una pista, me pongo triste si algo no sale… y me enfado con los bucles infinitos.", placement: "top" },
-    { target: "#descarga", title: "Versión de escritorio", text: "La app KnitPurrCode.exe llegará pronto. Mientras tanto, todo funciona desde el navegador.", placement: "top" },
-    { target: "[data-tour='theme']", title: "Modo claro u oscuro", text: "Cambia el tema cuando quieras. Recordaremos tu preferencia.", placement: "bottom" },
-    { target: "[data-tour='account']", title: "Tu cuenta", text: "Inicia sesión o regístrate con tu correo @knitpurrcode.com y el código de tu centro para entrar en tus aulas virtuales.", placement: "bottom" },
-    COMMON_END,
+    { id: "welcome" },
+    { id: "brand", target: "[data-tour='brand']", placement: "bottom" },
+    { id: "blocks", target: "#inicio .hero__visual", placement: "left", mood: "thinking" },
+    { id: "paths", target: "#caminos", placement: "top" },
+    { id: "teachers", target: "#profesores", placement: "top" },
+    { id: "moods", target: "#michicode", placement: "top" },
+    { id: "download", target: "#descarga", placement: "top" },
+    { id: "language", target: "[data-tour='language']", placement: "bottom" },
+    { id: "theme", target: "[data-tour='theme']", placement: "bottom" },
+    { id: "account", target: "[data-tour='account']", placement: "bottom" },
+    { id: "yarn", target: "[data-tour='yarn']", placement: "top" },
+    { id: "chatbot", target: "[data-tour='chatbot']", placement: "top" },
   ],
   classrooms: [
-    { title: "Tus aulas virtuales", text: "Aquí tienes todas tus clases de KnitPurrCode. Te enseño lo importante.", mood: "normal" },
-    { target: "[data-tour='stats']", title: "Resumen rápido", text: "Un vistazo a tus cursos, actividades y progreso.", placement: "bottom" },
-    { target: "[data-tour='courses']", title: "Tus cursos", text: "Cada tarjeta es un aula: profesor, concepto que se trabaja y progreso. Pulsa una para entrar.", placement: "top" },
-    { target: "[data-tour='account']", title: "Tu perfil", text: "Desde aquí vuelves a tus aulas, editas tu perfil, cambias la configuración o cierras sesión.", placement: "bottom" },
-    COMMON_END,
+    { id: "dashWelcome" },
+    { id: "deadlines", target: "[data-tour='deadlines']", placement: "bottom" },
+    { id: "classes", target: "[data-tour='classes']", placement: "top" },
+    { id: "calendar", target: "[data-tour='calendar']", placement: "top" },
+    { id: "profile", target: "[data-tour='account']", placement: "bottom" },
+    { id: "chatbot", target: "[data-tour='chatbot']", placement: "top" },
   ],
   classroom: [
-    { target: "[data-tour='activities']", title: "Actividades", text: "Cada actividad es un reto de bloques con su concepto, dificultad y fecha. Ábrela para ver los detalles.", placement: "top" },
-    { target: "[data-tour='side']", title: "Tu clase", text: "Aquí ves el progreso y las personas del aula.", placement: "left" },
-    COMMON_END,
+    { id: "wsWelcome" },
+    { id: "sidebar", target: "[data-tour='sidebar-toggle']", placement: "right" },
+    { id: "section", target: "[data-tour='section']", placement: "bottom" },
+    { id: "tutor", target: "[data-tour='tutor-toggle']", placement: "left", mood: "thinking" },
+    { id: "wsProfile", target: "[data-tour='account']", placement: "bottom" },
   ],
 };
 
 export function getSteps(page) {
-  return STEPS[page] ?? STEPS.home;
+  return (STEPS[page] ?? STEPS.home).map((step) => ({
+    ...step,
+    title: t(`tour.${step.id}.title`),
+    text: t(`tour.${step.id}.text`),
+  }));
 }
 
-export function hasTutorial(page) {
-  return page in STEPS;
-}
-
-export function markSeen() {
-  local.set(STORAGE_KEYS.tutorialSeen, true);
-}
-
-export function wasSeen() {
-  return local.get(STORAGE_KEYS.tutorialSeen, false);
-}
+export const hasTutorial = (page) => page in STEPS;
+export const markSeen = () => local.set(STORAGE_KEYS.tutorialSeen, true);
+export const wasSeen = () => local.get(STORAGE_KEYS.tutorialSeen, false);

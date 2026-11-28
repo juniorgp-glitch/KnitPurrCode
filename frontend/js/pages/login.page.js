@@ -2,14 +2,15 @@
 import { bindValidation, setAlert, wirePasswordToggles, withBusy } from "../components/form.js";
 import { toast } from "../components/toast.js";
 import { Avatar } from "../components/ui.js";
-import { getCurrentUser, login, safeNextUrl } from "../services/auth.service.js";
+import { t } from "../i18n/index.js";
+import { errorMessage, getCurrentUser, login, safeNextUrl } from "../services/auth.service.js";
 import { html, qs, render } from "../utils/dom.js";
 import { platformEmail, required } from "../utils/validation.js";
 
 const DEMO_ACCOUNTS = [
-  { name: "Aina Costa Ribas", email: "aina.costa@knitpurrcode.com", role: "Alumna · Escola Teixidors del Codi" },
-  { name: "Marta Vidal Puig", email: "marta.vidal@knitpurrcode.com", role: "Profesora · Escola Teixidors del Codi" },
-  { name: "Laura Ferrer Soler", email: "laura.ferrer@knitpurrcode.com", role: "Profesora · Acadèmia Cabdell" },
+  { name: "Aina Costa Ribas", email: "aina.costa@knitpurrcode.com", roleKey: "login.demoStudent", center: "Escola Teixidors del Codi" },
+  { name: "Marta Vidal Puig", email: "marta.vidal@knitpurrcode.com", roleKey: "login.demoTeacher", center: "Escola Teixidors del Codi" },
+  { name: "Laura Ferrer Soler", email: "laura.ferrer@knitpurrcode.com", roleKey: "login.demoTeacher", center: "Acadèmia Cabdell" },
 ];
 const DEMO_PASSWORD = "Demo1234";
 
@@ -26,18 +27,18 @@ export function initLoginPage() {
 
   const validation = bindValidation(form, {
     email: platformEmail,
-    password: (v) => required(v, "La contraseña"),
+    password: (v) => required(v, t("login.password")),
   });
 
   async function doLogin(email, password) {
     setAlert(alertEl, "");
-    await withBusy(submit, "Entrando…", async () => {
+    await withBusy(submit, t("login.entering"), async () => {
       try {
         const user = await login(email, password);
-        toast(`¡Hola, ${user.name.split(" ")[0]}! 🐾`);
+        toast(t("login.welcome", { name: user.name.split(" ")[0] }));
         location.assign(safeNextUrl());
       } catch (error) {
-        setAlert(alertEl, error.message ?? "No se ha podido iniciar sesión.");
+        setAlert(alertEl, errorMessage(error));
         qs("#login-password").select();
       }
     });
@@ -56,7 +57,7 @@ export function initLoginPage() {
     html`${DEMO_ACCOUNTS.map(
       (a) => html`<button type="button" class="demo-account" data-email="${a.email}">
         ${Avatar(a)}
-        <div><strong>${a.name}</strong><span>${a.role}</span></div>
+        <div><strong>${a.name}</strong><span>${t(a.roleKey)} · ${a.center}</span></div>
       </button>`,
     )}`,
   );
@@ -70,7 +71,5 @@ export function initLoginPage() {
     doLogin(button.dataset.email, DEMO_PASSWORD);
   });
 
-  if (new URLSearchParams(location.search).get("next")) {
-    setAlert(qs("#login-info"), "Inicia sesión para continuar.");
-  }
+  if (new URLSearchParams(location.search).get("next")) setAlert(qs("#login-info"), t("login.continue"));
 }

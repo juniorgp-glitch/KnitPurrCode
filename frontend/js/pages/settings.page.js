@@ -1,8 +1,10 @@
-/** Layer 1 (pages): preferences (theme, assistant, motion) and demo data management. */
+/** Layer 1 (pages): preferences (language, theme, assistant, yarn ball, motion) and demo data. */
 import { icon } from "../components/icons.js";
+import { LanguageSelect, wireLanguageSelects } from "../components/language-select.js";
 import { openModal } from "../components/modal.js";
 import { toast } from "../components/toast.js";
 import { ROUTES } from "../config/constants.js";
+import { t } from "../i18n/index.js";
 import { logout, requireAuth } from "../services/auth.service.js";
 import { getSettings, resetDemoData, updateSettings } from "../services/settings.service.js";
 import { getPreference, setPreference } from "../services/theme.service.js";
@@ -10,16 +12,12 @@ import { html, qs, qsa, render } from "../utils/dom.js";
 import { emit, EVENTS } from "../utils/events.js";
 
 const THEMES = [
-  { id: "light", label: "Claro", icon: "sun" },
-  { id: "dark", label: "Oscuro", icon: "moon" },
-  { id: "system", label: "Automático", icon: "monitor" },
+  { id: "light", icon: "sun" },
+  { id: "dark", icon: "moon" },
+  { id: "system", icon: "monitor" },
 ];
 
-const TOGGLES = [
-  { id: "chatbotGreeting", title: "Aviso de MichiCode", text: "Muestra un punto en el chat cuando hay un saludo nuevo." },
-  { id: "animations", title: "Animaciones", text: "Transiciones y efectos al moverte por la web." },
-  { id: "activityReminders", title: "Recordatorios de entrega", text: "Destaca las actividades que vencen pronto (se guardará en tu cuenta cuando conectemos el servidor)." },
-];
+const TOGGLES = ["chatbotGreeting", "yarnBall", "animations", "activityReminders"];
 
 export function initSettingsPage() {
   if (!requireAuth()) return;
@@ -27,62 +25,69 @@ export function initSettingsPage() {
 
   render(
     qs("#app-header"),
-    html`<div class="container app-header__inner"><div><h1>Configuración</h1><p>Personaliza KnitPurrCode en este dispositivo.</p></div></div>`,
+    html`<div class="container app-header__inner"><div><h1>${t("settings.title")}</h1><p>${t("settings.subtitle")}</p></div></div>`,
   );
 
   render(
     qs("#app-content"),
-    html`<div class="container" style="max-width:48rem">
+    html`<div class="container settings">
+      <section class="card settings-section" aria-labelledby="lang-title">
+        <h2 id="lang-title" class="h3">${t("settings.language")}</h2>
+        <p class="muted small">${t("settings.languageText")}</p>
+        ${LanguageSelect({ id: "settings-lang", compact: false })}
+      </section>
+
       <section class="card settings-section" aria-labelledby="theme-title">
-        <h2 id="theme-title" class="h3">Apariencia</h2>
-        <p class="muted small">Elige el tema. «Automático» sigue la configuración de tu dispositivo.</p>
-        <div class="theme-options" role="group" aria-label="Tema">
-          ${THEMES.map((t) => html`<button type="button" class="theme-option" data-theme-option="${t.id}" aria-pressed="${String(getPreference() === t.id)}">${icon(t.icon)}${t.label}</button>`)}
+        <h2 id="theme-title" class="h3">${t("settings.appearance")}</h2>
+        <p class="muted small">${t("settings.appearanceText")}</p>
+        <div class="theme-options" role="group" aria-label="${t("settings.appearance")}">
+          ${THEMES.map((th) => html`<button type="button" class="theme-option" data-theme-option="${th.id}" aria-pressed="${String(getPreference() === th.id)}">${icon(th.icon)}${t(`settings.themes.${th.id}`)}</button>`)}
         </div>
       </section>
 
       <section class="card settings-section" aria-labelledby="prefs-title">
-        <h2 id="prefs-title" class="h3">Preferencias</h2>
-        ${TOGGLES.map((t) => html`<label class="switch">
-          <span class="switch__text"><strong>${t.title}</strong><span>${t.text}</span></span>
-          <input type="checkbox" role="switch" data-setting="${t.id}" ${settings[t.id] ? "checked" : ""}>
+        <h2 id="prefs-title" class="h3">${t("settings.preferences")}</h2>
+        ${TOGGLES.map((id) => html`<label class="switch">
+          <span class="switch__text"><strong>${t(`settings.toggles.${id}.title`)}</strong><span>${t(`settings.toggles.${id}.text`)}</span></span>
+          <input type="checkbox" role="switch" data-setting="${id}" ${settings[id] ? "checked" : ""}>
         </label>`)}
       </section>
 
       <section class="card settings-section" aria-labelledby="help-title">
-        <h2 id="help-title" class="h3">Ayuda</h2>
-        <p class="muted small">Vuelve a ver el recorrido guiado por la plataforma.</p>
-        <button type="button" class="btn btn--outline" data-restart-tutorial>${icon("play")} Ver el tutorial otra vez</button>
+        <h2 id="help-title" class="h3">${t("settings.help")}</h2>
+        <p class="muted small">${t("settings.helpText")}</p>
+        <button type="button" class="btn btn--outline" data-restart-tutorial>${icon("play")} ${t("settings.tutorialAgain")}</button>
       </section>
 
       <section class="card settings-section" aria-labelledby="data-title">
-        <h2 id="data-title" class="h3">Datos de demostración</h2>
-        <p class="muted small">Mientras no hay servidor conectado, las cuentas creadas y el progreso se guardan solo en este navegador. Puedes restaurar los datos originales.</p>
+        <h2 id="data-title" class="h3">${t("settings.demoData")}</h2>
+        <p class="muted small">${t("settings.demoDataText")}</p>
         <div class="btn-row">
-          <button type="button" class="btn btn--danger" data-reset>${icon("refresh")} Restaurar datos de demostración</button>
-          <button type="button" class="btn btn--ghost" data-logout>${icon("logout")} Cerrar sesión</button>
+          <button type="button" class="btn btn--danger" data-reset>${icon("refresh")} ${t("settings.reset")}</button>
+          <button type="button" class="btn btn--ghost" data-logout>${icon("logout")} ${t("nav.logout")}</button>
         </div>
       </section>
     </div>`,
   );
 
+  wireLanguageSelects(qs("#app-content"));
+
   qsa("[data-theme-option]").forEach((button) =>
     button.addEventListener("click", () => {
       setPreference(button.dataset.themeOption);
       qsa("[data-theme-option]").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
-      toast(`Tema: ${button.textContent.trim()}`);
+      toast(t("settings.themeSaved", { theme: button.textContent.trim() }));
     }),
   );
 
   qsa("[data-setting]").forEach((input) =>
     input.addEventListener("change", () => {
       updateSettings({ [input.dataset.setting]: input.checked });
-      toast("Preferencia guardada");
+      toast(t("settings.saved"));
     }),
   );
 
   qs("[data-restart-tutorial]").addEventListener("click", () => emit(EVENTS.tutorialStart, { page: "home" }));
-
   qs("[data-logout]").addEventListener("click", () => {
     logout();
     location.assign(ROUTES.home);
@@ -90,13 +95,13 @@ export function initSettingsPage() {
 
   qs("[data-reset]").addEventListener("click", () => {
     openModal({
-      title: "¿Restaurar los datos de demostración?",
-      content: html`<p>Se borrarán las cuentas creadas en este navegador y el progreso guardado. Tendrás que volver a iniciar sesión.</p>
-        <div class="btn-row"><button type="button" class="btn btn--danger" data-confirm>Sí, restaurar</button><button type="button" class="btn btn--outline" data-close autofocus>Cancelar</button></div>`,
+      title: t("settings.resetTitle"),
+      content: html`<p>${t("settings.resetText")}</p>
+        <div class="btn-row"><button type="button" class="btn btn--danger" data-confirm>${t("settings.resetConfirm")}</button><button type="button" class="btn btn--outline" data-close autofocus>${t("common.cancel")}</button></div>`,
       onOpen(dialog) {
         qs("[data-confirm]", dialog).addEventListener("click", () => {
           resetDemoData();
-          location.assign(`${ROUTES.login}`);
+          location.assign(ROUTES.login);
         });
       },
     });

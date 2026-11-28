@@ -1,159 +1,117 @@
-/** Layer 1 (pages): virtual classrooms dashboard (student and teacher views). */
+/** Layer 1 (pages): learning dashboard (design PDF, page 2) — deadlines, my classes, calendar. */
+import { mountCalendar } from "../components/calendar.js";
 import { icon } from "../components/icons.js";
-import { Avatar, Badge, ProgressBar } from "../components/ui.js";
+import { Avatar, Badge, ProgressBar, YarnBall } from "../components/ui.js";
 import { MASCOT, ROUTES } from "../config/constants.js";
+import { t } from "../i18n/index.js";
 import { getCurrentUser, requireAuth } from "../services/auth.service.js";
 import { getCenter } from "../services/center.service.js";
-import { DIFFICULTY, getDashboard, STATUS } from "../services/classroom.service.js";
+import { getDashboard, statusLabel, STATUS_TONE } from "../services/classroom.service.js";
 import { html, qs, render } from "../utils/dom.js";
-import { emit, EVENTS } from "../utils/events.js";
-import { firstName, formatDate, normalize, pluralize, relativeDays } from "../utils/text.js";
+import { firstName, formatDate, normalize, relativeDays } from "../utils/text.js";
 
-function Stat(iconName, value, label, tone = "") {
-  return html`<div class="card stat"><span class="card__icon ${tone}">${icon(iconName)}</span><div><strong>${value}</strong><span>${label}</span></div></div>`;
+function DeadlineRow(item, isTeacher) {
+  const overdue = item.dueInDays < 0;
+  const href = `${ROUTES.classroom}?id=${encodeURIComponent(item.courseId)}${isTeacher ? "" : `&activity=${encodeURIComponent(item.id)}`}#assignments`;
+  return html`<li>
+    <a class="deadline-row deadline-row--link" href="${href}">
+      <span class="dot dot--${item.course.color}" aria-hidden="true"></span>
+      <div class="deadline-row__text"><strong>${item.title}</strong><span class="muted small">${item.course.name}</span></div>
+      <span class="badge badge--plain ${overdue ? "badge--danger" : item.dueInDays <= 2 ? "badge--warn" : ""}">${icon("calendar")} ${relativeDays(item.dueAt)} · ${formatDate(item.dueAt)}</span>
+      ${isTeacher
+        ? Badge(t("assignments.submittedCount", { done: item.submitted, total: item.total }), "ok")
+        : Badge(statusLabel(item.status), STATUS_TONE[item.status])}
+      ${icon("chevronRight", { className: "deadline-row__chevron" })}
+    </a>
+  </li>`;
 }
 
-function CourseCard(course, role) {
-  const href = `${ROUTES.classroom}?id=${encodeURIComponent(course.id)}`;
-  return html`
-    <article class="card card--hover card--link course-card" data-search="${normalize(`${course.name} ${course.concept} ${course.teacher?.name ?? ""}`)}">
-      <div class="course-card__cover" style="--cover:${course.cover}"><span class="course-card__concept">${course.concept}</span></div>
-      <div class="course-card__body">
-        <h3><a class="card__link" href="${href}">${course.name}</a></h3>
-        <div class="course-card__teacher">${Avatar(course.teacher)} ${course.teacher?.name ?? ""}</div>
-        <p class="muted small">${course.description}</p>
-        <div>
-          <div class="progress-label"><span>${role === "teacher" ? "Progreso de la clase" : "Tu progreso"}</span><span>${course.progress}%</span></div>
-          ${ProgressBar(course.progress)}
-        </div>
-        <div class="course-card__footer">
-          <span>${role === "teacher" ? pluralize(course.studentCount, "alumno") : `${course.completedCount}/${course.activityCount} actividades`}</span>
-          ${role === "teacher" && course.stuckCount
-            ? Badge(`${course.stuckCount} atascado${course.stuckCount === 1 ? "" : "s"}`, "warn")
-            : html`<span>${icon("clock")}</span><span>${course.schedule.split("·")[0].trim()}</span>`}
-        </div>
-      </div>
-    </article>`;
-}
-
-function UpcomingList(items) {
-  if (!items.length) {
-    return html`<div class="empty"><img src="${MASCOT.face.normal}" alt="" width="128" height="128"><p>¡Lo tienes todo al día! MichiCode está orgulloso.</p></div>`;
-  }
-  return html`<ul class="activity-list">${items.slice(0, 5).map((a) => {
-    const status = STATUS[a.status];
-    const overdue = a.dueInDays < 0;
-    return html`<li class="card activity">
-      <span class="card__icon ${a.status === "stuck" ? "" : "card__icon--green"}">${icon(a.status === "stuck" ? "lightbulb" : "blocks")}</span>
+function ClassCard(c, isTeacher) {
+  return html`<article class="card card--hover card--link class-card" data-search="${normalize(`${c.name} ${c.concept} ${c.teacher?.name ?? ""}`)}">
+    <div class="class-card__cover cover--${c.color}">
+      ${YarnBall({ color: "white", size: 46, className: "class-card__yarn" })}
+      <span class="class-card__concept">${c.concept}</span>
+    </div>
+    <div class="class-card__body">
+      <h3><a class="card__link" href="${ROUTES.classroom}?id=${encodeURIComponent(c.id)}">${c.name}</a></h3>
+      <span class="who small">${Avatar(c.teacher)} ${c.teacher?.name ?? ""}</span>
       <div>
-        <h3>${a.title}</h3>
-        <p>${a.course?.name ?? ""}</p>
-        <div class="activity__meta">
-          ${Badge(status.label, status.tone)}
-          ${Badge(DIFFICULTY[a.difficulty], "plain")}
-          <span class="badge badge--plain ${overdue ? "badge--danger" : ""}">${icon("calendar")} ${overdue ? "Vencida" : "Entrega"} ${relativeDays(a.dueAt)} · ${formatDate(a.dueAt)}</span>
-        </div>
+        <div class="progress-label"><span>${isTeacher ? t("dashboard.classProgress") : t("dashboard.yourProgress")}</span><span>${c.progress}%</span></div>
+        ${ProgressBar(c.progress)}
       </div>
-      <a class="btn btn--outline btn--sm" href="${ROUTES.classroom}?id=${encodeURIComponent(a.courseId)}&activity=${encodeURIComponent(a.id)}">Abrir</a>
-    </li>`;
-  })}</ul>`;
-}
-
-function TeacherAttention(courses) {
-  const flagged = courses.filter((c) => c.stuckCount > 0).sort((a, b) => b.stuckCount - a.stuckCount);
-  if (!flagged.length) return html`<p class="muted">Nadie está atascado ahora mismo.</p>`;
-  return html`<ul class="people">${flagged.map(
-    (c) => html`<li><span class="card__icon" style="margin:0;width:2rem;height:2rem">${icon("alert")}</span>
-      <div><a href="${ROUTES.classroom}?id=${encodeURIComponent(c.id)}">${c.name}</a><small>${pluralize(c.stuckCount, "alumno atascado", "alumnos atascados")}</small></div></li>`,
-  )}</ul>`;
+      ${isTeacher && c.stuckCount ? Badge(t("dashboard.stuck", { count: c.stuckCount }), "warn") : ""}
+    </div>
+  </article>`;
 }
 
 export async function initClassroomsPage() {
   if (!requireAuth()) return;
   const user = getCurrentUser();
+  const isTeacher = user.role === "teacher";
   const header = qs("#app-header");
   const body = qs("#app-content");
-  const isTeacher = user.role === "teacher";
-
   const center = await getCenter(user.centerId);
+
   render(
     header,
-    html`<div class="container app-header__inner">
+    html`<div class="container dash-hero">
       <div>
-        <h1>Hola, ${firstName(user.name)} 👋</h1>
-        <p>${isTeacher ? "Este es el resumen de tus clases." : "Estas son tus aulas virtuales."} ${center ? html`· ${center.name}` : ""}</p>
+        <span class="hand">${t("dashboard.hello")}</span>
+        <h1>${t("dashboard.greeting", { name: firstName(user.name) })}</h1>
+        <p>${isTeacher ? t("dashboard.introTeacher") : t("dashboard.introStudent")}${center ? html` · <strong>${center.name}</strong>` : ""}</p>
+        <div class="demo-notice">${icon("info")} ${t("dashboard.demo")}</div>
       </div>
-      <div class="demo-notice">${icon("info")} Datos de demostración. Se conectarán al servidor más adelante.</div>
+      <img class="dash-hero__mascot" src="${MASCOT.normal}" alt="" width="200" height="227">
     </div>`,
   );
 
-  render(body, html`<div class="container"><p class="muted">Cargando tus aulas…</p></div>`);
-  const { courses, upcoming, stats } = await getDashboard(user);
+  render(body, html`<div class="container section-loading" role="status"><span class="spinner" aria-hidden="true"></span>${t("common.loading")}</div>`);
+  const { classes, deadlines, events } = await getDashboard(user);
 
   render(
     body,
-    html`<div class="container">
-      <div class="stats" data-tour="stats">
-        ${isTeacher
-          ? [
-              Stat("classroom", stats.courses, "Aulas"),
-              Stat("users", stats.students, "Alumnos", "card__icon--green"),
-              Stat("blocks", stats.activities, "Actividades"),
-              Stat("alert", stats.stuck, "Alumnos atascados"),
-            ]
-          : [
-              Stat("classroom", stats.courses, "Cursos"),
-              Stat("checkCircle", stats.completed, "Actividades completadas", "card__icon--green"),
-              Stat("clock", stats.pending, "Pendientes"),
-              Stat("chart", `${stats.progress}%`, "Progreso total", "card__icon--green"),
-            ]}
-      </div>
+    html`<div class="container dash">
+      <section class="dash__block" aria-labelledby="deadlines-title" data-tour="deadlines">
+        <div class="dash__head"><h2 id="deadlines-title">${isTeacher ? t("dashboard.deadlinesTeacher") : t("dashboard.deadlines")}</h2>
+          <span class="muted small">${t("dashboard.deadlinesCount", { count: deadlines.length })}</span></div>
+        ${deadlines.length
+          ? html`<ul class="deadline-list">${deadlines.slice(0, 6).map((d) => DeadlineRow(d, isTeacher))}</ul>`
+          : html`<div class="empty card"><img src="${MASCOT.normal}" alt="" width="120" height="136"><p>${t("dashboard.noDeadlines")}</p></div>`}
+      </section>
 
-      <div class="layout-2">
-        <section aria-labelledby="courses-title">
-          <div class="toolbar">
-            <h2 id="courses-title">${isTeacher ? "Tus aulas" : "Tus cursos"}</h2>
-            <label class="search">
-              <span class="sr-only">Buscar curso</span>
-              ${icon("search")}
-              <input class="field__input" type="search" id="course-search" placeholder="Buscar por curso, concepto o profesor">
-            </label>
-          </div>
-          <div class="grid grid--2" id="course-grid" data-tour="courses">
-            ${courses.length
-              ? courses.map((c) => CourseCard(c, user.role))
-              : html`<div class="card empty"><img src="${MASCOT.face.sad}" alt="" width="128" height="128"><p>Todavía no estás en ningún aula.${isTeacher ? "" : " Pide a tu profesor/a que te añada."}</p></div>`}
-          </div>
-          <p class="muted" id="no-results" hidden>No hay cursos que coincidan con la búsqueda.</p>
-        </section>
+      <section class="dash__block" aria-labelledby="classes-title">
+        <div class="dash__head"><h2 id="classes-title">${t("dashboard.classes")}</h2>
+          ${classes.length > 1
+            ? html`<label class="search"><span class="sr-only">${t("dashboard.search")}</span>${icon("search")}
+                <input class="field__input" type="search" id="course-search" placeholder="${t("dashboard.searchPh")}"></label>`
+            : html`<span class="muted small">${t("dashboard.classesCount", { count: classes.length })}</span>`}
+        </div>
+        <div class="class-grid" data-tour="classes">
+          ${classes.length
+            ? classes.map((c) => ClassCard(c, isTeacher))
+            : html`<div class="empty card"><img src="${MASCOT.sad}" alt="" width="120" height="136"><p>${t("dashboard.noClasses")}</p></div>`}
+        </div>
+        <p class="muted" id="no-results" hidden>${t("dashboard.noResults")}</p>
+      </section>
 
-        <aside>
-          <div class="card side-card">
-            <h3>${isTeacher ? "Necesitan atención" : "Próximas actividades"}</h3>
-            ${isTeacher ? TeacherAttention(courses) : UpcomingList(upcoming)}
-          </div>
-          <div class="card side-card">
-            <h3>¿Dudas?</h3>
-            <p class="muted small">MichiCode responde preguntas frecuentes sobre las aulas, las actividades y tu cuenta.</p>
-            <button type="button" class="btn btn--outline btn--sm" data-open-chat>Preguntar a MichiCode</button>
-          </div>
-        </aside>
-      </div>
+      <section class="dash__block" aria-labelledby="calendar-title">
+        <div class="dash__head"><h2 id="calendar-title">${t("dashboard.calendar")}</h2></div>
+        <div class="card calendar-card" data-tour="calendar" id="calendar"></div>
+      </section>
     </div>`,
   );
 
-  const search = qs("#course-search");
-  const grid = qs("#course-grid");
-  search.addEventListener("input", () => {
+  mountCalendar(qs("#calendar", body), events);
+
+  const search = qs("#course-search", body);
+  search?.addEventListener("input", () => {
     const term = normalize(search.value);
     let visible = 0;
-    grid.querySelectorAll(".course-card").forEach((card) => {
+    body.querySelectorAll(".class-card").forEach((card) => {
       const match = !term || card.dataset.search.includes(term);
       card.hidden = !match;
       if (match) visible++;
     });
-    qs("#no-results").hidden = visible > 0 || !courses.length;
+    qs("#no-results", body).hidden = visible > 0;
   });
-
-  qs("[data-open-chat]").addEventListener("click", () => emit(EVENTS.chatOpen));
 }

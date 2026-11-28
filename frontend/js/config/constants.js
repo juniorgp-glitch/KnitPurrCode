@@ -9,11 +9,14 @@ export const DEMO_MODE = true;
 
 export const STORAGE_KEYS = {
   theme: "kpc.theme",
+  locale: "kpc.locale",
   session: "kpc.session",
-  db: "kpc.demo-db.v1",
+  db: "kpc.demo-db.v2",
   settings: "kpc.settings",
   tutorialSeen: "kpc.tutorial-seen",
   chat: "kpc.chat",
+  tutorChat: "kpc.tutor-chat",
+  workspace: "kpc.workspace",
 };
 
 export const ROUTES = {
@@ -33,18 +36,22 @@ export const DOWNLOAD = {
 
 const MASCOT_BASE = "/assets/img/mascot";
 
+/** Transparent cutouts of the original MichiCode artwork (background removed). */
 export const MASCOT = {
-  normal: `${MASCOT_BASE}/michicode-normal.jpg`,
-  thinking: `${MASCOT_BASE}/michicode-pensando.jpg`,
-  sad: `${MASCOT_BASE}/michicode-triste.jpg`,
-  angry: `${MASCOT_BASE}/michicode-enfadado.jpg`,
+  normal: `${MASCOT_BASE}/michicode-normal.webp`,
+  thinking: `${MASCOT_BASE}/michicode-pensando.webp`,
+  sad: `${MASCOT_BASE}/michicode-triste.webp`,
+  angry: `${MASCOT_BASE}/michicode-enfadado.webp`,
   face: {
-    normal: `${MASCOT_BASE}/michicode-normal-face.jpg`,
-    thinking: `${MASCOT_BASE}/michicode-pensando-face.jpg`,
-    sad: `${MASCOT_BASE}/michicode-triste-face.jpg`,
-    angry: `${MASCOT_BASE}/michicode-enfadado-face.jpg`,
+    normal: `${MASCOT_BASE}/michicode-normal-face.webp`,
+    thinking: `${MASCOT_BASE}/michicode-pensando-face.webp`,
+    sad: `${MASCOT_BASE}/michicode-triste-face.webp`,
+    angry: `${MASCOT_BASE}/michicode-enfadado-face.webp`,
   },
 };
+
+/** Course colour themes (yarn colours) used by covers, calendar dots and project cards. */
+export const YARN_COLORS = ["sky", "mint", "teal", "green", "sand", "peach"];
 
 export const LOGO = {
   onLight: "/assets/img/brand/logo-dark-ink.png",

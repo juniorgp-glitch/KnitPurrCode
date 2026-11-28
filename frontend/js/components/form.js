@@ -46,6 +46,9 @@ export function bindValidation(form, rules) {
   form.addEventListener("focusout", (event) => {
     const name = event.target.name;
     if (!name || !rules[name]) return;
+    // An empty, untouched field does not complain on blur: "required" errors appear on submit.
+    // Otherwise the error message shifts the layout and can swallow a click on the submit button.
+    if (!touched.has(name) && !String(event.target.value ?? "").trim()) return;
     touched.add(name);
     validateField(name);
   });

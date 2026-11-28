@@ -1,0 +1,155 @@
+/* Yarn identity: balls, covers, colour dots, the rolling yarn ball and the language select. */
+
+/* ── Yarn ball SVG colours ── */
+.yarn-ball { display: inline-block; flex-shrink: 0; }
+.yarn-ball__body { fill: var(--yarn-c, var(--yarn-sky)); }
+.yarn-ball__strands { stroke: var(--yarn-s, rgba(255, 255, 255, 0.55)); }
+.yarn--sky { --yarn-c: var(--yarn-sky); --yarn-s: #6fb3bf; }
+.yarn--mint { --yarn-c: var(--yarn-mint); --yarn-s: #6aa962; }
+.yarn--teal { --yarn-c: var(--yarn-teal); --yarn-s: #6fb3bf; }
+.yarn--green { --yarn-c: var(--yarn-green); --yarn-s: #5fb352; }
+.yarn--sand { --yarn-c: var(--yarn-sand); --yarn-s: #c7a676; }
+.yarn--peach { --yarn-c: var(--yarn-peach); --yarn-s: #d98d6d; }
+.yarn--white { --yarn-c: rgba(255, 255, 255, 0.85); --yarn-s: rgba(0, 0, 0, 0.12); }
+
+/* ── Covers (classes, projects, summary) ── */
+.cover--sky { --cover: linear-gradient(135deg, #9dd3dc, #7ec0cb); }
+.cover--mint { --cover: linear-gradient(135deg, #b3dcad, #8ac482); }
+.cover--teal { --cover: linear-gradient(135deg, #4c929d, #3b818c); }
+.cover--green { --cover: linear-gradient(135deg, #5fae4f, #1c8a0d); }
+.cover--sand { --cover: linear-gradient(135deg, #f0dcb8, #e3c9a0); }
+.cover--peach { --cover: linear-gradient(135deg, #f7cbb6, #f1b49a); }
+
+[class*="cover--"] {
+  background-image: var(--knit), var(--cover);
+  background-size: 24px 20px, auto;
+}
+
+/* ── Colour dots ── */
+.dot {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--yarn-sky);
+}
+
+.dot--sky { background: var(--yarn-sky); }
+.dot--mint { background: var(--yarn-mint); }
+.dot--teal { background: var(--yarn-teal); }
+.dot--green { background: var(--yarn-green); }
+.dot--sand { background: var(--yarn-sand); }
+.dot--peach { background: var(--yarn-peach); }
+.dot--deadline { background: #e0614d; }
+
+/* ── Rolling yarn ball (fixed to the bottom of the viewport) ── */
+.yarn-runner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 60px;
+  z-index: var(--z-yarn);
+  pointer-events: none;
+}
+
+.yarn-runner__thread {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.yarn-runner__thread path {
+  fill: none;
+  stroke: var(--brand-sky);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.yarn-runner__ball {
+  position: absolute;
+  left: 0;
+  bottom: 4px;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  filter: drop-shadow(0 4px 6px rgba(42, 36, 32, 0.25));
+}
+
+.yarn-runner__ball svg { display: block; transition: none; }
+.yarn-runner__ball.is-dragging { cursor: grabbing; }
+.yarn-runner__ball:focus-visible { box-shadow: var(--focus-ring); }
+.yarn-runner__ball.is-wobbling svg { animation: wobble 420ms var(--ease-bounce); }
+
+@keyframes wobble {
+  30% { scale: 1.18 0.86; }
+  60% { scale: 0.92 1.1; }
+}
+
+/* ── Language select ── */
+.lang-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.5rem;
+  padding: 0 0.4rem 0 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-muted);
+  transition: border-color var(--duration) var(--ease);
+}
+
+.lang-select:hover { border-color: var(--border-strong); }
+.lang-select:focus-within { box-shadow: var(--focus-ring); }
+.lang-select svg { width: 1.05rem; height: 1.05rem; }
+
+.lang-select select {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.35rem 1rem 0.35rem 0.1rem;
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+  background-position: calc(100% - 0.55rem) 52%, calc(100% - 0.3rem) 52%;
+  background-size: 0.25rem 0.25rem;
+  background-repeat: no-repeat;
+}
+
+.lang-select select:focus { outline: none; }
+.lang-select select option { color: #2a2420; }
+.lang-select:not(.lang-select--compact) { padding: 0.15rem 0.6rem 0.15rem 0.9rem; }
+.lang-select:not(.lang-select--compact) select { font-size: 0.95rem; min-width: 9rem; }
+
+/* ── Colour picker (projects) ── */
+.color-picker { border: 0; padding: 0; margin: 0; }
+.color-picker__options { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+.color-swatch {
+  position: relative;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.6);
+  transition: transform var(--duration) var(--ease-bounce);
+}
+
+.color-swatch:hover { transform: scale(1.08); }
+.color-swatch input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.color-swatch:has(input:checked) { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--brand-teal); }
+.color-swatch:has(input:focus-visible) { outline: 2px solid var(--brand-teal); outline-offset: 4px; }

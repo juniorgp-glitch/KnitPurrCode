@@ -22,16 +22,25 @@
   overflow: hidden;
 }
 
-.auth__aside h2 { color: #fff; }
+.auth__aside h2 { color: #fff; font-size: clamp(1.8rem, 2vw + 1rem, 2.4rem); }
 .auth__aside .eyebrow { color: #c9f0c3; }
 .auth__aside p { color: rgba(255, 255, 255, 0.85); }
 
-.auth__mascot {
-  width: min(100%, 20rem);
-  align-self: center;
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-lg);
+.auth__aside {
+  background-image: var(--knit), var(--band-gradient);
+  background-size: 24px 20px, auto;
 }
+
+.auth__mascot {
+  position: relative;
+  width: min(100%, 19rem);
+  align-self: center;
+  filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.28));
+  animation: float 6s ease-in-out infinite;
+}
+
+.auth__mascot + .auth__quote { margin-top: -1rem; }
+.auth__panel .hand { margin-bottom: var(--space-2); }
 
 .auth__quote {
   padding: var(--space-4);
