@@ -70,6 +70,7 @@ KnitPurrCode/
 │       ├── services/       #   3. business logic & state
 │       ├── api/            #   4. data access
 │       └── config/ utils/  #   shared support
+├── supabase/               # database migrations + demo seed data
 ├── tests/                  # pytest suite
 ├── docs/                   # architecture and design notes
 ├── .github/workflows/      # CI: lint + tests on every push
@@ -77,7 +78,8 @@ KnitPurrCode/
 └── uv.lock                 # pinned versions (same in local, CI and Vercel)
 ```
 
-See [docs/architecture.md](docs/architecture.md) for the layering rules and design decisions.
+See [docs/architecture.md](docs/architecture.md) for the layering rules and design decisions, and
+[docs/database.md](docs/database.md) for the data model and security rules.
 
 ## 🚀 Getting started
 
