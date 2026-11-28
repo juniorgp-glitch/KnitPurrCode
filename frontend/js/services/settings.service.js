@@ -1,0 +1,33 @@
+/** Layer 3: per-browser user preferences. */
+import { resetDb } from "../api/mock/mock-db.js";
+import { STORAGE_KEYS } from "../config/constants.js";
+import { local, session } from "../utils/storage.js";
+
+const DEFAULTS = {
+  chatbotGreeting: true,
+  animations: true,
+  activityReminders: true,
+};
+
+export function getSettings() {
+  return { ...DEFAULTS, ...local.get(STORAGE_KEYS.settings, {}) };
+}
+
+export function updateSettings(patch) {
+  const next = { ...getSettings(), ...patch };
+  local.set(STORAGE_KEYS.settings, next);
+  applySettings(next);
+  return next;
+}
+
+export function applySettings(settings = getSettings()) {
+  document.documentElement.classList.toggle("no-motion", !settings.animations);
+}
+
+/** Restores the demo data (accounts created in this browser are removed). */
+export function resetDemoData() {
+  resetDb();
+  local.remove(STORAGE_KEYS.session);
+  local.remove(STORAGE_KEYS.tutorialSeen);
+  session.remove(STORAGE_KEYS.chat);
+}

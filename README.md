@@ -137,11 +137,20 @@ We built KnitPurrCode in **PyCharm with JetBrains Air**, running AI coding agent
 ## 🗺️ Roadmap
 
 - [x] Project skeleton, Vercel deployment and Supabase connection
-- [ ] Login and roles (student / teacher)
+- [x] Database schema with Row Level Security
+- [x] Landing page, light/dark theme, guided tutorial and MichiCode FAQ assistant
+- [x] Login / registration UI (student & teacher, centre codes) and virtual classrooms (demo data)
+- [ ] Connect the frontend to the backend (Supabase Auth + API)
 - [ ] Custom block editor with exercises
 - [ ] Real-time teacher dashboard
 - [ ] AI hints that guide without giving the answer
 - [ ] Class-wide error-pattern detection for the teacher
+
+### Try the demo
+
+Open the site, click **Iniciar sesión** and pick a demo account (password `Demo1234`):
+student `aina.costa@knitpurrcode.com` or teacher `marta.vidal@knitpurrcode.com`.
+All people and centres are fictional, and demo data lives only in your browser.
 
 ## 👥 Team
 

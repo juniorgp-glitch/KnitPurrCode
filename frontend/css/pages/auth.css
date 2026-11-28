@@ -1,0 +1,112 @@
+/* Login and registration. */
+.auth {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  min-height: calc(100vh - var(--navbar-height));
+}
+
+@media (max-width: 900px) {
+  .auth { grid-template-columns: 1fr; }
+  .auth__aside { display: none; }
+}
+
+.auth__aside {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: clamp(2rem, 5vw, 4rem);
+  background: var(--band-gradient);
+  color: #fff;
+  overflow: hidden;
+}
+
+.auth__aside h2 { color: #fff; }
+.auth__aside .eyebrow { color: #c9f0c3; }
+.auth__aside p { color: rgba(255, 255, 255, 0.85); }
+
+.auth__mascot {
+  width: min(100%, 20rem);
+  align-self: center;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+}
+
+.auth__quote {
+  padding: var(--space-4);
+  border-left: 3px solid var(--brand-mint);
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  font-size: 0.95rem;
+}
+
+.auth__main {
+  display: grid;
+  place-items: center;
+  padding: clamp(2rem, 5vw, 4rem) clamp(1rem, 4vw, 3rem);
+}
+
+.auth__panel {
+  width: min(100%, 30rem);
+}
+
+.auth__panel h1 { font-size: clamp(1.8rem, 2vw + 1rem, 2.3rem); }
+
+.auth__switch {
+  margin-top: var(--space-5);
+  text-align: center;
+  font-size: 0.925rem;
+  color: var(--text-muted);
+}
+
+.demo-box {
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  font-size: 0.875rem;
+}
+
+.demo-box strong { display: block; margin-bottom: var(--space-2); }
+
+.demo-box__accounts {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.demo-account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  text-align: left;
+  transition: border-color var(--duration) var(--ease);
+}
+
+.demo-account:hover { border-color: var(--primary); }
+.demo-account .avatar { --size: 2rem; }
+.demo-account span { display: block; font-size: 0.78rem; color: var(--text-muted); }
+.demo-account code { font-family: var(--font-mono); font-size: 0.78rem; }
+
+.centers-table {
+  width: 100%;
+  margin-top: var(--space-2);
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.centers-table th,
+.centers-table td {
+  padding: 0.35rem 0.25rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.centers-table code { font-family: var(--font-mono); }

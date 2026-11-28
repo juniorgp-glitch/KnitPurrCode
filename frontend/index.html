@@ -1,21 +1,347 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>KnitPurrCode</title>
-  <meta name="description" content="Learn programming with blocks, with your teacher in the loop.">
+  <title>KnitPurrCode · Aprende a programar con bloques, con tu profe en el bucle</title>
+  <meta name="description" content="KnitPurrCode es una plataforma para aprender programación con bloques visuales, pensada para la clase: los alumnos leen y arreglan programas y el profesor ve el progreso del grupo.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" type="image/png" href="/assets/img/brand/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
+  <script>
+    (function () {
+      var d = document.documentElement, t = "light";
+      try {
+        var s = JSON.parse(localStorage.getItem("kpc.theme") || '"system"');
+        t = s === "dark" || s === "light" ? s : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      } catch (e) {}
+      d.dataset.theme = t;
+      d.classList.add("js");
+    })();
+  </script>
   <link rel="stylesheet" href="/css/main.css">
+  <link rel="preload" as="image" href="/assets/img/mascot/michicode-normal-face.jpg">
   <script type="module" src="/js/main.js"></script>
 </head>
 <body data-page="home">
-  <main class="container">
-    <h1>🧶🐱 KnitPurrCode</h1>
-    <p class="tagline">Learn programming with blocks, with your teacher in the loop.</p>
-    <section aria-labelledby="status-title">
-      <h2 id="status-title">System status</h2>
-      <div id="status" class="status-list" aria-live="polite">Checking…</div>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <div id="app-navbar"></div>
+
+  <main id="main">
+    <!-- ── Hero ── -->
+    <section class="hero" id="inicio">
+      <div class="container hero__grid">
+        <div>
+          <span class="eyebrow">Programación sin escribir código desde cero</span>
+          <h1>Programar es como tejer: <span class="highlight">punto a punto</span>, con tu profe al lado.</h1>
+          <p class="hero__lead">KnitPurrCode es la plataforma donde los alumnos aprenden a pensar como programadores leyendo y arreglando bloques, y donde el profesor ve a toda la clase para saber a quién ayudar y qué repasar.</p>
+          <div class="btn-row">
+            <a class="btn btn--primary btn--lg" href="/register.html" data-cta="register">
+              <span data-cta-label>Crear cuenta</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <button type="button" class="btn btn--outline btn--lg" data-action="tutorial">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>
+              Ver cómo funciona
+            </button>
+          </div>
+          <div class="hero__meta">
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Funciona en el navegador</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Para alumnos y profesores</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Cuentas por centro educativo</span>
+          </div>
+        </div>
+
+        <div class="hero__visual">
+          <div class="ide" role="img" aria-label="Ejemplo de editor de bloques con un error marcado y una pista de MichiCode">
+            <div class="ide__bar"><span class="ide__dots"><span></span><span></span><span></span></span>teje-la-bufanda.kpc</div>
+            <div class="ide__body">
+              <div class="ide__palette" aria-hidden="true">
+                <span style="--c:#f4c96b">Eventos</span>
+                <span style="--c:var(--brand-sky)">Bucles</span>
+                <span style="--c:var(--brand-mint)">Acciones</span>
+                <span style="--c:#c8b6f0">Lógica</span>
+              </div>
+              <div class="ide__canvas" aria-hidden="true">
+                <div class="block-group">
+                  <span class="block block--event">al hacer clic en ▶</span>
+                  <span class="block block--loop">repetir <em>10</em> veces</span>
+                  <div class="block-group block-group--nested">
+                    <span class="block block--action">tejer un punto</span>
+                    <span class="block block--action block--bug">cambiar de color</span>
+                  </div>
+                  <span class="block block--action">rematar la bufanda</span>
+                </div>
+                <div class="ide__hint">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
+                  <span><strong>Pista:</strong> la bufanda debería tener rayas de 10 puntos. ¿Cuántas veces cambia de color dentro del bucle?</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <img class="hero__mascot" src="/assets/img/mascot/michicode-normal-face.jpg" alt="MichiCode, la mascota de KnitPurrCode" width="256" height="256">
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Strip ── -->
+    <div class="strip">
+      <div class="container strip__inner">
+        <div class="strip__item"><strong>0</strong>líneas de código desde cero</div>
+        <div class="strip__item"><strong>6</strong>conceptos clave de programación</div>
+        <div class="strip__item"><strong>2</strong>vistas: alumno y profesor</div>
+        <div class="strip__item"><strong>1</strong>profe siempre en el bucle</div>
+      </div>
+    </div>
+
+    <!-- ── What it is ── -->
+    <section class="section" id="plataforma">
+      <div class="container">
+        <header class="section__header reveal">
+          <span class="eyebrow">La plataforma</span>
+          <h2>Aprender a programar sin teclear una línea</h2>
+          <p>Los alumnos no escriben código desde cero: lo leen, lo ordenan y lo arreglan con bloques. Así se centran en lo importante, que es entender cómo piensa un programa.</p>
+        </header>
+        <div class="grid grid--3">
+          <article class="card card--hover reveal">
+            <span class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>
+            <h3>Lee</h3>
+            <p class="muted">Cada reto empieza con un programa de bloques. Antes de tocar nada, el alumno lo lee y predice qué hará.</p>
+          </article>
+          <article class="card card--hover reveal">
+            <span class="card__icon card__icon--green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="M12 6V4M9 3l1.5 2M15 3l-1.5 2M4 10h4M16 10h4M4 16h4M16 16h4"/></svg></span>
+            <h3>Arregla</h3>
+            <p class="muted">El programa casi funciona. Hay que encontrar el bloque que falla y corregirlo: así se aprende a depurar.</p>
+          </article>
+          <article class="card card--hover reveal">
+            <span class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span>
+            <h3>Entiende</h3>
+            <p class="muted">Si se atasca, recibe pistas que le hacen pensar, nunca la solución. Y su profesor ve dónde necesita ayuda.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Paths ── -->
+    <section class="section section--subtle" id="caminos">
+      <div class="container">
+        <header class="section__header reveal">
+          <span class="eyebrow">Empieza por tu rol</span>
+          <h2>Un espacio para cada persona del aula</h2>
+          <p>KnitPurrCode está pensado para la pareja profesor + alumnos, no para un alumno solo frente a una pantalla.</p>
+        </header>
+        <div class="grid grid--3">
+          <article class="card card--hover card--link path-card reveal">
+            <span class="card__icon card__icon--green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="10" height="6" rx="1.5"/><rect x="7" y="14" width="14" height="6" rx="1.5"/><path d="M8 10v4"/></svg></span>
+            <h3>Alumnos</h3>
+            <ul>
+              <li>Retos de bloques por conceptos</li>
+              <li>Pistas que guían sin dar la respuesta</li>
+              <li>Tu progreso en cada aula</li>
+            </ul>
+            <a class="card__link" href="/register.html?role=student">Crear cuenta de alumno <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </article>
+          <article class="card card--hover card--link path-card path-card--featured reveal">
+            <span class="badge badge--info badge--plain path-card__tag">Profe en el bucle</span>
+            <span class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M7 10l3 3 3-4 4 3"/></svg></span>
+            <h3>Profesores</h3>
+            <ul>
+              <li>Vista de toda la clase de un vistazo</li>
+              <li>Quién está atascado y en qué actividad</li>
+              <li>Información para decidir, no decisiones hechas</li>
+            </ul>
+            <a class="card__link" href="/register.html?role=teacher">Crear cuenta de profesor <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </article>
+          <article class="card card--hover path-card reveal">
+            <span class="card__icon card__icon--green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M10 21v-5h4v5"/><circle cx="12" cy="11" r="1.5"/></svg></span>
+            <h3>Centros y academias</h3>
+            <ul>
+              <li>Un código propio para cada centro</li>
+              <li>Correos de plataforma, sin datos personales</li>
+              <li>Aulas organizadas por cursos</li>
+            </ul>
+            <button type="button" class="card__link btn btn--ghost" style="padding-left:0;margin-top:auto;justify-content:flex-start" data-action="chat">¿Cómo funciona el código de centro? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Features ── -->
+    <section class="section" id="funciones">
+      <div class="container">
+        <header class="section__header reveal">
+          <span class="eyebrow">Funciones</span>
+          <h2>Todo lo que necesita una clase de programación</h2>
+          <p>Diseñado desde el principio para enseñar, no solo para completar tareas.</p>
+        </header>
+        <div class="grid grid--3">
+          <article class="card card--hover reveal">
+            <span class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="10" height="6" rx="1.5"/><rect x="7" y="14" width="14" height="6" rx="1.5"/><path d="M8 10v4"/></svg></span>
+            <h3>Editor de bloques propio</h3>
+            <p class="muted">Bloques con diseño propio para secuencias, bucles, condiciones, variables y eventos.</p>
+          </article>
+          <article class="card card--hover reveal">
+            <span class="card__icon card__icon--green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span>
+            <h3>Pistas que enseñan</h3>
+            <p class="muted">Preguntas que guían hacia el error en lugar de dar la solución hecha.</p>
+          </article>
+          <article class="card card--hover reveal">
+            <span class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg></span>
+            <h3>Vista de la clase</h3>
+            <p class="muted">El profesor ve el estado de cada alumno y de cada actividad en un solo panel.</p>
+          </article>
+          <article class="card card--hover reveal">
+            <span class="card__icon card__icon--green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+            <h3>Errores comunes del grupo</h3>
+            <p class="muted">Detecta cuándo muchos alumnos fallan en lo mismo para repasarlo con toda la clase.</p>
+          </article>
+          <article class="card card--hover reveal">
+            <span class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-5 9 5-9 5-9-5z"/><path d="M7 12.5V17c0 1.5 2.5 3 5 3s5-1.5 5-3v-4.5"/></svg></span>
+            <h3>Aulas virtuales</h3>
+            <p class="muted">Cursos, actividades con fecha de entrega y progreso, organizados por centro.</p>
+          </article>
+          <article class="card card--hover reveal">
+            <span class="card__icon card__icon--green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
+            <h3>Seguro por diseño</h3>
+            <p class="muted">Cuentas por centro, correos de plataforma y cada alumno ve solo lo suyo.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Students ── -->
+    <section class="section section--subtle" id="alumnos">
+      <div class="container">
+        <div class="split">
+          <div class="reveal">
+            <span class="eyebrow">Para alumnos</span>
+            <h2>Equivocarse también es aprender</h2>
+            <p class="muted">Cada actividad es un pequeño misterio: un programa que casi funciona. Encontrar el fallo enseña más que copiar una solución.</p>
+            <ul class="checklist">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><div><strong>Retos por conceptos</strong><span>Secuencias, bucles, condiciones, variables, eventos y depuración.</span></div></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><div><strong>Pistas, no respuestas</strong><span>MichiCode te hace la pregunta adecuada para que lo descubras tú.</span></div></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><div><strong>Tu progreso, claro</strong><span>Qué has completado, qué tienes pendiente y cuándo se entrega.</span></div></li>
+            </ul>
+            <a class="btn btn--primary" href="/register.html?role=student">Empezar como alumno</a>
+          </div>
+          <div class="split__media reveal">
+            <div class="student-visual">
+              <img src="/assets/img/mascot/michicode-pensando.jpg" alt="MichiCode pensando con la pata en la barbilla" width="720" height="960" loading="lazy">
+              <div class="student-visual__bubble"><strong>MichiCode:</strong> «Has repetido el bloque 10 veces a mano… ¿Conoces algún bloque que repita por ti?»</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Teachers ── -->
+    <section class="section" id="profesores">
+      <div class="container">
+        <div class="split split--reverse">
+          <div class="reveal">
+            <span class="eyebrow">Para profesores</span>
+            <h2>Ve a toda tu clase, no solo a quien levanta la mano</h2>
+            <p class="muted">Un buen profesor se da cuenta de que medio grupo está atascado en lo mismo y cambia la explicación sobre la marcha. KnitPurrCode te da esa información al momento.</p>
+            <ul class="checklist">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><div><strong>Estado de cada alumno</strong><span>Sin empezar, en curso, atascado o completado, actividad por actividad.</span></div></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><div><strong>Lectura de la clase</strong><span>Qué concepto está costando más al grupo, para que decidas si repasarlo.</span></div></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><div><strong>Tú decides</strong><span>La herramienta informa; las decisiones pedagógicas siguen siendo tuyas.</span></div></li>
+            </ul>
+            <div class="btn-row">
+              <a class="btn btn--primary" href="/register.html?role=teacher">Crear cuenta de profesor</a>
+              <a class="btn btn--outline" href="/login.html">Probar la cuenta de demostración</a>
+            </div>
+          </div>
+          <div class="split__media reveal">
+            <div class="preview" role="img" aria-label="Ejemplo del panel del profesor con el estado de varios alumnos">
+              <div class="preview__head"><strong>1º ESO A · Teje la bufanda</strong><span class="badge badge--warn">2 atascados</span></div>
+              <div class="preview__row"><span class="avatar" aria-hidden="true"><svg viewBox="0 0 64 64"><path fill="currentColor" d="M14 8l9 10a22 22 0 0 1 18 0l9-10 2 21a20 20 0 0 1 1 6c0 12-9.4 21-21 21S11 47 11 35a20 20 0 0 1 1-6z"/></svg></span>Aina Costa<span class="badge badge--ok">Completada</span></div>
+              <div class="preview__row"><span class="avatar" aria-hidden="true"><svg viewBox="0 0 64 64"><path fill="currentColor" d="M14 8l9 10a22 22 0 0 1 18 0l9-10 2 21a20 20 0 0 1 1 6c0 12-9.4 21-21 21S11 47 11 35a20 20 0 0 1 1-6z"/></svg></span>Nil Puig<span class="badge badge--info">En curso</span></div>
+              <div class="preview__row"><span class="avatar" aria-hidden="true"><svg viewBox="0 0 64 64"><path fill="currentColor" d="M14 8l9 10a22 22 0 0 1 18 0l9-10 2 21a20 20 0 0 1 1 6c0 12-9.4 21-21 21S11 47 11 35a20 20 0 0 1 1-6z"/></svg></span>Júlia Font<span class="badge badge--warn">Atascada</span></div>
+              <div class="preview__row"><span class="avatar" aria-hidden="true"><svg viewBox="0 0 64 64"><path fill="currentColor" d="M14 8l9 10a22 22 0 0 1 18 0l9-10 2 21a20 20 0 0 1 1 6c0 12-9.4 21-21 21S11 47 11 35a20 20 0 0 1 1-6z"/></svg></span>Èric Mas<span class="badge badge--warn">Atascado</span></div>
+              <div class="insight">
+                <img src="/assets/img/mascot/michicode-pensando-face.jpg" alt="" width="40" height="40" loading="lazy">
+                <span>Los dos alumnos atascados repiten el bloque «tejer» a mano en lugar de usar el bucle. Quizá valga la pena repasar los bucles con todo el grupo.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── MichiCode ── -->
+    <section class="section section--subtle" id="michicode">
+      <div class="container">
+        <header class="section__header reveal">
+          <span class="eyebrow">Conoce a MichiCode</span>
+          <h2>Un gato tejedor que te acompaña</h2>
+          <p>Programar se parece mucho a tejer: instrucciones en orden, patrones que se repiten y algún nudo que hay que deshacer. MichiCode lo sabe bien, y su cara te dice cómo va la cosa.</p>
+        </header>
+        <div class="grid grid--4 moods">
+          <figure class="card card--hover mood reveal">
+            <img src="/assets/img/mascot/michicode-normal.jpg" alt="MichiCode sonriendo con una aguja de ganchillo y un ovillo" width="720" height="960" loading="lazy">
+            <figcaption><strong>Contento</strong><span>Te acompaña y celebra cada reto que resuelves.</span></figcaption>
+          </figure>
+          <figure class="card card--hover mood reveal">
+            <img src="/assets/img/mascot/michicode-pensando.jpg" alt="MichiCode pensando con la pata en la barbilla" width="720" height="960" loading="lazy">
+            <figcaption><strong>Pensando</strong><span>Busca la pista justa para que lo descubras tú.</span></figcaption>
+          </figure>
+          <figure class="card card--hover mood reveal">
+            <img src="/assets/img/mascot/michicode-triste.jpg" alt="MichiCode triste con lágrimas" width="720" height="960" loading="lazy">
+            <figcaption><strong>Triste</strong><span>Cuando algo no sale… pero se vuelve a intentar.</span></figcaption>
+          </figure>
+          <figure class="card card--hover mood reveal">
+            <img src="/assets/img/mascot/michicode-enfadado.jpg" alt="MichiCode enfadado con los puños en alto" width="720" height="960" loading="lazy">
+            <figcaption><strong>Enfadado</strong><span>Con los bucles infinitos. Y con quien comparte contraseñas.</span></figcaption>
+          </figure>
+        </div>
+        <div class="btn-row" style="justify-content:center;margin-top:var(--space-6)">
+          <button type="button" class="btn btn--primary" data-action="chat">Hablar con MichiCode</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── How to start ── -->
+    <section class="section" id="empezar">
+      <div class="container">
+        <header class="section__header reveal">
+          <span class="eyebrow">Primeros pasos</span>
+          <h2>Empezar es muy fácil</h2>
+        </header>
+        <ol class="steps">
+          <li class="reveal"><h3>Pide el código de tu centro</h3><p class="muted">Tu profesor/a o la secretaría te dan el código y tu correo @knitpurrcode.com.</p></li>
+          <li class="reveal"><h3>Crea tu cuenta</h3><p class="muted">Elige si eres alumno/a o profesor/a, tu centro y escribe el código.</p></li>
+          <li class="reveal"><h3>Entra en tus aulas</h3><p class="muted">Verás tus cursos, las actividades y las fechas de entrega.</p></li>
+          <li class="reveal"><h3>¡A tejer código!</h3><p class="muted">Resuelve retos de bloques y, si te atascas, pide una pista.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ── Download ── -->
+    <section class="band" id="descarga">
+      <div class="container band__grid">
+        <div class="reveal">
+          <span class="eyebrow">Descarga</span>
+          <h2>KnitPurrCode para escritorio</h2>
+          <p>Estamos preparando la aplicación para Windows, para usar KnitPurrCode en las aulas de informática sin depender del navegador. Mientras tanto, la versión web tiene todo lo necesario.</p>
+          <a class="btn btn--light btn--lg" href="/register.html" data-cta="register"><span data-cta-label>Usar la versión web</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <div class="download-card reveal">
+          <div class="download-card__os">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.5l7.5-1v7H3zM12 4.3L21 3v8.5h-9zM3 12.5h7.5v7L3 18.5zM12 12.5h9V21l-9-1.3z"/></svg>
+            <div><strong>KnitPurrCode.exe</strong><span>Windows 10 y 11 · 64 bits</span></div>
+          </div>
+          <span class="download-card__status" data-download-status>Comprobando disponibilidad…</span>
+          <button type="button" class="btn btn--outline btn--lg btn--block" data-download disabled aria-describedby="download-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+            Próximamente
+          </button>
+          <small id="download-note">El botón se activará automáticamente cuando el instalador esté publicado.</small>
+        </div>
+      </div>
     </section>
   </main>
+
+  <div id="app-footer"></div>
 </body>
 </html>

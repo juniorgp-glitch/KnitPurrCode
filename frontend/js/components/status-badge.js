@@ -4,6 +4,6 @@ import { createElement } from "../utils/dom.js";
 export function StatusBadge({ name, ok }) {
   return createElement("span", {
     className: `badge${ok ? " badge--ok" : ""}`,
-    text: `${name}: ${ok ? "online" : "not configured"}`,
+    text: `${name}: ${ok ? "operativo" : "sin configurar"}`,
   });
 }

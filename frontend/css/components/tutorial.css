@@ -1,0 +1,103 @@
+/* Guided tutorial: spotlight + step card. */
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-tutorial);
+}
+
+.tour__backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--overlay);
+  animation: fade-in 200ms var(--ease);
+}
+
+/* The spotlight darkens everything around the target with a huge shadow */
+.tour__spotlight {
+  position: absolute;
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 0 4px var(--brand-sky), 0 0 0 9999px var(--overlay);
+  transition: top 280ms var(--ease), left 280ms var(--ease), width 280ms var(--ease), height 280ms var(--ease);
+  pointer-events: none;
+}
+
+.tour.has-target .tour__backdrop { background: transparent; }
+
+.tour__card {
+  position: absolute;
+  width: min(22rem, calc(100vw - 2rem));
+  padding: var(--space-5);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  transition: top 280ms var(--ease), left 280ms var(--ease);
+  animation: pop-in 220ms var(--ease);
+}
+
+.tour__card.is-centered {
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%);
+}
+
+.tour__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.tour__head img {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 2px solid var(--brand-sky);
+}
+
+.tour__step {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.tour__card h3 { margin: 0; font-size: 1.1rem; }
+.tour__card p { color: var(--text-muted); font-size: 0.95rem; }
+
+.tour__close {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+}
+
+.tour__dots {
+  display: flex;
+  gap: 0.3rem;
+  margin-bottom: var(--space-4);
+}
+
+.tour__dots span {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--border-strong);
+  transition: background-color var(--duration) var(--ease), width var(--duration) var(--ease);
+}
+
+.tour__dots span.is-active { width: 1.2rem; border-radius: var(--radius-pill); background: var(--brand-teal); }
+
+.tour__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+@media (max-width: 480px) {
+  .tour__nav .tour__skip { flex-basis: 100%; order: 3; }
+  .tour__nav .btn:not(.tour__skip) { flex: 1; }
+}
+
+.tour__nav .tour__skip { margin-right: auto; }

@@ -1,0 +1,76 @@
+/** Layer 1 (pages): sign in. */
+import { bindValidation, setAlert, wirePasswordToggles, withBusy } from "../components/form.js";
+import { toast } from "../components/toast.js";
+import { Avatar } from "../components/ui.js";
+import { getCurrentUser, login, safeNextUrl } from "../services/auth.service.js";
+import { html, qs, render } from "../utils/dom.js";
+import { platformEmail, required } from "../utils/validation.js";
+
+const DEMO_ACCOUNTS = [
+  { name: "Aina Costa Ribas", email: "aina.costa@knitpurrcode.com", role: "Alumna · Escola Teixidors del Codi" },
+  { name: "Marta Vidal Puig", email: "marta.vidal@knitpurrcode.com", role: "Profesora · Escola Teixidors del Codi" },
+  { name: "Laura Ferrer Soler", email: "laura.ferrer@knitpurrcode.com", role: "Profesora · Acadèmia Cabdell" },
+];
+const DEMO_PASSWORD = "Demo1234";
+
+export function initLoginPage() {
+  if (getCurrentUser()) {
+    location.replace(safeNextUrl());
+    return;
+  }
+
+  const form = qs("#login-form");
+  const alertEl = qs("#login-alert");
+  const submit = qs("button[type='submit']", form);
+  wirePasswordToggles(form);
+
+  const validation = bindValidation(form, {
+    email: platformEmail,
+    password: (v) => required(v, "La contraseña"),
+  });
+
+  async function doLogin(email, password) {
+    setAlert(alertEl, "");
+    await withBusy(submit, "Entrando…", async () => {
+      try {
+        const user = await login(email, password);
+        toast(`¡Hola, ${user.name.split(" ")[0]}! 🐾`);
+        location.assign(safeNextUrl());
+      } catch (error) {
+        setAlert(alertEl, error.message ?? "No se ha podido iniciar sesión.");
+        qs("#login-password").select();
+      }
+    });
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!validation.validateAll()) return;
+    const { email, password } = validation.values();
+    doLogin(email, password);
+  });
+
+  const list = qs("#demo-accounts");
+  render(
+    list,
+    html`${DEMO_ACCOUNTS.map(
+      (a) => html`<button type="button" class="demo-account" data-email="${a.email}">
+        ${Avatar(a)}
+        <div><strong>${a.name}</strong><span>${a.role}</span></div>
+      </button>`,
+    )}`,
+  );
+
+  list.addEventListener("click", (event) => {
+    const button = event.target.closest(".demo-account");
+    if (!button) return;
+    form.elements.email.value = button.dataset.email;
+    form.elements.password.value = DEMO_PASSWORD;
+    validation.validateAll();
+    doLogin(button.dataset.email, DEMO_PASSWORD);
+  });
+
+  if (new URLSearchParams(location.search).get("next")) {
+    setAlert(qs("#login-info"), "Inicia sesión para continuar.");
+  }
+}

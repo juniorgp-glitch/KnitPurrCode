@@ -5,7 +5,7 @@ export async function getServicesStatus() {
   const health = await apiGet("/health");
   return [
     { name: "API", ok: health.status === "ok" },
-    { name: "Database", ok: health.services.supabase },
-    { name: "AI", ok: health.services.openai },
+    { name: "Base de datos", ok: health.services.supabase },
+    { name: "IA", ok: health.services.openai },
   ];
 }

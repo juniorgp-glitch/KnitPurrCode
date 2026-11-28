@@ -42,18 +42,53 @@ Dependency rule: `api → services → repositories`. `schemas` and `core` can b
 
 ```
 frontend/
-├── index.html
+├── index.html, login.html, register.html          # public pages
+├── classrooms.html, classroom.html,
+│   profile.html, settings.html                    # signed-in pages (guarded)
+├── downloads/latest.json                          # desktop installer manifest
+├── assets/img/{brand,mascot}/                     # derived from the original artwork
 ├── css/
-├── assets/
+│   ├── main.css                                   # imports everything in order
+│   ├── base/       tokens (light/dark), reset, layout
+│   ├── components/ ui, forms, layout, chatbot, tutorial
+│   └── pages/      home, auth, app
 └── js/
-    ├── main.js        # entrypoint: picks the page from <body data-page>
-    ├── pages/         # 1. page controllers: wire a screen together
-    ├── components/    # 2. reusable UI (block editor, badges, cards…)
-    ├── services/      # 3. business logic and state
-    ├── api/           # 4. data access (backend HTTP, Supabase client)
-    ├── config/        # shared constants (never secrets)
-    └── utils/         # shared helpers
+    ├── main.js        # boots theme + shell (navbar, footer, chatbot, tutorial), picks the page
+    ├── pages/         # 1. home, login, register, classrooms, classroom, profile, settings
+    ├── components/    # 2. navbar, footer, chatbot, tutorial, modal, toast, form, icons, ui
+    ├── services/      # 3. auth, theme, classroom, center, chatbot (FAQ), tutorial, settings…
+    ├── api/           # 4. auth, centers, classrooms (+ mock/ demo data until the backend exists)
+    ├── config/        # constants (never secrets)
+    └── utils/         # dom (safe html templates), storage, validation, text, events
 ```
+
+### Shell and cross-cutting behaviour
+
+- **Theme**: `light | dark | system`, stored in `localStorage`. A tiny inline script in each
+  page sets `data-theme` before CSS paints (no flash). Colour transitions are enabled after
+  the first frame.
+- **Navbar / footer / chatbot** are mounted by `main.js` on every page, so they are not
+  duplicated in the HTML.
+- **Event bus** (`utils/events.js`) decouples components: the navbar, footer, chatbot and
+  pages emit `tutorial-start` / `chat-open` without importing each other.
+- **Safe rendering**: `html` tagged templates escape every interpolated value unless it is
+  explicitly marked `raw()` (icons). No user text is ever injected as HTML.
+
+### Demo mode (until the backend is wired)
+
+`api/*.api.js` expose the contract the real backend will implement (`login`, `register`,
+`listCoursesForUser`, `getCourse`…). Today they read and write an in-browser store seeded
+from `api/mock/demo-data.js` (fictional centres, teachers and students, mirroring the
+Supabase schema). The UI says so wherever it matters. Swapping in the real API only
+touches the `api/` layer.
+
+### MichiCode assistant
+
+Floating FAQ assistant (`services/chatbot.service.js`): weighted keyword matching over
+normalised text, suggestion chips, actions (open a page, start the tutorial) and mascot
+moods (normal, thinking while answering, sad on fallback, angry for warnings). It states
+clearly that it is not an AI yet; an LLM endpoint can later implement the same
+`answer(question)` contract.
 
 Each layer only imports from layers below it. Pages never call `fetch` directly, and
 components never contain business logic. This keeps the block editor reusable between

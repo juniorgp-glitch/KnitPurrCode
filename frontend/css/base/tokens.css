@@ -1,0 +1,128 @@
+/* Design tokens. Brand palette + semantic tokens for light and dark themes. */
+:root {
+  /* Brand palette */
+  --brand-sky: #9dd3dc;
+  --brand-mint: #96cc8f;
+  --brand-teal: #3b818c;
+  --brand-green: #1c8a0d;
+
+  /* Neutrals */
+  --gray-0: #ffffff;
+  --gray-50: #f6f9fa;
+  --gray-100: #eef3f5;
+  --gray-200: #dde6e9;
+  --gray-400: #9aabb2;
+  --gray-600: #55676f;
+  --gray-800: #1f2e35;
+  --gray-900: #12212a;
+
+  /* Typography */
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-mono: "Cascadia Code", "Consolas", ui-monospace, monospace;
+
+  /* Spacing, radius, motion */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration: 180ms;
+  --theme-duration: 320ms;
+
+  --container: 76rem;
+  --navbar-height: 4rem;
+  --z-navbar: 50;
+  --z-dropdown: 60;
+  --z-chatbot: 80;
+  --z-modal: 90;
+  --z-tutorial: 100;
+  --z-toast: 110;
+
+  /* ── Light theme (default) ── */
+  color-scheme: light;
+  --bg: var(--gray-0);
+  --bg-subtle: var(--gray-50);
+  --bg-muted: var(--gray-100);
+  --surface: var(--gray-0);
+  --surface-raised: var(--gray-0);
+  --border: var(--gray-200);
+  --border-strong: #c7d3d7;
+  --text: var(--gray-900);
+  --text-muted: var(--gray-600);
+  --text-soft: #7b8d94;
+
+  --primary: #2f6f79;          /* brand teal, darkened for AA contrast with white text */
+  --primary-hover: #255c65;
+  --on-primary: #ffffff;
+  --accent: var(--brand-green);
+  --accent-soft: rgba(150, 204, 143, 0.22);
+  --primary-soft: rgba(157, 211, 220, 0.3);
+  --link: #2b6a74;
+  --focus-ring: 0 0 0 3px rgba(59, 129, 140, 0.45);
+
+  --success: #1c7a0d;
+  --success-soft: rgba(28, 138, 13, 0.12);
+  --warning: #9a6200;
+  --warning-soft: rgba(214, 150, 20, 0.15);
+  --danger: #b4321f;
+  --danger-soft: rgba(196, 58, 38, 0.12);
+
+  --hero-gradient: radial-gradient(1200px 500px at 85% -10%, rgba(157, 211, 220, 0.55), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, rgba(150, 204, 143, 0.35), transparent 60%);
+  --band-gradient: linear-gradient(135deg, #3b818c 0%, #2c6b52 55%, #1c8a0d 100%);
+
+  --shadow-sm: 0 1px 2px rgba(18, 33, 42, 0.06), 0 1px 3px rgba(18, 33, 42, 0.08);
+  --shadow-md: 0 4px 12px rgba(18, 33, 42, 0.08), 0 2px 4px rgba(18, 33, 42, 0.05);
+  --shadow-lg: 0 18px 40px rgba(18, 33, 42, 0.14), 0 6px 12px rgba(18, 33, 42, 0.06);
+  --overlay: rgba(10, 20, 25, 0.55);
+}
+
+/* ── Dark theme ── */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0c1316;
+  --bg-subtle: #10191d;
+  --bg-muted: #152126;
+  --surface: #121c21;
+  --surface-raised: #18252b;
+  --border: #23353c;
+  --border-strong: #2f474f;
+  --text: #e5eef0;
+  --text-muted: #a1b4bb;
+  --text-soft: #7f949b;
+
+  --primary: var(--brand-sky);
+  --primary-hover: #b7e2e9;
+  --on-primary: #0a2a30;
+  --accent: var(--brand-mint);
+  --accent-soft: rgba(150, 204, 143, 0.14);
+  --primary-soft: rgba(157, 211, 220, 0.12);
+  --link: var(--brand-sky);
+  --focus-ring: 0 0 0 3px rgba(157, 211, 220, 0.45);
+
+  --success: #8fd486;
+  --success-soft: rgba(150, 204, 143, 0.14);
+  --warning: #f0c060;
+  --warning-soft: rgba(240, 192, 96, 0.14);
+  --danger: #ff8a78;
+  --danger-soft: rgba(255, 138, 120, 0.14);
+
+  --hero-gradient: radial-gradient(1200px 500px at 85% -10%, rgba(59, 129, 140, 0.45), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, rgba(28, 138, 13, 0.22), transparent 60%);
+  --band-gradient: linear-gradient(135deg, #1d4b52 0%, #173d30 55%, #145f0b 100%);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.5);
+  --overlay: rgba(0, 0, 0, 0.65);
+}

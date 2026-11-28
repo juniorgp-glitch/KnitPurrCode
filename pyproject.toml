@@ -36,3 +36,8 @@ target-version = "py313"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+# The supabase/ folder (migrations) must not make the supabase package look first-party
+known-third-party = ["supabase"]
+known-first-party = ["backend"]

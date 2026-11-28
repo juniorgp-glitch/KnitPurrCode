@@ -1,0 +1,8 @@
+{
+  "windows": {
+    "available": false,
+    "file": "/downloads/KnitPurrCode.exe",
+    "version": null,
+    "notes": "Set available to true and the version when KnitPurrCode.exe is uploaded to this folder."
+  }
+}
