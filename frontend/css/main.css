@@ -1,0 +1,47 @@
+:root {
+  --color-bg: #fbf7f2;
+  --color-text: #2b2420;
+  --color-muted: #7a6f68;
+  --color-ok: #2f855a;
+  --color-off: #b7791f;
+  --radius: 10px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.container {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 3rem 1rem;
+}
+
+.tagline { color: var(--color-muted); }
+
+.status-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius);
+  background: #fff;
+  border: 1px solid #e8dfd6;
+}
+
+.badge::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--color-off);
+}
+
+.badge--ok::before { background: var(--color-ok); }
