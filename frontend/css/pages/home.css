@@ -470,10 +470,11 @@
 
 .band .eyebrow { color: #c9f0c3; }
 .band p { color: rgba(255, 255, 255, 0.88); font-size: 1.05rem; }
-.band__mascot { position: absolute; right: 2%; bottom: -1rem; width: clamp(8rem, 14vw, 11rem); z-index: 0; opacity: 0.95; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.25)); }
-
+/* MichiCode peeks over the top edge of the download card, in front of its blur */
+.download-card__mascot { position: absolute; top: -6.2rem; right: 0.5rem; width: 7.5rem; z-index: 2; pointer-events: none; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.25)); animation: float 6s ease-in-out infinite; }
+.download-card { margin-top: 4rem; }
 @media (max-width: 860px) {
-  .band__mascot { display: none; }
+  .download-card__mascot { width: 6rem; top: -5rem; }
 }
 
 .download-card {

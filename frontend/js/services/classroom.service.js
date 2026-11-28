@@ -70,12 +70,17 @@ export async function getCourseInfo(courseId, user) {
 export async function getDashboard(user) {
   const courses = (await classroomsApi.listCoursesForUser(user)).map(localizeCourse);
   const courseIds = courses.map((c) => c.id);
-  const activities = (await classroomsApi.listActivities(courseIds)).map(localizeActivity);
   const isTeacher = user.role === "teacher";
-  const teachers = await classroomsApi.listUsers([...new Set(courses.map((c) => c.teacherId))]);
+  // Independent requests in parallel (the server ones are the slow part)
+  const [rawActivities, teachers, mine, perCourseList] = await Promise.all([
+    classroomsApi.listActivities(courseIds),
+    classroomsApi.listUsers([...new Set(courses.map((c) => c.teacherId))]),
+    isTeacher ? Promise.resolve({}) : myResults(),
+    isTeacher ? Promise.all(courses.map(async (c) => [c.id, await classResults(c.id)])) : Promise.resolve([]),
+  ]);
+  const activities = rawActivities.map(localizeActivity);
   const courseById = new Map(courses.map((c) => [c.id, c]));
-  const mine = isTeacher ? {} : await myResults();
-  const perCourse = isTeacher ? new Map(await Promise.all(courses.map(async (c) => [c.id, await classResults(c.id)]))) : new Map();
+  const perCourse = new Map(perCourseList);
 
   const statusOf = (activity, studentId) =>
     isTeacher ? statusFromResult(perCourse.get(activity.courseId)?.get(studentId)?.get(activity.exerciseId)) : statusFromResult(mine[activity.exerciseId]);
@@ -160,12 +165,15 @@ function buildEvents(courses, activities) {
 export async function getClassroom(courseId, user) {
   const course = localizeCourse(await classroomsApi.getCourse(courseId, user));
   const isTeacher = user.role === "teacher";
-  const activities = (await classroomsApi.listActivities([course.id])).map(localizeActivity).sort((a, b) => a.dueInDays - b.dueInDays);
-  const people = await classroomsApi.listUsers([course.teacherId, ...course.studentIds]);
+  const [rawActivities, people, results, mine] = await Promise.all([
+    classroomsApi.listActivities([course.id]),
+    classroomsApi.listUsers([course.teacherId, ...course.studentIds]),
+    isTeacher ? classResults(course.id) : Promise.resolve(null),
+    isTeacher ? Promise.resolve(null) : myResults(),
+  ]);
+  const activities = rawActivities.map(localizeActivity).sort((a, b) => a.dueInDays - b.dueInDays);
   const teacher = people.find((p) => p.id === course.teacherId);
   const students = people.filter((p) => p.id !== course.teacherId).sort((a, b) => a.name.localeCompare(b.name));
-  const results = isTeacher ? await classResults(course.id) : null;
-  const mine = isTeacher ? null : await myResults();
   const statusOf = (activity, studentId) =>
     isTeacher ? statusFromResult(results.get(studentId)?.get(activity.exerciseId)) : statusFromResult(mine[activity.exerciseId]);
 

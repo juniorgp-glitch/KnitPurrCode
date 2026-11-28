@@ -519,3 +519,85 @@ body.kb-dragging * { cursor: grabbing !important; user-select: none; }
 @media (prefers-reduced-motion: reduce) {
   .kb-slot, .kb.is-live > .kb-c__head, .kb.is-live { transition: none; animation: none; }
 }
+
+/* ══ Yarn skin ══════════════════════════════════════════════════════════════
+   Blocks are strands of yarn, not puzzle pieces: a twisted, rounded strand in the
+   category colour, a little yarn ball where you grab it and a loose thread at the end.
+   C-shaped blocks are a strand that loops around its contents. */
+.kb {
+  --twist: repeating-linear-gradient(118deg, rgba(255, 255, 255, 0.30) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(62deg, rgba(0, 0, 0, 0.08) 0 1.5px, transparent 1.5px 8px);
+}
+
+.kb-stmt:not(.kb-c),
+.kb-c__head,
+.kb-c__mid,
+.kb-c__foot,
+.kb-expr {
+  background-color: var(--c, #d9d2c7);
+  background-image: var(--twist);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.38), inset 0 -3px 0 rgba(0, 0, 0, 0.2), 0 2px 4px rgba(42, 36, 32, 0.14);
+}
+
+.kb-stmt:not(.kb-c) {
+  border-radius: 999px;
+  padding: 0.34rem 1.1rem 0.34rem 0.3rem;
+  margin: 0 0 6px;
+}
+
+/* Loose thread at the end of each strand */
+.kb-stmt:not(.kb-c)::after,
+.kb-c__head::after {
+  content: "";
+  position: absolute;
+  right: -9px;
+  top: calc(50% - 2px);
+  width: 13px;
+  height: 9px;
+  border-bottom: 3px solid var(--c, #d9d2c7);
+  border-right: 3px solid var(--c, #d9d2c7);
+  border-radius: 0 0 10px 0;
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+.kb-c__head { position: relative; }
+
+/* Yarn ball handle (replaces the stitch grip) */
+.kb-grip {
+  align-self: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  min-height: 0;
+  margin-right: 0.2rem;
+  border-radius: 50%;
+  opacity: 1;
+  background-color: var(--c, #d9d2c7);
+  background-image: repeating-linear-gradient(35deg, rgba(0, 0, 0, 0.22) 0 1.5px, transparent 1.5px 4px),
+    repeating-linear-gradient(-55deg, rgba(255, 255, 255, 0.35) 0 1.5px, transparent 1.5px 5px);
+  background-size: auto;
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.18), 0 0 0 2px rgba(0, 0, 0, 0.18);
+  flex-shrink: 0;
+}
+
+/* Loop blocks: head strand, a vertical strand down the side, a short closing strand */
+.kb-c__head { border-radius: 999px 999px 999px 14px; padding: 0.34rem 1.1rem 0.34rem 0.3rem; }
+.kb-c__mid { border-radius: 14px 999px 999px 14px; }
+.kb-c__mouth { grid-template-columns: 14px minmax(0, 1fr); }
+.kb-c__arm {
+  margin-left: 4px;
+  width: 10px;
+  border-radius: 0;
+  background-color: var(--c, #d9d2c7);
+  background-image: repeating-linear-gradient(28deg, rgba(255, 255, 255, 0.32) 0 2px, transparent 2px 7px);
+  box-shadow: inset -2px 0 0 rgba(0, 0, 0, 0.15);
+}
+.kb-c__mouth > .kb-stack { padding-left: 8px; }
+.kb-c__foot { width: 4.5rem; height: 12px; margin-left: 4px; border-radius: 0 999px 999px 999px; }
+.kb-c > .kb-c__mid:last-child { border-radius: 14px 999px 999px 999px; }
+
+/* Values inside strands: little knots of the same yarn */
+.kb-expr { border-radius: 999px; padding: 0.12rem 0.4rem; }
+
+.kb.is-selected > .kb-c__head,
+.kb-stmt.is-selected:not(.kb-c),
+.kb-expr.is-selected { outline-offset: 3px; }

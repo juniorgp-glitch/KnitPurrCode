@@ -179,10 +179,12 @@ content kept in the browser. The admin account's password is not public.
 
 ## 👥 Team
 
-| Name | Role |
-|---|---|
-| [@juniorgp-glitch](https://github.com/juniorgp-glitch) | |
-| [@Lian0307](https://github.com/Lian0307) | |
+Made by students of Industrial Electronics and Automation Engineering at the Universitat Rovira i Virgili (URV):
+
+- **Alba De Vicente Companys**
+- **John Jairo Gutierrez Posada**
+
+GitHub: [@juniorgp-glitch](https://github.com/juniorgp-glitch) · [@Lian0307](https://github.com/Lian0307)
 
 ---
 

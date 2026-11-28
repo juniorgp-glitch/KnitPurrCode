@@ -94,15 +94,10 @@ def _review_view(row: dict, me: CurrentUser | None) -> dict:
 
 
 def list_reviews(me: CurrentUser | None) -> dict:
-    rows = repo.reviews()
-    real = [r for r in rows if not r["is_demo"]]
-    average = round(sum(r["rating"] for r in real) / len(real), 2) if real else None
-    return {
-        "reviews": [_review_view(r, me) for r in rows],
-        "average": average,
-        "count": len(real),
-        "demoCount": len(rows) - len(real),
-    }
+    """Every real review is shown (they are never hidden or rotated out)."""
+    rows = [r for r in repo.reviews() if not r["is_demo"]]
+    average = round(sum(r["rating"] for r in rows) / len(rows), 2) if rows else None
+    return {"reviews": [_review_view(r, me) for r in rows], "average": average, "count": len(rows)}
 
 
 def save_review(user: CurrentUser, rating: int, text: str) -> dict:

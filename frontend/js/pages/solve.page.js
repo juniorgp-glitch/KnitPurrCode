@@ -11,6 +11,7 @@ import { icon } from "../components/icons.js";
 import { LanguageSelect } from "../components/language-select.js";
 import { ThemeToggle, wireShellControls } from "../components/navbar.js";
 import { DiffView, HistoryList, LevelBadge, Results, Statement } from "../components/solve/brief.js";
+import { createCompileOverlay } from "../components/solve/compile-overlay.js";
 import { mountMichiPanel } from "../components/solve/michicode-panel.js";
 import { toast } from "../components/toast.js";
 import { mountUserMenu } from "../components/user-menu.js";
@@ -79,6 +80,7 @@ export async function initSolvePage() {
     root,
     html`<header class="solve-header">
       <a class="btn btn--ghost btn--sm" href="${backHref}">${icon("arrowLeft")} <span class="hide-sm">${course.name}</span></a>
+      <img class="solve-header__cat" src="${MASCOT.loop}" alt="" width="640" height="786">
       <div class="solve-header__title">
         <span class="solve-header__eyebrow">${sandbox ? t("solve.project") : t("solve.challenge")}</span>
         <h1>${title}</h1>
@@ -292,7 +294,8 @@ export async function initSolvePage() {
     if (line) editor.revealLine(Number(line.dataset.line));
   });
 
-  // ── run / submit ──
+  // ── run / submit (centred overlay: compiling → success / fail / infinite loop) ──
+  const overlay = createCompileOverlay();
   function setMascot(mood) {
     mascotEl.src = { compiling: MASCOT.compiling, success: MASCOT.success, fail: MASCOT.fail, loop: MASCOT.loop, normal: MASCOT.normal }[mood];
     mascotEl.dataset.mood = mood;
@@ -313,6 +316,7 @@ export async function initSolvePage() {
     setBusy(true);
     setMascot("compiling");
     statusEl.textContent = t("solve.compiling");
+    overlay.compiling(t("solve.compiling"));
     outEl.textContent = "";
     try {
       const res = await runCode({ exercise: liveSlug, lang, code: editor.getCode(), stdin: stdinEl.value });
@@ -323,6 +327,8 @@ export async function initSolvePage() {
         state.lastRun = null;
         statusEl.textContent = t("solve.compileFail");
         setMascot("fail");
+        const first = res.compile.diagnostics.find((d) => d.severity === "error");
+        overlay.result("fail", t("solve.compileFail"), first ? `${t("solve.line", { line: first.line })}: ${describeDiagnostic(first)}` : "");
         outEl.textContent = res.compile.diagnostics.filter((d) => d.severity === "error").map((d) => `${t("solve.line", { line: d.line })}: ${describeDiagnostic(d)}`).join("\n");
       } else {
         state.lastRun = res.run;
@@ -331,17 +337,20 @@ export async function initSolvePage() {
           const loop = ["step_limit", "output_limit"].includes(res.run.error.code);
           setMascot(loop ? "loop" : "fail");
           statusEl.textContent = describeRuntime(res.run.error);
+          overlay.result(loop ? "loop" : "fail", loop ? t("solve.overlayLoop") : t("solve.overlayRuntime"), describeRuntime(res.run.error));
           outEl.textContent += `\n\n⚠ ${t("solve.line", { line: res.run.error.line })}: ${describeRuntime(res.run.error)}`;
           if (res.run.error.line) editor.revealLine(res.run.error.line);
         } else {
           setMascot("success");
           statusEl.textContent = t("solve.ranOk", { ms: res.run.ms < 1 ? "<1" : Math.round(res.run.ms) });
+          overlay.result("success", t("solve.overlayRan"), statusEl.textContent);
         }
       }
       if (isStudent) reportRun({ exercise: liveSlug, output: outEl.textContent.slice(0, 4000), ok: res.compile.ok && !res.run?.error });
     } catch (error) {
       setMascot("fail");
       statusEl.textContent = errorMessage(error);
+      overlay.result("fail", t("solve.overlayRuntime"), errorMessage(error));
     } finally {
       setBusy(false);
       michi.refreshContext();
@@ -357,6 +366,7 @@ export async function initSolvePage() {
     setBusy(true);
     setMascot("compiling");
     statusEl.textContent = t("solve.grading");
+    overlay.compiling(t("solve.grading"));
     try {
       const res = await submitCode(exercise.slug, editor.getCode());
       state.lastResult = res;
@@ -366,7 +376,7 @@ export async function initSolvePage() {
       const loop = res.tests.some((x) => x.error && ["step_limit", "output_limit"].includes(x.error.code));
       setMascot(res.passed ? "success" : loop ? "loop" : "fail");
       statusEl.textContent = res.passed ? t("solve.submitPassed", { n: res.version }) : t("solve.submitFailed", { n: res.version, score: res.score });
-      toast(statusEl.textContent);
+      overlay.result(res.passed ? "success" : loop ? "loop" : "fail", res.passed ? t("solve.passed") : loop ? t("solve.overlayLoop") : t("solve.notPassed"), statusEl.textContent);
       res.unlocked?.forEach((key) => toast(t("achievements.unlocked", { name: t(`achievements.badge.${key}`) })));
       if (res.unlocked?.length) refreshUser();
       await showTab("results");
@@ -374,6 +384,7 @@ export async function initSolvePage() {
     } catch (error) {
       setMascot("fail");
       statusEl.textContent = errorMessage(error);
+      overlay.result("fail", t("solve.notPassed"), errorMessage(error));
     } finally {
       setBusy(false);
       michi.refreshContext();

@@ -44,7 +44,7 @@ def update_incident(incident_id: int, fields: dict) -> dict | None:
 REVIEW_FIELDS = "id, author_id, author_name, author_role, rating, text, is_demo, created_at"
 
 
-def reviews(limit: int = 60) -> list[dict]:
+def reviews(limit: int = 1000) -> list[dict]:
     return (
         get_supabase().table("reviews").select(REVIEW_FIELDS).order("created_at", desc=True).limit(limit).execute().data
     )

@@ -8,6 +8,12 @@ import { icon } from "./icons.js";
 import { Logo } from "./navbar.js";
 import { StatusBadge } from "./status-badge.js";
 
+/** The people who made KnitPurrCode. */
+const TEAM = [
+  { name: "Alba De Vicente Companys", photo: "/assets/img/team/alba.webp" },
+  { name: "John Jairo Gutierrez Posada", photo: "/assets/img/team/john.webp" },
+];
+
 export function mountFooter(container) {
   const year = new Date().getFullYear();
   render(
@@ -48,6 +54,15 @@ export function mountFooter(container) {
             </ul>
           </div>
         </div>
+        <section class="footer__team" aria-labelledby="footer-team-title">
+          <h3 id="footer-team-title">${t("footer.team")}</h3>
+          <ul class="footer__people">
+            ${TEAM.map((p) => html`<li class="footer__person">
+              <img src="${p.photo}" alt="${p.name}" width="64" height="64" loading="lazy">
+              <div><strong>${p.name}</strong><span>${t("footer.degree")}</span><span>${t("footer.university")}</span></div>
+            </li>`)}
+          </ul>
+        </section>
         <div class="footer__bottom">
           <span>© ${year} KnitPurrCode · ${t("footer.made")}</span>
           <div class="footer__status" aria-live="polite" aria-label="${t("footer.status")}">

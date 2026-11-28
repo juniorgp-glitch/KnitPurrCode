@@ -274,6 +274,14 @@
 
 .footer__link-button:hover { color: var(--link); text-decoration: underline; }
 
+.footer__team { margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px dashed var(--border-strong); }
+.footer__team h3 { margin: 0 0 var(--space-3); }
+.footer__people { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6); }
+.footer__person { display: flex; align-items: center; gap: var(--space-3); }
+.footer__person img { width: 4rem; height: 4rem; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 3px solid var(--surface); box-shadow: 0 0 0 2px var(--brand-sky), var(--shadow-sm); }
+.footer__person div { display: grid; line-height: 1.35; }
+.footer__person span { font-size: 0.85rem; color: var(--text-muted); }
+
 .footer__bottom {
   display: flex;
   flex-wrap: wrap;

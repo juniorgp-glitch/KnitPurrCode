@@ -1,11 +1,21 @@
 /** Layer 3: session management on top of the auth API (Supabase Auth via the backend). */
 import * as authApi from "../api/auth.api.js";
-import { getSession } from "../api/session.js";
+import { getSession, setSession } from "../api/session.js";
 import { ROUTES } from "../config/constants.js";
 import { t } from "../i18n/index.js";
 
 const listeners = new Set();
-let currentUser = getSession()?.user ?? null;
+
+/** Only a session with tokens counts. Older demo sessions (no token) are discarded, otherwise the
+ *  login page (user present) and the private pages (token missing) would redirect to each other forever. */
+function storedUser() {
+  const stored = getSession();
+  if (stored?.user && stored.accessToken) return stored.user;
+  if (stored) setSession(null);
+  return null;
+}
+
+let currentUser = storedUser();
 
 function setUser(user) {
   currentUser = user;

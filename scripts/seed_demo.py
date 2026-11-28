@@ -1,4 +1,4 @@
-"""Create the demo accounts, classrooms and demo reviews in Supabase (idempotent).
+"""Create the demo accounts and classrooms in Supabase (idempotent). Reviews are only real ones.
 
     uv run python scripts/seed_demo.py
 
@@ -55,21 +55,6 @@ COURSES = [
     ("k-ini", "Iniciación a C++", "t-laura", "c-cabd", "cpp", ["s-hugo", "s-lucia"]),
     ("k-mak", "Depuración en C", "t-pau", "c-fila", "c", ["s-oriol"]),
 ]
-
-DEMO_REVIEWS = [
-    (
-        "Reseña de ejemplo",
-        5,
-        "Ejemplo de demostración: así se verá una reseña de cinco estrellas cuando la escriba un usuario real.",
-    ),
-    (
-        "Reseña de ejemplo",
-        4,
-        "Ejemplo de demostración: las reseñas reales aparecerán aquí con el nombre de pila de quien las escriba.",
-    ),
-    ("Reseña de ejemplo", 5, "Ejemplo de demostración: este texto no es la opinión de ninguna persona real."),
-]
-
 
 def find_user_id(admin, email: str) -> str | None:
     page = 1
@@ -159,14 +144,6 @@ def main() -> None:
         ).execute()
         print("classroom", slug, len(students))
 
-    if not db.table("reviews").select("id").eq("is_demo", True).execute().data:
-        db.table("reviews").insert(
-            [
-                {"author_id": None, "author_name": n, "author_role": "demo", "rating": r, "text": t, "is_demo": True}
-                for n, r, t in DEMO_REVIEWS
-            ]
-        ).execute()
-        print("demo reviews")
     print("done")
 
 

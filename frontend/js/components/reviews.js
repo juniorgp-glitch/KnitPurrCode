@@ -1,6 +1,6 @@
 /**
  * Layer 2: reviews block for the landing page. Real reviews come from signed-in users (one per
- * account, editable); seeded examples are flagged `demo` and clearly labelled as such.
+ * account, editable). Every review stored in the database is shown; there are no sample reviews.
  */
 import { ROUTES } from "../config/constants.js";
 import { t } from "../i18n/index.js";
@@ -18,13 +18,10 @@ function Stars(rating, { label = true } = {}) {
 }
 
 function ReviewCard(r) {
-  return html`<article class="card review ${r.demo ? "review--demo" : ""}">
-    <header class="review__head">
-      ${Stars(r.rating)}
-      ${r.demo ? html`<span class="badge badge--warn">${t("reviews.demoBadge")}</span>` : ""}
-    </header>
-    <p class="review__text">${r.demo ? t("reviews.demoSample") : r.text}</p>
-    <footer class="review__foot small muted">${r.demo ? t("reviews.demoAuthor") : html`${r.name} · ${roleLabel(r.role)}`} · ${formatDate(r.createdAt)}</footer>
+  return html`<article class="card review">
+    <header class="review__head">${Stars(r.rating)}</header>
+    <p class="review__text">${r.text}</p>
+    <footer class="review__foot small muted">${r.name} · ${roleLabel(r.role)} · ${formatDate(r.createdAt)}</footer>
   </article>`;
 }
 
@@ -63,7 +60,6 @@ export async function mountReviews(container) {
       ${data.count
         ? html`<strong class="reviews__avg">${data.average.toFixed(1)}</strong>${Stars(data.average)}<span class="muted small">${t("reviews.count", { count: data.count })}</span>`
         : html`<p class="muted">${t("reviews.noneYet")}</p>`}
-      ${data.demoCount ? html`<p class="small muted reviews__demo-note">${icon("info")} ${t("reviews.demoNote")}</p>` : ""}
     </div>
     <div class="reviews__grid">${data.reviews.map(ReviewCard)}</div>
     ${canReview ? Form(mine) : html`<p class="reviews__cta">${t("reviews.loginCta")} <a href="${ROUTES.login}?next=${encodeURIComponent("/#resenas")}">${t("nav.login")}</a></p>`}`,
