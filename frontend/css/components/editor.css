@@ -712,7 +712,7 @@ body.kb-tying, body.kb-tying * { cursor: crosshair !important; user-select: none
 @media (prefers-reduced-motion: reduce) { .kb-c__mouth > .kb-stack > .kb-stmt.is-tied::before { animation: none; } }
 
 /* A kitten plays with the main yarn ball: it bats it and the ball wobbles */
-.kb-cat { position: absolute; left: -6.9rem; top: -1.15rem; pointer-events: none; overflow: visible; filter: drop-shadow(0 2px 3px rgba(0,0,0,.15)); }
+.kb-cat { position: absolute; left: -6.2rem; top: -1.15rem; pointer-events: none; overflow: visible; filter: drop-shadow(0 2px 3px rgba(0,0,0,.15)); }
 .kb-cat__paw { transform-origin: 30px 44px; animation: cat-bat 2.4s ease-in-out infinite; }
 .kb-cat__head { transform-origin: 24px 34px; animation: cat-look 2.4s ease-in-out infinite; }
 .kb-cat__tail { transform-origin: 14px 50px; animation: cat-tail 1.6s ease-in-out infinite alternate; }

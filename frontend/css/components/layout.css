@@ -397,7 +397,8 @@
 .sscreen__tutor .michi__switch, .sscreen__tutor .michi__context { display: none; }
 .sscreen.is-full { position: fixed; inset: 0.75rem; z-index: 2000; border-radius: 1rem; }
 .sscreen.is-full .sscreen__body { flex: 1; min-height: 0; }
-.sscreen.is-full .sscreen__editor { height: auto; flex: 1; }
+.sscreen.is-full .sscreen__main { overflow: auto; }
+.sscreen.is-full .sscreen__editor { height: 58vh; flex: none; }
 .sscreen.is-full .sscreen__brief, .sscreen.is-full .sscreen__tutor { max-height: none; }
 body.sscreen-open { overflow: hidden; }
 body.sscreen-open::after { content: ""; position: fixed; inset: 0; z-index: 1999; background: rgba(20, 25, 28, 0.55); }
@@ -408,3 +409,5 @@ body.sscreen-open::after { content: ""; position: fixed; inset: 0; z-index: 1999
   .sscreen__brief { order: 2; }
   .sscreen__tutor { order: 3; }
 }
+
+.sscreen__editor > .kbe { height: 100%; }
