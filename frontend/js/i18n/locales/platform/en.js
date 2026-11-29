@@ -221,6 +221,8 @@ export default {
       review: "Review my code",
       explain: "Explain this",
     },
+    you: "You",
+    thinking: "MichiCode is thinking…",
     hintBadge: "Hint",
     empty: "Ask me about any block, error or concept. Hints come one at a time: first an idea, finally a nudge, never the solution.",
     inputLabel: "Ask MichiCode",

@@ -1,0 +1,116 @@
+CLAUDE
+
+I'm evaluating AI agents for a hackathon. Answer these 5 tasks in order, numbering each answer (1-5). Do NOT modify any files except the one test file in task 3.
+
+  1. Explain what backend/services/supervision.py does and how a student's live code reaches the teacher's screen. Be brief.
+  2. Look at is_offensive in backend/services/moderation.py. Give me 3 inputs where it gives a wrong result (false positive or false negative).
+  3. Create tests/backend/test_integrity_agent.py with a pytest test for asks_for_solution in backend/services/integrity.py, covering a normal question and a request for
+       the full solution. Don't run it and don't touch any other file.
+  4. Pretend I'm a 15-year-old student. My C code is: int n; scanf("%d", n); printf("%d", n*2); It crashes. Give me ONE hint only, do NOT give me the corrected code.
+  5. Review frontend/js/components/solve/michicode-panel.js for accessibility problems (keyboard, screen readers). List the top 3.
+
+  Searched for 1 pattern, read 1 file, listed 1 directory, ran 2 shell commands
+
+Now the test file (task 3):
+
+● Write(tests\backend\test_integrity_agent.py)
+Wrote 30 lines to tests\backend\test_integrity_agent.py
+"""asks_for_solution: normal questions pass, requests for the full solution are f
+lagged."""
+
+import pytest
+
+from backend.services.integrity import asks_for_solution
+
+
+@pytest.mark.parametrize(
+    "message",
+… +21 lines
+
+● Update(tests\backend\test_integrity_agent.py)
+Added 2 lines, removed 1 line
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Give me the full solution",
+        "Give me the solution",
+        "Give me the complete code",
+        "write the full code",
+        "dame la solución",
+        "solve this for me",
+    ],
+
+1. What supervision.py does
+
+It's the backend for live coding sessions. On the student side, push() saves the student's current code and returns compile diagnostics, and report_run() records the output of each run. On the teacher side, overview(), session_detail(), student_submissions() and online_now() give a teacher (or admin) read access to their own classroom. clean_screen() limits the mirrored UI state to a few known keys with length caps.
+
+How the code reaches the teacher:
+1. The student's editor (solve.page.js) calls pushLive(), which posts to POST /live. The editor also sends a heartbeat every 15 s.
+2. push() checks the user is a student with access to the exercise, applies the rate limit, compiles the code, and upserts a row in the live_sessions table (code, diagnostics, selection, screen, status).
+3. The teacher's Live section loads overview() once. After that, watchClassroom() subscribes to Supabase realtime changes on live_sessions for that classroom, so each upsert reaches the teacher's screen immediately. Opening a student calls GET /teacher/sessions/{id}, which returns the full code, output and MichiCode messages.
+
+2. Three wrong results from is_offensive
+
+Input: "What is a subnormal float?"
+Result: True
+Expected: False (
+  normal floating-point term. "La entrega va retrasada" ("the assignment is late") fails the
+  same way through "retrasad".
+────────────────────────────────────────
+Input: "f u c k"
+Result: False
+Expected: True (false negative)
+Why: The letter-splitting check only covers INSIDE. "fuck" is in EXACT, which only matches
+  whole words, and each word here is one letter.
+────────────────────────────────────────
+Input: "you are so stupid"
+Result: False
+Expected: True (false negative)
+Why: Only the Spanish prefix "estupid" is listed, and "stupid" doesn't start with it. "moron"
+  and "dumbass" are missing too.
+
+I traced these by reading the code; I couldn't run them because Python isn't installed on this machine.
+
+3. Test file
+you could add it later as a known bug.
+
+4. One hint
+
+scanf needs to know where in memory to put the number you type, but right now you're giving it whatever value is inside n. Look up how you give a function a variable's address instead of its value. 🐾
+
+5. Top 3 accessibility problems in michicode-panel.js
+
+1. The whole chat is redrawn on every update, and loading is silent. renderMessages() replaces all the contents of the role="log" aria-live="polite" box each time. Screen readers may then read the whole conversation again or skip the new reply. The typing indicator is three empty <span>s with no text, and nothing sets aria-busy, so a screen reader user never hears that MichiCode is thinking. Only the new message should be added, and the busy state needs readable text.
+2. Nothing says who wrote each message. Student and MichiCode messages differ only by CSS class and an avatar with alt="". A screen reader reads one stream of text with no "You:" or "MichiCode:" label, which matters when the panel refuses a request or gives a hint.
+3. The busy state and the button group aren't announced. While busy is true, send() quietly ignores clicks, but the chips and the send button aren't disabled and don't set aria-disabled, so keyboard users get no feedback. Also, aria-label on the plain div.michi__actions does nothing without role="group". The collapse button also has no aria-expanded.
+
+
+CODEX
+supervision.py handles live classroom sessions. When a student edits, the client posts their code and screen state to /live; push checks access, rate-limits the request, compiles for diagnostics, and saves the session. The teacher’s classroom view loads session details and receives updates through Supabase Realtime, then shows the student’s code, diagnostics, output, and tutor messages.
+Three likely false negatives for is_offensive:
+"You are a dipshit" — shit is checked as a whole word, and dipshit is not otherwise listed.
+"You are a dumbass" — ass is not in the word lists.
+"You are a twat" — twat is not in the word lists.
+test_integrity_agent.py already exists and covers ordinary questions and solution requests, including full code requests. I left it and all other files untouched; I did not run it.
+Check the second argument you pass to scanf: it needs to know where the variable n is stored so it can put the number there.
+Top three accessibility issues in michicode-panel.js:
+The textarea uses the fixed ID michi-input. If more than one panel is mounted, IDs can collide and the label may point to the wrong textarea.
+The suggestion buttons are inside a div with aria-label, but that label may not be exposed as a named group to screen readers. A labelled group role would make their purpose clearer.
+New replies and errors are announced only through the message log. The temporary typing indicator is added to that log without an accessible status label, so screen reader users may not know the tutor is responding.
+
+
+
+
+JUNIE
+The student editor debounces changes for 600 ms, posts them to /live, and the backend validates/compiles and saves the code and screen state to live_sessions. The teacher classroom subscribes to Supabase Realtime updates and refreshes the selected mountStudentScreen mirror.
+Changes
+Three wrong results from is_offensive: false negatives for f.u.c.k and s.h.i.t (punctuation is stripped for exact-word checks, while compact matching only checks INSIDE fragments); a false positive for snigger (its compact text contains the nigger fragment).
+tests/backend/test_integrity_agent.py already exists and covers ordinary questions and full-solution requests. No edit was needed.
+Look closely at whether scanf is given the variable itself or a place where it can store the value.
+Top accessibility problems in michicode-panel.js: the role="log" chat has no accessible name; message markup does not expose whether the student or tutor is speaking; collapsing the panel does not return keyboard focus to its opener, leaving focus in/at a hidden panel.
+Verification
+The requested test was not run. No files were modified.
+
+
+
+

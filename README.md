@@ -59,6 +59,8 @@ Environment (`.env`, never committed): `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY
 ### How we built it
 We built KnitPurrCode in **PyCharm with JetBrains Air**, running AI coding agents side by side, each on a different part of the project, while we reviewed, steered and rejected their changes. The OpenAI key provided by the organizers is used **only** for the in-app AI features.
 
+**Agent comparison:** we gave Claude Agent, Codex and Junie the same 5 tasks on this codebase, ran every claim they made against our code, and fixed the real bugs they found (moderation and accessibility), with regression tests. Full report: [docs/model-comparison.md](docs/model-comparison.md).
+
 ### Future
 - 📱 **Mobile and desktop apps** (Android, iOS, Windows / macOS) built on the same backend, with offline practice.
 - 🧠 Deeper AI tutoring with session memory across exercises and class-wide error patterns for teachers.
@@ -84,6 +86,7 @@ KnitPurrCode es un aula virtual (tipo Moodle) donde alumnos de ESO, Bachillerato
 - **Motor propio** (`backend/engine/`): lexer, parser, verificador e intérprete de C / C++; Python y JavaScript solo se *analizan* (con `ast` y `esprima`) al mismo árbol de bloques y los ejecuta un intérprete dinámico aislado. Límites de pasos, salida y recursión; sin archivos ni red.
 - **Directo:** el editor del alumno envía su estado a `POST /api/live` (con espera tras teclear y un latido cada 15 s). El servidor lo compila, lo guarda en `live_sessions` y **Supabase Realtime** lo envía solo al profesor de esa aula (**Row Level Security**).
 - **Corrección:** las soluciones de referencia solo existen en el servidor; las pruebas ocultas nunca llegan al navegador.
+- **Comparación de agentes:** Claude Agent, Codex y Junie hicieron las mismas 5 tareas en JetBrains Air; comprobamos cada respuesta y corregimos los fallos reales ([informe](docs/model-comparison.md)).
 - **Seguridad:** moderación de nombres y textos, filtro de la IA contra la manipulación y peticiones dañinas con revisión de sus respuestas, límites de uso en Postgres, CSP y cabeceras de seguridad, consultas parametrizadas.
 
 ### Cuentas de demostración (contraseña `Demo1234`)
@@ -111,7 +114,7 @@ KnitPurrCode és una aula virtual (tipus Moodle) on alumnes d'ESO, Batxillerat i
 - **12 classes i 72 desafiaments originals**, temes, tasques, simulacres, fòrum i projectes. Castellà, català i anglès.
 
 ### Com funciona
-Motor propi de C / C++ i intèrpret dinàmic aïllat per a Python i JavaScript (només s'analitzen, mai s'executen amb els motors reals). El directe s'envia a `POST /api/live`, es desa a `live_sessions` i **Supabase Realtime** l'envia només al professor de l'aula (**Row Level Security**). Moderació de noms i textos, filtre de la IA, límits d'ús, CSP i consultes parametritzades.
+Motor propi de C / C++ i intèrpret dinàmic aïllat per a Python i JavaScript (només s'analitzen, mai s'executen amb els motors reals). El directe s'envia a `POST /api/live`, es desa a `live_sessions` i **Supabase Realtime** l'envia només al professor de l'aula (**Row Level Security**). Moderació de noms i textos, filtre de la IA, límits d'ús, CSP i consultes parametritzades. Comparació d'agents (Claude Agent, Codex i Junie) a JetBrains Air: [informe](docs/model-comparison.md).
 
 ### Comptes de demostració (contrasenya `Demo1234`)
 Professores: `marta.vidal@knitpurrcode.com`, `nuria.soler@knitpurrcode.com` · Alumnes: `aina.costa@knitpurrcode.com`, `pol.roca@knitpurrcode.com` · Tècnic: `tecnico@knitpurrcode.com`.

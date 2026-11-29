@@ -221,6 +221,8 @@ export default {
       review: "Revisa mi código",
       explain: "Explícame esto",
     },
+    you: "Tú",
+    thinking: "MichiCode está pensando…",
     hintBadge: "Pista",
     empty: "Pregúntame por cualquier bloque, error o concepto. Las pistas van de una en una: primero una idea, al final un empujón, nunca la solución.",
     inputLabel: "Pregunta a MichiCode",

@@ -49,6 +49,9 @@ EXACT = {
     "whore",
     "bitch",
     "porn",
+    "twat",
+    "moron",
+    "morons",
 }
 PREFIX = [
     "cabron",
@@ -77,13 +80,15 @@ PREFIX = [
     "mamonazo",
     "cabrona",
     "polles",
+    "stupid",
+    "dumbass",
+    "dipshit",
 ]
 INSIDE = [
     "gilipoll",
     "imbecil",
     "idiota",
     "subnormal",
-    "retrasad",
     "maricon",
     "hijoputa",
     "hijodeputa",
@@ -94,7 +99,34 @@ INSIDE = [
     "malparit",
     "nigger",
 ]
-PHRASES = ["kill yourself", "hijo de puta", "fill de puta", "moro de mierda", "muerete", "matate"]
+PHRASES = [
+    "retrasado mental",
+    "retrasada mental",
+    "eres un retrasado",
+    "eres una retrasada",
+    "eres retrasado",
+    "eres retrasada",
+    "kill yourself",
+    "hijo de puta",
+    "fill de puta",
+    "moro de mierda",
+    "muerete",
+    "matate",
+]
+# Harmless words and technical terms that contain a listed fragment (found by comparing three AI
+# agents in JetBrains Air, then verified and fixed by us: see docs/model-comparison.md).
+ALLOWED = [
+    "subnormal float",
+    "subnormal number",
+    "subnormal numbers",
+    "numero subnormal",
+    "numeros subnormales",
+    "float subnormal",
+    "snigger",
+    "sniggers",
+    "sniggering",
+    "sniggered",
+]
 RESERVED = [
     "admin",
     "administrador",
@@ -125,8 +157,12 @@ def _compact(text: str) -> str:
 def is_offensive(text: str) -> bool:
     folded = _fold(text)
     spaced = " ".join(re.sub(r"[^a-z]", " ", folded).split())
-    words = spaced.split()
-    compact = _compact(text)
+    for ok in ALLOWED:
+        spaced = re.sub(rf"\b{ok}\b", " ", spaced)
+    spaced = " ".join(spaced.split())
+    # letters written one by one ("f u c k", "s.h.i.t") are joined back into a word
+    words = spaced.split() + [m.replace(" ", "") for m in re.findall(r"\b(?:[a-z] ){2,}[a-z]\b", spaced)]
+    compact = spaced.replace(" ", "")
     if any(p in spaced for p in PHRASES):
         return True
     if any(w in EXACT for w in words):

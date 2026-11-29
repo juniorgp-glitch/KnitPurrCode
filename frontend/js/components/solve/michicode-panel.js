@@ -9,23 +9,24 @@ import { MASCOT } from "../../config/constants.js";
 import { t } from "../../i18n/index.js";
 import { errorMessage } from "../../services/auth.service.js";
 import { ask, explainError, explainSelection, tutorHistory } from "../../services/code-tutor.service.js";
-import { fromHtml, html, qs, render } from "../../utils/dom.js";
+import { fromHtml, html, qs, qsa, render } from "../../utils/dom.js";
 import { icon } from "../icons.js";
 import { richText } from "../workspace/code-tutor.js";
 import { showAngry } from "./compile-overlay.js";
 
 const Message = (m) =>
   m.role === "student"
-    ? html`<div class="tutor-msg tutor-msg--user"><div class="tutor-msg__bubble">${richText(m.text)}</div></div>`
+    ? html`<div class="tutor-msg tutor-msg--user"><div class="tutor-msg__bubble"><span class="sr-only">${t("michi.you")}: </span>${richText(m.text)}</div></div>`
     : html`<div class="tutor-msg tutor-msg--bot">
         <img src="${m.mode === "hint" ? MASCOT.face.thinking : MASCOT.face.normal}" alt="" width="30" height="30">
-        <div class="tutor-msg__bubble">${m.mode === "hint" ? html`<span class="badge badge--info tutor-msg__flag">${icon("lightbulb")} ${t("michi.hintBadge")}</span>` : ""}${richText(m.text)}</div>
+        <div class="tutor-msg__bubble"><span class="sr-only">${t("michi.title")}: </span>${m.mode === "hint" ? html`<span class="badge badge--info tutor-msg__flag">${icon("lightbulb")} ${t("michi.hintBadge")}</span>` : ""}${richText(m.text)}</div>
       </div>`;
 
 export function mountMichiPanel(container, { context, enabled = true, getState, getSelection, getCode, onToggleContext, readonly = false }) {
   let contextual = enabled;
   let busy = false;
   let messages = [];
+  const inputId = `michi-input-${Math.random().toString(36).slice(2, 8)}`;
 
   render(
     container,
@@ -37,18 +38,18 @@ export function mountMichiPanel(container, { context, enabled = true, getState, 
         <button type="button" class="btn btn--ghost btn--icon btn--sm" data-michi-close aria-label="${t("michi.collapse")}" title="${t("michi.collapse")}">${icon("chevronRight")}</button>
       </header>
       <div class="michi__context" aria-live="polite" hidden></div>
-      <div class="tutor__messages michi__messages" role="log" aria-live="polite"></div>
+      <div class="tutor__messages michi__messages" role="log" aria-live="polite" aria-label="${t("michi.title")}"></div>
       ${readonly
         ? ""
-        : html`<div class="michi__actions" aria-label="${t("michi.suggestions")}">
+        : html`<div class="michi__actions" role="group" aria-label="${t("michi.suggestions")}">
             <button type="button" class="chip" data-michi="block">${icon("blocks")} ${t("michi.actions.block")}</button>
             <button type="button" class="chip" data-michi="error">${icon("bug")} ${t("michi.actions.error")}</button>
             <button type="button" class="chip" data-michi="hint">${icon("lightbulb")} ${t("michi.actions.hint")}</button>
             <button type="button" class="chip" data-michi="review">${icon("eye")} ${t("michi.actions.review")}</button>
           </div>
           <form class="tutor__form" autocomplete="off">
-            <label class="sr-only" for="michi-input">${t("michi.inputLabel")}</label>
-            <textarea id="michi-input" class="field__input" rows="2" maxlength="1000" placeholder="${t("michi.placeholder")}"></textarea>
+            <label class="sr-only" for="${inputId}">${t("michi.inputLabel")}</label>
+            <textarea id="${inputId}" class="field__input" rows="2" maxlength="1000" placeholder="${t("michi.placeholder")}"></textarea>
             <button type="submit" class="send-btn" aria-label="${t("tutor.send")}">${icon("send")}</button>
           </form>
           <p class="tutor__note" title="${t("michi.note")}">${t("michi.note")}</p>`}
@@ -93,8 +94,10 @@ export function mountMichiPanel(container, { context, enabled = true, getState, 
     busy = true;
     messages.push({ role: "student", mode, text: label });
     renderMessages();
-    const typing = fromHtml(html`<div class="tutor-msg tutor-msg--bot"><img src="${MASCOT.face.thinking}" alt="" width="30" height="30"><div class="tutor-msg__bubble"><span class="chat-typing"><span></span><span></span><span></span></span></div></div>`);
+    const typing = fromHtml(html`<div class="tutor-msg tutor-msg--bot"><img src="${MASCOT.face.thinking}" alt="" width="30" height="30"><div class="tutor-msg__bubble"><span class="chat-typing" role="status"><span class="sr-only">${t("michi.thinking")}</span><span></span><span></span><span></span></span></div></div>`);
     messagesEl.append(typing);
+    messagesEl.setAttribute("aria-busy", "true");
+    qsa("[data-michi], .send-btn", container).forEach((b) => b.setAttribute("aria-disabled", "true"));
     messagesEl.scrollTop = messagesEl.scrollHeight;
     try {
       const reply = await ask({ message: label, mode, context, selection: getSelection(), state: getState(), code: getCode() });
@@ -104,6 +107,8 @@ export function mountMichiPanel(container, { context, enabled = true, getState, 
       messages.push({ role: "tutor", mode: "error", text: errorMessage(error) });
     } finally {
       busy = false;
+      messagesEl.removeAttribute("aria-busy");
+      qsa("[data-michi], .send-btn", container).forEach((b) => b.removeAttribute("aria-disabled"));
       renderMessages();
     }
   }

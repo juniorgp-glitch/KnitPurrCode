@@ -221,6 +221,8 @@ export default {
       review: "Revisa el meu codi",
       explain: "Explica-m'ho",
     },
+    you: "Tu",
+    thinking: "El MichiCode està pensant…",
     hintBadge: "Pista",
     empty: "Pregunta'm per qualsevol bloc, error o concepte. Les pistes van d'una en una: primer una idea, al final una empenta, mai la solució.",
     inputLabel: "Pregunta al MichiCode",
