@@ -147,7 +147,7 @@ export async function initSolvePage() {
   wireShellControls(qs(".solve-header", root));
 
   const state = { diagnostics: [], lastRun: null, lastResult: null, tab: "statement", history: [], picked: [] };
-  if (exercise?.examples?.[0]) stdinEl.value = exercise.examples[0].stdin;
+  // No predefined input by default: the program asks for its values in the terminal
 
   // ── editor ──
   let screenReady = false; // the editor calls onView while it is being created
@@ -261,6 +261,7 @@ export async function initSolvePage() {
     const use = event.target.closest("[data-use-input]");
     if (use) {
       stdinEl.value = exercise.examples[Number(use.dataset.useInput)].stdin;
+    stdinEl.closest("details")?.setAttribute("open", "");
       stdinEl.focus();
       return;
     }
