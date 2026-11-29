@@ -144,7 +144,7 @@ export async function ask({ message, mode, context, selection = null, state = nu
   const answer = localAnswer({ mode, message, selection, state });
   if (!context?.exercise) {
     // Classroom chatbot: the server still checks for "solve it for me" requests (and reports them)
-    if (context?.course && context.isStudent && mode === "explain") {
+    if (context?.course && context.isStudent) {
       const check = await learningApi.tutorIntegrity({ course: context.course, message, locale: getLocale() });
       if (check.blocked) return { text: check.reply, source: "integrity", blocked: true };
     }

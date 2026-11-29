@@ -85,7 +85,7 @@ def ask(
     ratelimit.enforce(user.id, "tutor_day")
 
     live_repo.add_message(session["id"], "student", mode, message.strip()[:1000] or "·")
-    if mode == "explain" and integrity.asks_for_solution(message):
+    if integrity.asks_for_solution(message):
         title = exercise.title[locale] if exercise else slug
         integrity.file_incident(user, title, message)
         reply = integrity.REFUSAL[locale]

@@ -667,8 +667,8 @@ body.kb-tying, body.kb-tying * { cursor: crosshair !important; user-select: none
 }
 .kb-loose__del svg { width: 0.85rem; height: 0.85rem; }
 .kb-loose-note {
-  position: sticky; left: 0.75rem; top: 0.6rem; z-index: 6; display: inline-flex; align-items: center; gap: 0.4rem;
-  margin: 0.6rem 0.75rem; padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+  position: sticky; float: right; top: 0.6rem; z-index: 6; display: inline-flex; align-items: center; gap: 0.4rem;
+  max-width: 22rem; margin: 0.6rem 0.75rem; padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
   background: #fff1f6; color: #9b2c55; border: 1px solid #f5bdd0;
 }
 .kb-loose-note svg { width: 1rem; height: 1rem; }
