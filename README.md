@@ -2,220 +2,129 @@
 
 # 🧶🐱 KnitPurrCode
 
-**Learn to think like a programmer by snapping blocks together — with your teacher watching, guiding and adapting in real time.**
+**Programming is like knitting: stitch by stitch, with your teacher by your side.**
 
-[![Live demo](https://img.shields.io/badge/demo-knitpurrcode.vercel.app-000?logo=vercel)](https://knitpurrcode.vercel.app)
-![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&logoColor=white)
-![Built with JetBrains Air](https://img.shields.io/badge/built%20with-JetBrains%20Air-000?logo=jetbrains)
+🌐 **Live:** https://knitpurrcode.vercel.app · 🏆 HackEPS 2026 · JetBrains challenge "No code / Low code"
 
-*HackEPS 2026 · JetBrains challenge: **No code / Low code***
+[English](#-english) · [Español](#-español) · [Català](#-català)
 
 </div>
 
 ---
 
-## 💡 The idea
+## 🇬🇧 English
 
-Most AI EdTech tools are a 1:1 chatbot between the student and the AI, as if the teacher didn't exist.
-**KnitPurrCode puts the teacher back in the loop.**
+### The idea
+KnitPurrCode is a virtual classroom (Moodle-style) where secondary and vocational students learn to program with **yarn-shaped blocks** that are, at every moment, real code. The teacher is **in the loop**: they watch each student's screen live, compare every submitted version git-style and get a class assistant built on real data. Our AI tutor, **MichiCode**, a crocheting cat, **teaches without solving**.
 
-It is a Moodle-style classroom platform where students learn programming concepts with a **custom visual block editor** (Scratch-like, with our own design). They read, arrange and *fix* code as blocks, never writing code from scratch. Meanwhile, the teacher sees the whole class **live**.
+### What it does
+- **Block editor ⇄ code, in 4 languages:** C, C++, **Python** and **JavaScript** share the same blocks, colours and tools. Blocks sit freely on the board and are tied to the program with a **yarn thread**; nested blocks braid their strand into the parent's. Errors are shown as **knots**.
+- **Run it for real:** an interactive **terminal** (type the input while the program runs), automatic grading with hidden tests, and a **step-by-step debugger** (breakpoints, F5 / F10 / F11 / Shift+F11, variables, call stack).
+- **MichiCode, the tutor:** contextual explanations of the selected block or error, progressive hints (never the solution), code review. If a student asks for the solution, an angry MichiCode appears and an integrity incident is filed.
+- **Teacher in the loop:** red **"Online"** button with the students coding right now; one click opens a **live mirror of the student's screen**, with new lines highlighted in green. **Git-style version history** with the diff against the previous version. A **teacher assistant** answers "who is stuck?", "most common errors", "how is Nil doing?" from real data.
+- **Motivation:** achievements from Easy to Hacker, **MichiCoins** (paw-print coins earned only through achievements) and a cosmetics shop. A guided first-time tutorial, **"Run a test"**, with MichiCode as the teacher.
+- **12 classes, 72 original challenges** (six difficulty levels each), content, assignments, mock exams, forum and projects. Spanish, Catalan and English. Light and dark theme.
 
-| 👩‍🎓 Student | 👨‍🏫 Teacher |
+### How it works
+```
+Browser (vanilla JS, ES modules) ──HTTP──▶ FastAPI on Vercel ──▶ Supabase (Postgres + Auth)
+        ▲                                                            │
+        └──────────────── Supabase Realtime (WebSocket) ◀────────────┘
+```
+- **Own code engine** (`backend/engine/`): C / C++ lexer, parser, checker and interpreter; Python and JavaScript are only *parsed* (Python `ast`, `esprima`) into the same block tree and run by a sandboxed dynamic interpreter. Step, output and recursion limits; no files, no network.
+- **Live view:** the student's editor sends its state (code, view, selection) to `POST /api/live` (debounced, plus a 15 s heartbeat). The server compiles it, stores it in `live_sessions`, and **Supabase Realtime** pushes the change only to that classroom's teacher (**Row Level Security**).
+- **Grading:** reference solutions live only on the server; expected outputs are computed from them and hidden tests never reach the browser.
+- **Security:** moderation of names and texts (insults, slurs, impersonation; HTML / script stripped), AI guard against prompt injection and harmful requests with output checks, rate limits stored in Postgres, Content-Security-Policy and hardening headers, parameterised queries only.
+
+### Demo accounts (password `Demo1234`)
+| Role | Account |
 |---|---|
-| Solves exercises by snapping and fixing blocks | Sees every student's workspace update in real time |
-| Asks for help and gets a **hint, never the answer** | Sees *where* the class is stuck, not just *who* |
-| Progress is saved across sessions | Gets AI-detected error patterns across the group to decide how to reframe the lesson |
+| Teacher | `marta.vidal@knitpurrcode.com` · `nuria.soler@knitpurrcode.com` |
+| Student | `aina.costa@knitpurrcode.com` · `pol.roca@knitpurrcode.com` |
+| Technician (incidents panel) | `tecnico@knitpurrcode.com` |
 
-### Teach, don't solve
-The AI is never allowed to complete the task for anyone:
-- **For the student**, it guides with questions and hints toward the fix instead of supplying it.
-- **For the teacher**, it gives a *read* on the class ("8 of 20 students confuse *repeat* with *if*"). It never makes the decision for them.
-
-## ✨ What's inside
-
-| | |
-|---|---|
-| 🧩 **Block editor** | C and C++ as blocks, following our own design sheet: ○ slots, `[tipo ▾]` dropdowns, ⊕ optional parts, ✎ manual gaps. Real two-way sync with the code view |
-| ⚙️ **Compiler and runner** | Our own engine checks programs like a compiler (missing `;`, `#include`, `&` in `scanf`, `%lf`…), runs them with C semantics and grades them against visible and hidden tests |
-| 🎯 **36 challenges** | Six courses × six levels (Easy, Normal, Hard, Extreme, Expert, Hacker), with objectives, assessment criteria and progressive hints |
-| 🐱 **MichiCode** | A programming tutor inside the editor: explains blocks, errors and concepts, gives hints one at a time, never the solution |
-| 👩‍🏫 **Live supervision** | Teachers watch each student's blocks, code, errors and MichiCode conversation in real time (Supabase Realtime + RLS) |
-| 🗂️ **Version history** | Every Submit is a saved version (no manual commits). Teachers and students compare versions line by line |
-| 🏆 **Recognitions** | Finish every Hacker challenge, or pass every challenge first time, to unlock a special colour for your name |
-| 🛡️ **Admin panel** | Incidents reported by students and teachers, with status and internal notes |
-| ⭐ **Reviews** | Five-star reviews from signed-in users; demo examples are clearly labelled |
-| 🌍 **es · ca · en** | The whole interface, the compiler messages and the exercises in three languages; light, dark and automatic themes |
-
-## 🏗️ Architecture
-
-```mermaid
-flowchart LR
-    S[👩‍🎓 Student browser<br/>block editor] -->|code, runs, submissions| API
-    T[👨‍🏫 Teacher browser<br/>live view] -->|overview, history| API
-    API[FastAPI on Vercel<br/>engine: parse · check · run · grade] -->|optional hints| AI[OpenAI API]
-    API <-->|users, results, versions| DB[(Supabase Postgres)]
-    DB -.->|Realtime + RLS| T
-```
-
-- **Frontend:** vanilla JS (ES modules, no build step) in 4 layers (pages → components → services → api).
-  The editor (`frontend/js/editor/`) parses and generates C/C++ in the browser for instant sync.
-- **Backend:** layered FastAPI app (routes → services → repositories) on Vercel. It validates every input,
-  re-parses code itself, enforces permissions and rate limits, and is the only place with secret keys.
-- **Engine:** `backend/engine/`, a teaching implementation of C and C++ in pure Python (no compiler binaries).
-- **Database & realtime:** Supabase Auth, Postgres with Row Level Security and Realtime.
-
-Read more: [architecture](docs/architecture.md) · [block editor and engine](docs/editor.md) · [database](docs/database.md).
-
-## 📁 Project structure
-
-```
-KnitPurrCode/
-├── backend/
-│   ├── main.py             # entrypoint (API + frontend mounting)
-│   ├── core/               # settings, auth (Supabase tokens), errors, rate limits
-│   ├── api/routes/         # HTTP layer: accounts, learning, staff (teacher, admin, reviews)
-│   ├── services/           # users, coursework, supervision, tutor, feedback
-│   ├── repositories/       # data access (Supabase)
-│   ├── engine/             # C / C++ lexer, parser, checker, interpreter, grader
-│   ├── content/            # the 36 challenges (reference solutions stay on the server)
-│   └── schemas/            # validated request bodies
-├── frontend/
-│   ├── *.html              # landing, auth, dashboard, classroom, solve (editor), admin…
-│   ├── css/  assets/
-│   └── js/
-│       ├── editor/         # block editor: lang/ (parser, codegen), blocks/ (model, render, dnd)
-│       ├── pages/ components/ services/ api/   # 4 layers
-│       └── i18n/           # es · ca · en
-├── supabase/migrations/    # schema, RLS, realtime publication
-├── scripts/                # seed_demo.py (demo accounts), check_i18n.mjs
-├── tests/                  # engine, content, parser parity (JS ↔ Python), API
-└── docs/
-```
-
-## 🚀 Getting started
-
-### Prerequisites
-- Python 3.13 and [uv](https://docs.astral.sh/uv/) (`pip install uv`), Node.js (only for the i18n and parser-parity checks)
-- A [Supabase](https://supabase.com) project
-- Optionally an OpenAI API key (MichiCode's free-question answers)
+Each browser tab is its own session: open the teacher in one tab and the student in another to see the live view.
 
 ### Run locally
 ```bash
-git clone https://github.com/juniorgp-glitch/KnitPurrCode.git
-cd KnitPurrCode
-
-uv sync                       # creates .venv and installs everything from uv.lock
-cp .env.example .env          # then fill in your keys
-npx supabase db push          # apply the migrations (needs SUPABASE_ACCESS_TOKEN)
-uv run python scripts/seed_demo.py   # demo accounts, classrooms and labelled demo reviews
+uv sync                               # Python 3.12+ environment from uv.lock
+npx supabase db push                  # migrations (needs SUPABASE_ACCESS_TOKEN)
+uv run python scripts/seed_demo.py    # demo schools, classes and accounts
+uv run python scripts/seed_history.py # multi-version submissions for the teachers
 uv run uvicorn backend.main:app --reload
+uv run pytest && uv run ruff check .  # 280+ tests
 ```
+Environment (`.env`, never committed): `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (backend only), optional `OPENAI_API_KEY` / `OPENAI_MODEL` (in-app AI only), `SUPABASE_ACCESS_TOKEN` and `DEMO_ADMIN_PASSWORD` (local tooling only).
 
-- App: http://localhost:8000 · API docs: http://localhost:8000/api/docs
+### How we built it
+We built KnitPurrCode in **PyCharm with JetBrains Air**, running AI coding agents side by side, each on a different part of the project, while we reviewed, steered and rejected their changes. The OpenAI key provided by the organizers is used **only** for the in-app AI features.
 
-### Tests and linting
-```bash
-uv run pytest                 # engine, 36 exercises, parser parity, API
-uv run ruff check .
-node scripts/check_i18n.mjs   # es / ca / en have the same keys and every used key exists
-```
-
-### Environment variables
-
-| Variable | Where it's used | Description |
-|---|---|---|
-| `SUPABASE_URL` | backend + frontend | Your Supabase project URL |
-| `SUPABASE_PUBLISHABLE_KEY` | backend + frontend | Public key, protected by RLS (used for sign-in and Realtime) |
-| `SUPABASE_SECRET_KEY` | **backend only** | Secret key. Never expose it to the browser |
-| `OPENAI_API_KEY` / `OPENAI_MODEL` | **backend only** | Optional: AI answers for MichiCode (in-app feature only) |
-| `SUPABASE_ACCESS_TOKEN` | local tooling | Applying migrations. Never set it on Vercel |
-| `DEMO_ADMIN_PASSWORD` | local tooling | Written by `seed_demo.py` for the admin account. Never commit it |
-
-> ⚠️ `.env` is git-ignored. Never commit real keys.
-
-### Deploy
-The project deploys to **Vercel** with zero config (FastAPI preset). Set the variables above in *Project Settings → Environment Variables*, then:
-```bash
-vercel deploy --prod
-```
-## 🤖 How we built it: agentic development with JetBrains Air
-
-We built KnitPurrCode in **PyCharm with JetBrains Air**, running AI coding agents (Claude Agent and Junie) side by side, each on a different part of the project. We reviewed, steered and rejected their changes; we didn't just accept them. Just as our tool keeps the teacher in the loop, we kept ourselves in the loop with our agents.
-
-> The OpenAI key provided by the organizers is used **only** for the in-app AI features, never for coding assistance.
-
-## 🗺️ Roadmap
-
-- [x] Project skeleton, Vercel deployment and Supabase connection
-- [x] Database schema with Row Level Security
-- [x] Landing page, light/dark theme, guided tutorial and MichiCode FAQ assistant
-- [x] Login / registration UI (student & teacher, centre codes) and virtual classrooms (demo data)
-- [x] Spanish, Catalan and English across the whole interface
-- [x] Warm yarn-themed redesign, transparent MichiCode artwork and an interactive rolling yarn ball
-- [x] 16 fictional schools, institutes and academies with centre codes (frontend + Supabase)
-- [x] Learning environment from the design spec: dashboard (deadlines, classes, calendar) and classroom
-      workspace (projects, summary, content, practice, mock exams, assignments, forum, students)
-- [x] Programming tutor panel (UI and conversation flow; AI integration pending)
-- [x] Sign-in and registration with Supabase Auth through the backend (validated, role-protected)
-- [x] Block editor for C and C++ with real two-way sync with the code
-- [x] Own compiler checks, interpreter and grader with hidden tests and requirements
-- [x] 36 original challenges in six difficulty levels, assignments and mock exams
-- [x] MichiCode tutor in the editor: block / error explanations and progressive hints (rate-limited)
-- [x] Real-time supervision and Git-style version history for teachers
-- [x] Recognitions (Hacker, First time), admin incident panel and five-star reviews
-- [ ] Class-wide error-pattern insights from the stored diagnostics
-- [ ] Move the remaining demo catalogue (forum, projects, course content) to the database
-
-### Try the demo
-
-Open the site, click **Iniciar sesión** and pick a demo account (password `Demo1234`):
-student `aina.costa@knitpurrcode.com`, teacher `marta.vidal@knitpurrcode.com` (open *Supervisión en directo*
-in one window and a challenge as Aina in another). Each browser tab is its own session, so both
-can be open in the same browser: every teacher gets a red "En línea" button (top bar and classroom
-header) with the students working in the editor right now, and one click shows that student's screen
-live (brief tab, editor view, keyboard input, output, knots and MichiCode chat). All people and centres are fictional. Accounts,
-submissions and recognitions are stored in Supabase; the class catalogue, forum and projects are demo
-content kept in the browser. Another linked pair, teacher `nuria.soler@knitpurrcode.com` and student `pol.roca@knitpurrcode.com`,
-has its own classroom (Programación en C · 4º ESO B) with every feature. Three more classes are
-shared by several students and teachers: Texto y cadenas en C (Núria), Arrays y estadística en C
-(Marta) and Funciones y recursividad en C++ (Jordi), each with six challenges from Easy to Hacker;
-every class has content, assignments, a mock exam, a forum and projects. Four programming languages
-share the same blocks, colours and tools: C, C++, **Python** (Python desde cero) and **JavaScript**
-(JavaScript desde cero). Python and JavaScript are only parsed on the server (Python `ast`, `esprima`)
-and run by a small sandboxed dynamic interpreter (`backend/engine/dynamic.py`) with the same limits.
-
-Security: names and texts are moderated (insults, slurs and staff impersonation refused; HTML and
-script URLs stripped), MichiCode refuses prompt injection, harmful requests and insults before any
-AI call and checks the AI's answers, pages carry a Content-Security-Policy and the API sends
-hardening headers. The database is only reached through parameterised queries. The demo technician `tecnico@knitpurrcode.com` (admin role, same demo
-password) opens the incidents panel; the main admin account's password is not public.
-
-In the editor, blocks dragged from the palette land loose on the board and join the program only when
-tied to it with a yarn thread (drag from the piece's knot to a block). Errors are shown as knots.
-**Run a test** (red button on the home page) is a guided first program with MichiCode as the
-teacher: a spotlight leaves everything in shadow except the block to drag, the gap to type in or the
-button to press; it works without an account and asks to sign in at the end. Achievements (by
-difficulty Easy → Hacker, special and fun ones) give MichiCoins (the paw-print coin), the only currency, to buy
-cosmetics (name colours/effects, titles, avatar frames) in **Achievements & shop**. The editor has a
-step-by-step **debugger**: breakpoints (click a line number or F9), F5 continue, F10 step over, F11
-step into, Shift+F11 step out, variables, call stack and output. Students ask MichiCode for help; asking it to solve the exercise shows an angry MichiCode and files an
-automatic *integrity* incident. Teachers get a different chatbot that answers questions about their
-class from real data (who is stuck, common errors, a student's progress…).
-
-## 👥 Team
-
-Made by students of Industrial Electronics and Automation Engineering at the Universitat Rovira i Virgili (URV):
-
-- **Alba De Vicente Companys**
-- **John Jairo Gutierrez Posada**
-
-GitHub: [@juniorgp-glitch](https://github.com/juniorgp-glitch) · [@Lian0307](https://github.com/Lian0307)
+### Future
+- 📱 **Mobile and desktop apps** (Android, iOS, Windows / macOS) built on the same backend, with offline practice.
+- 🧠 Deeper AI tutoring with session memory across exercises and class-wide error patterns for teachers.
+- 🔌 JetBrains IDE plugin to move from blocks to a real IDE, and more languages (Java, Kotlin).
+- 🏫 Real school onboarding: teacher-created challenges, rubrics and LMS integration.
 
 ---
 
-<div align="center">
-Made with 🧶 and 🐱 at <b>HackEPS 2026</b>
-</div>
+## 🇪🇸 Español
+
+### La idea
+KnitPurrCode es un aula virtual (tipo Moodle) donde alumnos de ESO, Bachillerato y FP aprenden a programar con **bloques en forma de hilo de lana** que son, en todo momento, código real. El profesor está **dentro del proceso**: ve la pantalla de cada alumno en directo, compara cada versión entregada como en git y tiene un asistente con los datos reales de su clase. Nuestro tutor de IA, **MichiCode**, un gato que teje, **enseña sin resolver**.
+
+### Qué hace
+- **Bloques ⇄ código, en 4 lenguajes:** C, C++, **Python** y **JavaScript** comparten bloques, colores y herramientas. Los bloques se colocan libremente y se **atan con un hilo de lana**; los anidados se trenzan con el del bloque padre. Los errores se muestran como **nudos**.
+- **Se ejecuta de verdad:** **terminal interactivo** (escribes la entrada mientras el programa se ejecuta), corrección automática con pruebas ocultas y **depurador paso a paso** (breakpoints, F5 / F10 / F11 / Mayús+F11, variables y pila de llamadas).
+- **MichiCode, el tutor:** explica el bloque o el error, da pistas progresivas (nunca la solución) y revisa el código. Si un alumno pide la solución, aparece MichiCode enfadado y se crea una incidencia.
+- **El profe dentro del proceso:** botón rojo **«En línea»** con los alumnos que programan ahora; un clic abre la **pantalla del alumno en directo**, con las líneas nuevas en verde. **Historial de versiones tipo git** con las diferencias respecto a la versión anterior. Un **asistente del profesor** responde «¿quién está atascado?», «errores más comunes» o «¿cómo va Nil?» con datos reales.
+- **Motivación:** logros de Fácil a Hacker, **MichiCoins** (monedas con huella de gato que solo se ganan con logros) y una tienda de aspectos. Tutorial guiado **«Run a test»** con MichiCode de profe.
+- **12 clases y 72 desafíos originales** (seis niveles cada una), temas, tareas, simulacros, foro y proyectos. Español, catalán e inglés. Tema claro y oscuro.
+
+### Cómo funciona
+- **Motor propio** (`backend/engine/`): lexer, parser, verificador e intérprete de C / C++; Python y JavaScript solo se *analizan* (con `ast` y `esprima`) al mismo árbol de bloques y los ejecuta un intérprete dinámico aislado. Límites de pasos, salida y recursión; sin archivos ni red.
+- **Directo:** el editor del alumno envía su estado a `POST /api/live` (con espera tras teclear y un latido cada 15 s). El servidor lo compila, lo guarda en `live_sessions` y **Supabase Realtime** lo envía solo al profesor de esa aula (**Row Level Security**).
+- **Corrección:** las soluciones de referencia solo existen en el servidor; las pruebas ocultas nunca llegan al navegador.
+- **Seguridad:** moderación de nombres y textos, filtro de la IA contra la manipulación y peticiones dañinas con revisión de sus respuestas, límites de uso en Postgres, CSP y cabeceras de seguridad, consultas parametrizadas.
+
+### Cuentas de demostración (contraseña `Demo1234`)
+Profesoras: `marta.vidal@knitpurrcode.com`, `nuria.soler@knitpurrcode.com` · Alumnos: `aina.costa@knitpurrcode.com`, `pol.roca@knitpurrcode.com` · Técnico: `tecnico@knitpurrcode.com`. Cada pestaña es una sesión: abre al profe en una y al alumno en otra para ver el directo.
+
+### Futuro
+- 📱 **App móvil y de escritorio** (Android, iOS, Windows / macOS) sobre el mismo backend, con práctica sin conexión.
+- 🧠 Tutoría con IA con memoria entre ejercicios y patrones de error de toda la clase para el profesorado.
+- 🔌 Plugin para los IDE de JetBrains para pasar de los bloques a un IDE real, y más lenguajes (Java, Kotlin).
+- 🏫 Puesta en marcha en centros reales: desafíos creados por el profesorado, rúbricas e integración con plataformas educativas.
+
+---
+
+## 🇦🇩 Català
+
+### La idea
+KnitPurrCode és una aula virtual (tipus Moodle) on alumnes d'ESO, Batxillerat i FP aprenen a programar amb **blocs en forma de fil de llana** que són, en tot moment, codi real. El professor és **dins del procés**: veu la pantalla de cada alumne en directe, compara cada versió lliurada com a git i té un assistent amb les dades reals de la seva classe. El nostre tutor d'IA, **MichiCode**, un gat que teixeix, **ensenya sense resoldre**.
+
+### Què fa
+- **Blocs ⇄ codi, en 4 llenguatges:** C, C++, **Python** i **JavaScript** comparteixen blocs, colors i eines. Els blocs es col·loquen lliurement i es **lliguen amb un fil de llana**; els niats es trenen amb el del bloc pare. Els errors es mostren com a **nusos**.
+- **S'executa de debò:** **terminal interactiu**, correcció automàtica amb proves ocultes i **depurador pas a pas** (breakpoints, F5 / F10 / F11 / Maj+F11, variables i pila de crides).
+- **MichiCode, el tutor:** explica el bloc o l'error, dona pistes progressives (mai la solució) i revisa el codi. Si un alumne demana la solució, apareix el MichiCode enfadat i es crea una incidència.
+- **El profe dins del procés:** botó vermell **«En línia»**, **pantalla de l'alumne en directe** amb les línies noves en verd, **historial de versions tipus git** i un **assistent del professor** amb dades reals.
+- **Motivació:** assoliments de Fàcil a Hacker, **MichiCoins** i botiga d'aspectes. Tutorial guiat **«Run a test»**.
+- **12 classes i 72 desafiaments originals**, temes, tasques, simulacres, fòrum i projectes. Castellà, català i anglès.
+
+### Com funciona
+Motor propi de C / C++ i intèrpret dinàmic aïllat per a Python i JavaScript (només s'analitzen, mai s'executen amb els motors reals). El directe s'envia a `POST /api/live`, es desa a `live_sessions` i **Supabase Realtime** l'envia només al professor de l'aula (**Row Level Security**). Moderació de noms i textos, filtre de la IA, límits d'ús, CSP i consultes parametritzades.
+
+### Comptes de demostració (contrasenya `Demo1234`)
+Professores: `marta.vidal@knitpurrcode.com`, `nuria.soler@knitpurrcode.com` · Alumnes: `aina.costa@knitpurrcode.com`, `pol.roca@knitpurrcode.com` · Tècnic: `tecnico@knitpurrcode.com`.
+
+### Futur
+- 📱 **App mòbil i d'escriptori** sobre el mateix backend, amb pràctica sense connexió.
+- 🧠 Tutoria amb IA amb memòria entre exercicis i patrons d'error de tota la classe.
+- 🔌 Plugin per als IDE de JetBrains i més llenguatges (Java, Kotlin).
+- 🏫 Posada en marxa en centres reals amb desafiaments creats pel professorat.
+
+---
+
+## 👥 Team
+**Alba De Vicente Companys** & **John Jairo Gutierrez Posada** — Industrial Electronics and Automation Engineering students at Universitat Rovira i Virgili (URV).
+
+All people, schools and classes in the demo are fictional.
