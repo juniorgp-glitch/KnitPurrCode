@@ -14,6 +14,9 @@ export const liveSession = (id) => staffApi.liveSession(id);
 export const studentHistory = (course, student, exercise) => staffApi.studentHistory(course, student, exercise);
 
 export const isActive = (session) => Date.now() - new Date(session.updatedAt).getTime() < ONLINE_MS;
+/** In the editor right now: the student's editor sends a heartbeat every 15 s. */
+const PRESENCE_MS = 45_000;
+export const isOnline = (session) => Date.now() - new Date(session.updatedAt).getTime() < PRESENCE_MS;
 
 /** Live changes of every session in a classroom (RLS: only that classroom's teacher receives them). */
 export function watchClassroom(classroomId, { onSession, onStatus }) {

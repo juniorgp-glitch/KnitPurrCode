@@ -28,7 +28,9 @@ export async function initProfilePage() {
         </div>
       </div>
       <div class="btn-row">
-        <a class="btn btn--outline" href="${ROUTES.classrooms}">${icon("classroom")} ${t("nav.classrooms")}</a>
+        ${user.role === "admin"
+          ? html`<a class="btn btn--outline" href="${ROUTES.admin}">${icon("shield")} ${t("nav.admin")}</a>`
+          : html`<a class="btn btn--outline" href="${ROUTES.classrooms}">${icon("classroom")} ${t("nav.classrooms")}</a>`}
         ${user.role === "admin" ? "" : html`<button type="button" class="btn btn--emergency" data-emergency>${icon("alert")} ${t("nav.reportIncident")}</button>`}
       </div>
     </div>`,
@@ -37,7 +39,7 @@ export async function initProfilePage() {
 
   render(
     qs("#app-content"),
-    html`<div class="container layout-2">
+    html`<div class="container layout-2 layout-2--profile">
       <section class="card" aria-labelledby="edit-title">
         <h2 id="edit-title" class="h3">${t("profile.edit")}</h2>
         <form class="form" id="profile-form" novalidate>
@@ -62,8 +64,10 @@ export async function initProfilePage() {
       </section>
 
       <aside class="card side-card profile-side">
-        <img class="profile-side__mascot" src="${MASCOT.thinking}" alt="" width="120" height="136" loading="lazy">
-        <h3>${t("profile.account")}</h3>
+        <div class="profile-side__head">
+          <h3>${t("profile.account")}</h3>
+          <img class="profile-side__mascot" src="${MASCOT.thinking}" alt="" width="120" height="136" loading="lazy">
+        </div>
         <dl class="definition">
           <dt>${t("profile.email")}</dt><dd>${user.email}</dd>
           <dt>${t("profile.role")}</dt><dd>${roleLabel(user.role)}</dd>

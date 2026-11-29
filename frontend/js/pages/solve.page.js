@@ -9,7 +9,7 @@
  */
 import { icon } from "../components/icons.js";
 import { LanguageSelect } from "../components/language-select.js";
-import { ThemeToggle, wireShellControls } from "../components/navbar.js";
+import { ThemeToggle, TutorialButton, wireShellControls } from "../components/navbar.js";
 import { DiffView, HistoryList, LevelBadge, Results, Statement } from "../components/solve/brief.js";
 import { createCompileOverlay } from "../components/solve/compile-overlay.js";
 import { mountMichiPanel } from "../components/solve/michicode-panel.js";
@@ -87,7 +87,7 @@ export async function initSolvePage() {
       </div>
       <div class="solve-header__meta">${exercise ? LevelBadge(exercise.level) : ""}</div>
       <div class="solve-header__actions">
-        <button type="button" class="btn btn--ghost btn--icon" data-action="tutorial" aria-label="${t("nav.tutorialAria")}" title="${t("nav.tutorial")}">${icon("play")}</button>
+        ${TutorialButton()}
         <button type="button" class="btn btn--ghost btn--icon" data-toggle="brief" aria-controls="solve-brief" aria-expanded="true" title="${t("solve.toggleBrief")}" aria-label="${t("solve.toggleBrief")}">${icon("sidebar")}</button>
         ${LanguageSelect({ id: "solve-lang" })}
         ${ThemeToggle()}
@@ -106,6 +106,7 @@ export async function initSolvePage() {
       </aside>
       <main class="solve-main" id="main">
         <div class="solve-editor"></div>
+        <div class="solve-splitter" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="${t("solve.resizeConsole")}" title="${t("solve.resizeConsole")}"><span></span></div>
         <section class="console" aria-label="${t("solve.console")}">
           <div class="console__bar">
             <button type="button" class="btn btn--primary" data-run>${icon("play")} ${t("solve.run")}</button>
@@ -135,6 +136,7 @@ export async function initSolvePage() {
   const problemsEl = qs(".console__problems", root);
   const mascotEl = qs(".console__mascot", root);
   mountUserMenu(qs(".solve-header__account", root), { compact: true });
+  enableConsoleResize(qs(".solve-splitter", root), qs(".solve-editor", root), [stdinEl, outEl]);
   wireShellControls(qs(".solve-header", root));
 
   const state = { diagnostics: [], lastRun: null, lastResult: null, tab: "statement", history: [], picked: [] };
@@ -397,4 +399,60 @@ export async function initSolvePage() {
 
   await showTab("statement");
   if (isStudent && canEdit) onCodeChange(editor.getCode());
+  // Heartbeat: while the editor is open and visible, the teacher sees the student as "online"
+  if (isStudent && canEdit) {
+    setInterval(() => {
+      if (!document.hidden) onCodeChange(editor.getCode());
+    }, 15000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) onCodeChange(editor.getCode());
+    });
+  }
+}
+
+/**
+ * The console (input/output) under the editor can be resized by dragging the bar between them
+ * (or with the arrow keys): moving it up makes the console bigger and the editor smaller.
+ */
+function enableConsoleResize(handle, editorEl, consoleEls) {
+  const KEY = "kpc.console-h";
+  const MIN_OUT = 70;
+  const MIN_EDITOR = 220;
+  const apply = (out) => {
+    consoleEls.forEach((el) => {
+      el.style.height = `${out}px`;
+      el.style.maxHeight = "none";
+    });
+  };
+  const saved = Number(local.get(KEY));
+  if (saved) apply(saved);
+  let drag = null;
+  const outHeight = () => consoleEls[1].getBoundingClientRect().height;
+  function resize(dy) {
+    const editorH = Math.max(MIN_EDITOR, drag.editor + dy);
+    const out = Math.max(MIN_OUT, Math.min(window.innerHeight * 0.7, drag.out - (editorH - drag.editor)));
+    editorEl.style.height = `${editorH}px`;
+    apply(out);
+    local.set(KEY, Math.round(out));
+  }
+  handle.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    drag = { y: event.clientY, editor: editorEl.getBoundingClientRect().height, out: outHeight() };
+    handle.setPointerCapture?.(event.pointerId);
+    document.body.classList.add("is-resizing");
+  });
+  handle.addEventListener("pointermove", (event) => drag && resize(event.clientY - drag.y));
+  const end = () => {
+    drag = null;
+    document.body.classList.remove("is-resizing");
+  };
+  handle.addEventListener("pointerup", end);
+  handle.addEventListener("pointercancel", end);
+  handle.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+    event.preventDefault();
+    drag = { y: 0, editor: editorEl.getBoundingClientRect().height, out: outHeight() };
+    resize(event.key === "ArrowUp" ? -30 : 30);
+    drag = null;
+  });
 }

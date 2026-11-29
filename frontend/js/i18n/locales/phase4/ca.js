@@ -1,13 +1,14 @@
 /** Phase 4 strings (teacher assistant, achievements mode, yarn board, integrity). Catalan. */
 export default {
   common: { loadingScreen: "Carregant…" },
-  login: { demoTech: "Tècnic (admin) · incidències" },
+  login: { demoLiveTeacher: "Profe · veu el seu alumne en directe", demoLiveStudent: "Alumne · vinculat al Profe en Directo", livePairTitle: "Parella en directe: profe i alumne vinculats", livePairText: "Entra com a «Alumno en Directo» en una finestra (o en un altre navegador / dispositiu) i obre un exercici de l'«Aula en directe». En una altra, entra com a «Profe en Directo»: a l'aula apareixerà a dalt el botó vermell «En línia»; prem-lo i veuràs en temps real el que fa l'alumne.", demoTech: "Tècnic (admin) · incidències" },
   admin: { automatic: "Automàtica · MichiCode" },
-  michi: { angryTitle: "Això no es fa!" },
+  michi: { suggestions: "Preguntes ràpides", angryTitle: "Això no es fa!" },
   incidents: { categories: { integrity: "Integritat acadèmica (va demanar la solució)" } },
   ws: { nav: { achievements: "Assoliments" } },
   tour: { sec_achievements: { title: "Mode assoliments", text: "Puja de nivell: Fàcil, Normal, Difícil, Extrem, Expert i Hacker, l'últim. Supera-ho tot en Hacker (o tot a la primera) per desbloquejar un color per al teu nom." } },
   solve: {
+    resizeConsole: "Arrossega per canviar la mida de la consola",
     compileFail: "Hi ha un nus al codi: l'he marcat en vermell.",
     compileFailShort: "Hi ha un nus",
   },
@@ -22,6 +23,7 @@ export default {
       knotHere: "Nus al codi",
     },
   },
+  online: { label: "En línia", count: { one: "{count} en línia", other: "{count} en línia" }, title: "Alumnes a l'editor ara mateix: prem per veure'ls en temps real", watch: "Veure en directe", none: "Ningú en línia", noneTitle: "Quan un alumne obri un exercici, apareixerà aquí en vermell" },
   logros: {
     subtitle: "Sis nivells: Fàcil, Normal, Difícil, Extrem, Expert i Hacker, l'últim. Cada nivell es desbloqueja en superar l'anterior.",
     state: { done: "Superat", next: "Següent assoliment", locked: "Bloquejat: supera el nivell anterior" },

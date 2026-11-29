@@ -42,10 +42,6 @@ function AddButton(id, action, labelKey, extra = "") {
 }
 
 /** "−" next to a "+": removes the last item of an optional list (parameters, arguments…). */
-function MinusButton(id, key, count, min = 0) {
-  if (count <= min) return "";
-  return html`<button type="button" class="kb-add kb-minus" data-id="${id}" data-action="remove-last" data-key="${key}" title="${t("editor.remove.last")}" aria-label="${t("editor.remove.last")}">−</button>`;
-}
 
 function RemoveButton(id, action, labelKey, extra = "") {
   return html`<button type="button" class="kb-remove" data-id="${id}" data-action="${action}" ${raw(extra)} title="${t(labelKey)}" aria-label="${t(labelKey)}">×</button>`;
@@ -104,7 +100,7 @@ function Args(node, key, ctx, { addLabel = "editor.add.arg", prefix = null, min 
   const list = node[key] ?? [];
   return html`${list.map(
     (arg, i) => html`${i > 0 || prefix ? punct(prefix ?? ",") : ""}<span class="kb-arg">${Expr(arg, ctx)}${!ctx.readonly && list.length > min ? RemoveButton(node.id, "remove-item", "editor.remove.arg", `data-key="${key}" data-index="${i}"`) : ""}</span>`,
-  )}${ctx.readonly ? "" : html`${MinusButton(node.id, key, list.length, min)}${AddButton(node.id, "add-item", addLabel, `data-key="${key}"`)}`}`;
+  )}${ctx.readonly ? "" : html`${AddButton(node.id, "add-item", addLabel, `data-key="${key}"`)}`}`;
 }
 
 // ── statements ──
@@ -240,7 +236,7 @@ function ScanfArgs(node, ctx) {
     const amp = arg.type === "un" && arg.op === "&";
     const target = amp ? arg.expr : arg;
     return html`${punct(",")}<span class="kb-arg"><button type="button" class="kb-amp ${amp ? "is-on" : ""}" data-id="${node.id}" data-action="toggle-amp" data-index="${i}" aria-pressed="${String(amp)}" title="${t("editor.ampHint")}" ${ctx.readonly ? "disabled" : ""}>&amp;</button>${Expr(target, ctx)}${ctx.readonly ? "" : RemoveButton(node.id, "remove-item", "editor.remove.arg", `data-key="args" data-index="${i}"`)}</span>`;
-  })}${ctx.readonly ? "" : html`${MinusButton(node.id, "args", node.args.length)}${AddButton(node.id, "add-scanf-arg", "editor.add.input")}`}`;
+  })}${ctx.readonly ? "" : html`${AddButton(node.id, "add-scanf-arg", "editor.add.input")}`}`;
 }
 
 function IfBlock(node, ctx) {
@@ -264,7 +260,7 @@ function FuncBlock(node, ctx) {
   const params = node.params.map(
     (p, i) => html`${i > 0 ? punct(",") : ""}<span class="kb-param" data-id="${p.id}">${TypeSelect(p, "vtype", ctx)}${p.ref ? punct("&") : ""}${NameInput(p, "name", "editor.ph.param")}${p.array ? punct("[]") : ""}${ctx.readonly ? "" : RemoveButton(node.id, "remove-param", "editor.remove.param", `data-index="${i}"`)}</span>`,
   );
-  const head = html`${TypeSelect(node, "ret", ctx, { allowVoid: true })}${NameInput(node, "name", "editor.ph.function")}${punct("(")}${params}${ctx.readonly ? "" : html`${MinusButton(node.id, "params", node.params.length)}${AddButton(node.id, "add-param", "editor.add.param")}`}${punct(")")}`;
+  const head = html`${TypeSelect(node, "ret", ctx, { allowVoid: true })}${NameInput(node, "name", "editor.ph.function")}${punct("(")}${params}${ctx.readonly ? "" : html`${AddButton(node.id, "add-param", "editor.add.param")}`}${punct(")")}`;
   if (node.body === null) return Simple(node, ctx, html`${head}${punct(";")}`);
   return CBlock(node, ctx, head, Mouth(node, "body", node.body, ctx));
 }

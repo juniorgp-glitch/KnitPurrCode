@@ -1,13 +1,14 @@
 /** Phase 4 strings (teacher assistant, achievements mode, yarn board, integrity). Spanish. */
 export default {
   common: { loadingScreen: "Cargando…" },
-  login: { demoTech: "Técnico (admin) · incidencias" },
+  login: { demoLiveTeacher: "Profe · ve a su alumno en directo", demoLiveStudent: "Alumno · vinculado a Profe en Directo", livePairTitle: "Pareja en directo: profe y alumno vinculados", livePairText: "Entra como «Alumno en Directo» en una ventana (o en otro navegador / dispositivo) y abre un ejercicio del «Aula en directo». En otra, entra como «Profe en Directo»: en el aula aparecerá arriba el botón rojo «En línea»; púlsalo y verás en tiempo real lo que hace el alumno.", demoTech: "Técnico (admin) · incidencias" },
   admin: { automatic: "Automática · MichiCode" },
-  michi: { angryTitle: "¡Eso no se hace!" },
+  michi: { suggestions: "Preguntas rápidas", angryTitle: "¡Eso no se hace!" },
   incidents: { categories: { integrity: "Integridad académica (pidió la solución)" } },
   ws: { nav: { achievements: "Logros" } },
   tour: { sec_achievements: { title: "Modo logros", text: "Sube de nivel: Fácil, Normal, Difícil, Extremo, Experto y Hacker, el último. Supera todo en Hacker (o todo a la primera) para desbloquear un color para tu nombre." } },
   solve: {
+    resizeConsole: "Arrastra para cambiar el tamaño de la consola",
     compileFail: "Hay un nudo en el código: lo he marcado en rojo.",
     compileFailShort: "Hay un nudo",
   },
@@ -22,6 +23,7 @@ export default {
       knotHere: "Nudo en el código",
     },
   },
+  online: { label: "En línea", count: { one: "{count} en línea", other: "{count} en línea" }, title: "Alumnos en el editor ahora mismo: pulsa para verlos en tiempo real", watch: "Ver en directo", none: "Nadie en línea", noneTitle: "Cuando un alumno abra un ejercicio, aparecerá aquí en rojo" },
   logros: {
     subtitle: "Seis niveles: Fácil, Normal, Difícil, Extremo, Experto y Hacker, el último. Cada nivel se desbloquea al superar el anterior.",
     state: { done: "Superado", next: "Siguiente logro", locked: "Bloqueado: supera el nivel anterior" },

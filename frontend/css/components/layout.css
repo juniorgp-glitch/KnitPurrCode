@@ -336,3 +336,24 @@
 .logros-color.is-done { border-color: #2e9e5b; }
 .logros-color__preview { font-size: 1.15rem; font-weight: 800; }
 @media (max-width: 560px) { .logro { flex-wrap: wrap; } }
+
+/* ── Teacher: students online right now ── */
+.ws-header__online { position: relative; }
+.online-badge, .online-pill {
+  display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.4rem 0.85rem; border: 0; border-radius: 999px;
+  background: #e53935; color: #fff; font-weight: 800; font-size: 0.85rem; cursor: pointer; text-decoration: none;
+  box-shadow: 0 0 0 0 rgba(229,57,53,.55); animation: online-pulse 1.8s ease-out infinite; white-space: nowrap;
+}
+.online-pill { padding: 0.2rem 0.6rem; font-size: 0.75rem; margin-left: 0.4rem; vertical-align: middle; }
+.online-badge:hover, .online-pill:hover { background: #c62828; color: #fff; }
+.online-badge__dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: #fff; flex: none; }
+.online-badge--off { background: var(--surface-2, rgba(0,0,0,.06)); color: var(--text-muted); box-shadow: none; animation: none; cursor: default; font-weight: 700; }
+.online-badge--off .online-badge__dot { background: var(--text-muted); opacity: .5; }
+.online-menu { position: absolute; right: 0; top: calc(100% + 0.4rem); z-index: 40; min-width: 15rem; padding: 0.35rem; border: 1px solid var(--border); border-radius: 0.9rem; background: var(--surface); box-shadow: var(--shadow-lg, 0 10px 30px rgba(0,0,0,.15)); }
+.online-menu__item { display: flex; align-items: center; gap: 0.5rem; width: 100%; padding: 0.55rem 0.7rem; border: 0; border-radius: 0.6rem; background: none; color: var(--text); cursor: pointer; text-align: left; }
+.online-menu__item:hover { background: #fdecea; }
+.online-menu__item .online-badge__dot { background: #e53935; }
+.online-menu__go { margin-left: auto; color: #c62828; font-size: 0.8rem; font-weight: 700; }
+@keyframes online-pulse { 70% { box-shadow: 0 0 0 9px rgba(229,57,53,0); } 100% { box-shadow: 0 0 0 0 rgba(229,57,53,0); } }
+@media (prefers-reduced-motion: reduce) { .online-badge, .online-pill { animation: none; } }
+@media (max-width: 640px) { .online-badge--off { display: none; } }

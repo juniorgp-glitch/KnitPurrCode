@@ -5,9 +5,10 @@
  */
 import { icon } from "../../components/icons.js";
 import { LanguageSelect } from "../../components/language-select.js";
-import { ThemeToggle, wireShellControls } from "../../components/navbar.js";
+import { ThemeToggle, TutorialButton, wireShellControls } from "../../components/navbar.js";
 import { mountUserMenu } from "../../components/user-menu.js";
 import { mountCodeTutor } from "../../components/workspace/code-tutor.js";
+import { mountOnlineBadge } from "../../components/workspace/online-badge.js";
 import { createWorkspaceLayout } from "../../components/workspace/layout.js";
 import { Sidebar, sectionsFor } from "../../components/workspace/sidebar.js";
 import { MASCOT, ROUTES } from "../../config/constants.js";
@@ -84,7 +85,8 @@ export async function initClassroomPage() {
           <strong data-section-title></strong>
         </div>
         <div class="ws-header__actions">
-          <button type="button" class="btn btn--ghost btn--icon" data-action="tutorial" aria-label="${t("nav.tutorialAria")}" title="${t("nav.tutorial")}">${icon("play")}</button>
+          ${isTeacher ? html`<div class="ws-header__online" aria-live="polite"></div>` : ""}
+          ${TutorialButton()}
           ${LanguageSelect({ id: "ws-lang" })}
           ${ThemeToggle()}
           <button type="button" class="btn btn--ghost btn--icon ws-header__tutor" data-ws-toggle="tutor" aria-controls="ws-tutor" aria-label="${t("tutor.open")}">${icon("chat")}</button>
@@ -139,6 +141,9 @@ export async function initClassroomPage() {
       classroom = await getClassroom(course.id, user);
     },
   };
+
+  // Teacher: red "Online" button with the students working in the editor right now
+  if (isTeacher) mountOnlineBadge(qs(".ws-header__online", root), { course, onOpen: (id) => ctx.openLive(id) });
 
   let current = null;
   let pendingLive = null;

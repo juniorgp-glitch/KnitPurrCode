@@ -653,6 +653,13 @@
 
 .modal__dialog--wide { width: min(100%, 44rem); }
 .profile-photo { display: flex; align-items: center; gap: var(--space-3); }
-.profile-side { position: relative; overflow: hidden; }
-.profile-side__mascot { position: absolute; right: -0.75rem; top: -0.5rem; width: 6rem; opacity: 0.95; }
+/* Account data: a wider column, each label above its value, nothing cut off and the cat beside the title */
+.layout-2--profile { grid-template-columns: minmax(0, 1fr) minmax(22rem, 28rem); }
+.profile-side { position: relative; }
+.profile-side__head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
+.profile-side__head h3 { margin: 0; }
+.profile-side__mascot { flex: none; width: 4.5rem; height: auto; margin: -1.5rem -0.25rem 0 0; }
+.profile-side .definition { grid-template-columns: 1fr; gap: 0.1rem; }
+.profile-side .definition dd { margin-bottom: var(--space-3); overflow-wrap: anywhere; }
+@media (max-width: 960px) { .layout-2--profile { grid-template-columns: 1fr; } }
 .settings { max-width: 48rem; }

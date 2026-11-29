@@ -1,13 +1,14 @@
 /** Phase 4 strings (teacher assistant, achievements mode, yarn board, integrity). English. */
 export default {
   common: { loadingScreen: "Loading…" },
-  login: { demoTech: "Technician (admin) · issues" },
+  login: { demoLiveTeacher: "Teacher · watches their student live", demoLiveStudent: "Student · linked to Profe en Directo", livePairTitle: "Live pair: linked teacher and student", livePairText: "Sign in as “Alumno en Directo” in one window (or another browser / device) and open an exercise of the “Live classroom”. In another, sign in as “Profe en Directo”: the red “Online” button appears at the top of the classroom; click it to watch what the student does in real time.", demoTech: "Technician (admin) · issues" },
   admin: { automatic: "Automatic · MichiCode" },
-  michi: { angryTitle: "That's not allowed!" },
+  michi: { suggestions: "Quick questions", angryTitle: "That's not allowed!" },
   incidents: { categories: { integrity: "Academic integrity (asked for the solution)" } },
   ws: { nav: { achievements: "Achievements" } },
   tour: { sec_achievements: { title: "Achievements mode", text: "Level up: Easy, Normal, Hard, Extreme, Expert and Hacker, the last one. Pass everything on Hacker (or everything first try) to unlock a colour for your name." } },
   solve: {
+    resizeConsole: "Drag to resize the console",
     compileFail: "There's a knot in the code: I've marked it in red.",
     compileFailShort: "There's a knot",
   },
@@ -22,6 +23,7 @@ export default {
       knotHere: "Knot in the code",
     },
   },
+  online: { label: "Online", count: { one: "{count} online", other: "{count} online" }, title: "Students in the editor right now: click to watch them live", watch: "Watch live", none: "Nobody online", noneTitle: "When a student opens an exercise, they will appear here in red" },
   logros: {
     subtitle: "Six levels: Easy, Normal, Hard, Extreme, Expert and Hacker, the last one. Each level unlocks when you pass the previous one.",
     state: { done: "Passed", next: "Next achievement", locked: "Locked: pass the previous level" },

@@ -82,7 +82,7 @@ export function initSettingsPage() {
         <p class="muted small">${t("settings.demoDataText")}</p>
         <div class="btn-row">
           <button type="button" class="btn btn--danger" data-reset>${icon("refresh")} ${t("settings.reset")}</button>
-          <button type="button" class="btn btn--ghost" data-logout>${icon("logout")} ${t("nav.logout")}</button>
+          <button type="button" class="btn btn--ghost" data-settings-logout>${icon("logout")} ${t("nav.logout")}</button>
         </div>
       </section>
     </div>`,
@@ -119,7 +119,7 @@ export function initSettingsPage() {
   if (achEl) renderAchievements(achEl);
 
   qs("[data-restart-tutorial]").addEventListener("click", () => emit(EVENTS.tutorialStart, { page: "home" }));
-  qs("[data-logout]").addEventListener("click", () => {
+  qs("[data-settings-logout]").addEventListener("click", () => {
     logout();
     navigateWithLoader(ROUTES.home, t("nav.loggingOut"));
   });

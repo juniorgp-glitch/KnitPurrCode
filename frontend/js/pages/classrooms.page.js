@@ -47,6 +47,11 @@ function ClassCard(c, isTeacher) {
 export async function initClassroomsPage() {
   if (!requireAuth()) return;
   const user = getCurrentUser();
+  // Technician / admin accounts have no virtual classrooms: straight to the administration panel
+  if (user.role === "admin") {
+    location.replace(ROUTES.admin);
+    return;
+  }
   const isTeacher = user.role === "teacher";
   const header = qs("#app-header");
   const body = qs("#app-content");

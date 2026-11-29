@@ -11,7 +11,7 @@ import { describeDiagnostic } from "../../../editor/diagnostics.js";
 import { createBlockEditor } from "../../../editor/editor.js";
 import { t } from "../../../i18n/index.js";
 import { errorMessage } from "../../../services/auth.service.js";
-import { classroomOverview, isActive, liveSession, watchClassroom, watchMessages } from "../../../services/supervision.service.js";
+import { classroomOverview, isActive, isOnline, liveSession, watchClassroom, watchMessages } from "../../../services/supervision.service.js";
 import { html, qs, render } from "../../../utils/dom.js";
 import { timeAgo } from "../../../utils/text.js";
 import { Empty, SectionHeader } from "./shared.js";
@@ -73,7 +73,7 @@ export async function renderLive(el, ctx) {
           ${Avatar({ name: s.studentName })}
           <span class="live-item__text"><strong>${UserName(s.studentName, badges.get(s.student))}</strong><span class="small muted">${title(s.exercise)}</span></span>
           <span class="live-item__meta">
-            ${isActive(s) ? html`<span class="live-dot">${t("live.activeNow")}</span>` : html`<span class="small muted">${timeAgo(s.updatedAt)}</span>`}
+            ${isOnline(s) ? html`<span class="online-pill"><span class="online-badge__dot"></span>${t("online.label")}</span>` : isActive(s) ? html`<span class="live-dot">${t("live.activeNow")}</span>` : html`<span class="small muted">${timeAgo(s.updatedAt)}</span>`}
             <span class="badge badge--${s.status === "passed" ? "ok" : s.errors ? "danger" : s.status === "failed" ? "warn" : "plain"}">${s.errors ? t("live.errors", { count: s.errors }) : t(`live.status.${s.status}`)}</span>
           </span>
         </button></li>`,
@@ -166,6 +166,9 @@ export async function renderLive(el, ctx) {
   });
 
   renderList();
+  // "Online" fades out by itself when the heartbeat stops
+  const tick = setInterval(renderList, 5000);
+  cleanups.push(() => clearInterval(tick));
   if (selectedId) openSession(selectedId);
   else render(detailEl, Empty({ text: t("live.pick"), mood: "normal" }));
 

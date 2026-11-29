@@ -40,18 +40,16 @@ export function mountMichiPanel(container, { context, enabled = true, getState, 
         <input type="checkbox" role="switch" data-michi-context ${contextual ? "checked" : ""}>
       </label>
       <div class="michi__context" aria-live="polite"></div>
+      <div class="tutor__messages michi__messages" role="log" aria-live="polite"></div>
       ${readonly
         ? ""
-        : html`<div class="michi__actions">
+        : html`<div class="michi__actions" aria-label="${t("michi.suggestions")}">
             <button type="button" class="chip" data-michi="block">${icon("blocks")} ${t("michi.actions.block")}</button>
             <button type="button" class="chip" data-michi="error">${icon("bug")} ${t("michi.actions.error")}</button>
             <button type="button" class="chip" data-michi="hint">${icon("lightbulb")} ${t("michi.actions.hint")}</button>
             <button type="button" class="chip" data-michi="review">${icon("eye")} ${t("michi.actions.review")}</button>
-          </div>`}
-      <div class="tutor__messages michi__messages" role="log" aria-live="polite"></div>
-      ${readonly
-        ? ""
-        : html`<form class="tutor__form" autocomplete="off">
+          </div>
+          <form class="tutor__form" autocomplete="off">
             <label class="sr-only" for="michi-input">${t("michi.inputLabel")}</label>
             <textarea id="michi-input" class="field__input" rows="2" maxlength="1000" placeholder="${t("michi.placeholder")}"></textarea>
             <button type="submit" class="send-btn" aria-label="${t("tutor.send")}">${icon("send")}</button>

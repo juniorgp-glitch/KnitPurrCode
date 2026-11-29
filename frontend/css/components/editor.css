@@ -685,3 +685,27 @@ body.kb-tying, body.kb-tying * { cursor: crosshair !important; user-select: none
 }
 @keyframes knot-shake { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-12deg); } 90% { transform: rotate(12deg); } }
 @media (prefers-reduced-motion: reduce) { .kb-knot, .kb-badge--knot, .kb-loose, .kb-stmt.is-tied { animation: none; } }
+
+/* ── Braid: a block tied inside a loop / if / function weaves its own coloured strand into the
+   parent's strand, all the way down the side, like a plait ── */
+.kb-c { --arm-c: var(--c); }
+.kb-c__mouth > .kb-stack > .kb-stmt::before {
+  content: "";
+  position: absolute;
+  left: -23px;
+  top: -3px;
+  bottom: -3px;
+  width: 23px;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(var(--c), var(--c)) 8px 50% / 15px 4px no-repeat,
+    repeating-linear-gradient(45deg, var(--c) 0 3px, transparent 3px 7px) 0 0 / 8px 100% no-repeat,
+    repeating-linear-gradient(-45deg, var(--arm-c) 0 3px, color-mix(in srgb, var(--arm-c) 70%, #000) 3px 4px, transparent 4px 7px) 0 0 / 8px 100% no-repeat;
+  border-radius: 4px;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.12));
+}
+.kb-c__mouth > .kb-stack > .kb-stmt.is-tied::before { animation: braid-in 700ms ease-out; transform-origin: top; }
+@keyframes braid-in { from { transform: scaleY(0); opacity: 0; } }
+.kb-loose .kb-stmt::before { display: none; }
+@media (prefers-reduced-motion: reduce) { .kb-c__mouth > .kb-stack > .kb-stmt.is-tied::before { animation: none; } }

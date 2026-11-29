@@ -37,6 +37,8 @@ USERS = [
     ("s-laia", "Laia Camps Roig", "laia.camps", "student", "c-teix"),
     ("s-hugo", "Hugo Martín Gil", "hugo.martin", "student", "c-cabd"),
     ("s-lucia", "Lucía Romero Vega", "lucia.romero", "student", "c-cabd"),
+    ("t-directo", "Profe en Directo", "profe.directo", "teacher", "c-teix"),
+    ("s-directo", "Alumno en Directo", "alumno.directo", "student", "c-teix"),
     ("s-oriol", "Oriol Pons Ferré", "oriol.pons", "student", "c-fila"),
 ]
 
@@ -54,6 +56,7 @@ COURSES = [
     ("k-art", "Arte ASCII con bucles", "t-jordi", "c-teix", "c", ["s-aina", "s-julia", "s-nil", "s-laia"]),
     ("k-ini", "Iniciación a C++", "t-laura", "c-cabd", "cpp", ["s-hugo", "s-lucia"]),
     ("k-mak", "Depuración en C", "t-pau", "c-fila", "c", ["s-oriol"]),
+    ("k-vivo", "Aula en directo", "t-directo", "c-teix", "c", ["s-directo"]),
 ]
 
 

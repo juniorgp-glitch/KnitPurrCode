@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fastapi.testclient import TestClient  # noqa: E402
 
 import backend.services.coursework as coursework  # noqa: E402
+from backend.content import catalog  # noqa: E402
 from backend.main import app  # noqa: E402
 from backend.repositories.supabase_client import get_supabase  # noqa: E402
 
@@ -47,25 +48,63 @@ VERSIONS = {
 }
 
 
+def generated_versions(slug: str) -> list[str]:
+    """Three typical versions built from the reference solution: a missing semicolon (doesn't
+    compile), an output mistake (some tests fail) and the right answer."""
+    solution = catalog.get(slug).solution
+    lines = solution.split("\n")
+    i = next(n for n, line in enumerate(lines) if line.rstrip().endswith(";") and ("printf" in line or "cout" in line))
+    broken = lines.copy()
+    broken[i] = broken[i].rstrip()[:-1]
+    # Output mistake: two stray spaces at the start of the first printed text
+    wrong = (
+        solution.replace('printf("', 'printf("  ', 1)
+        if 'printf("' in solution
+        else solution.replace('cout << "', 'cout << "  ', 1)
+    )
+    return ["\n".join(broken), wrong, solution]
+
+
+# (student slug, email, challenges): versions come from VERSIONS or are generated
+PLAN = [
+    ("s-nil", "nil.puig", ["pc1-ovillos", "pc1-temperatura", "pc1-hola"]),
+    ("s-julia", "julia.font", ["pc1-ovillos", "pc1-hola"]),
+    ("s-eric", "eric.mas", ["pc1-temperatura", "pc1-cambio"]),
+    ("s-clara", "clara.bosch", ["pc1-hola", "pc1-reloj"]),
+    ("s-marc", "marc.riera", ["pc1-ovillos"]),
+    ("s-directo", "alumno.directo", ["viv-ovillos", "viv-temperatura"]),
+]
+
+
+def versions_for(slug: str) -> list[str]:
+    base = slug.replace("viv-", "pc1-", 1)
+    return VERSIONS.get(base) or generated_versions(slug)
+
+
 def main() -> None:
     db = get_supabase()
-    nil = db.table("profiles").select("id").eq("slug", "s-nil").execute().data[0]["id"]
-    for table in ("submissions", "exercise_results", "live_sessions"):
-        db.table(table).delete().eq("student_id", nil).execute()
     client = TestClient(app)
-    session = client.post("/api/auth/login", json={"email": "nil.puig@knitpurrcode.com", "password": "Demo1234"}).json()
-    headers = {"Authorization": f"Bearer {session['session']['accessToken']}"}
-    for slug, versions in VERSIONS.items():
-        for code in versions:
-            result = client.post(f"/api/exercises/{slug}/submit", headers=headers, json={"code": code}).json()
-            print(
-                slug,
-                "v",
-                result["version"],
-                "compiles" if result["compile"]["ok"] else "syntax error",
-                "passed" if result["passed"] else f"{result['score']}%",
-            )
-        client.post("/api/live", headers=headers, json={"exercise": slug, "code": versions[-1], "selected": ""})
+    for student, email, slugs in PLAN:
+        sid = db.table("profiles").select("id").eq("slug", student).execute().data[0]["id"]
+        for table in ("submissions", "exercise_results", "live_sessions"):
+            db.table(table).delete().eq("student_id", sid).execute()
+        session = client.post(
+            "/api/auth/login", json={"email": f"{email}@knitpurrcode.com", "password": "Demo1234"}
+        ).json()
+        headers = {"Authorization": f"Bearer {session['session']['accessToken']}"}
+        for slug in slugs:
+            if not catalog.get(slug):
+                continue
+            for code in versions_for(slug):
+                r = client.post(f"/api/exercises/{slug}/submit", headers=headers, json={"code": code}).json()
+                state = (
+                    "passed"
+                    if r.get("passed")
+                    else f"{r.get('score')}%"
+                    if r.get("compile", {}).get("ok")
+                    else "syntax error"
+                )
+                print(student, slug, "v", r.get("version"), state)
 
 
 if __name__ == "__main__":
