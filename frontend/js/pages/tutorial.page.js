@@ -72,8 +72,8 @@ export function initTutorialPage() {
   const STEPS = [
     { id: "hello" },
     { id: "family", targets: ["[data-toggle-cat='io']"], check: () => qs("[data-toggle-cat='io']")?.getAttribute("aria-expanded") === "true" },
-    { id: "drag", place: "inside", avoid: [".kbe__palette [data-palette='printf']", ".kb-program"], targets: [".kbe__palette [data-palette='printf']", ".kbe__canvas"], check: () => editor.looseCount() > 0 || hasPrintf() },
-    { id: "tie", place: "inside", avoid: [".kb-loose", ".kb-program"], targets: [".kb-loose", ".kb-program", ".kbe__canvas"], skip: () => editor.looseCount() === 0 && hasPrintf(), check: () => editor.looseCount() === 0 && hasPrintf() },
+    { id: "drag", place: "inside", avoid: [".kbe__palette [data-palette='printf']", ".kb-program > .kb-stack > .kb-stmt", ".kb-spool", ".kb-cat"], targets: [".kbe__palette [data-palette='printf']", ".kbe__canvas"], check: () => editor.looseCount() > 0 || hasPrintf() },
+    { id: "tie", place: "inside", avoid: [".kb-loose", ".kb-program > .kb-stack > .kb-stmt", ".kb-spool", ".kb-cat"], targets: [".kb-loose", ".kb-program", ".kbe__canvas"], skip: () => editor.looseCount() === 0 && hasPrintf(), check: () => editor.looseCount() === 0 && hasPrintf() },
     { id: "text", targets: [".kb-program .kb-stmt[data-cat='io']"], check: () => /MichiCode/i.test(code()) },
     { id: "code", targets: ["[data-view-btn='code']"], check: () => editor.getView() === "code" },
     { id: "semicolon", place: "inside", targets: [".kbe__code"] },
