@@ -497,7 +497,7 @@ export async function initSolvePage() {
     }
   }
 
-  qs("[data-run]", root).addEventListener("click", run);
+  qs("[data-run]", root).addEventListener("click", () => run());
   // Step-by-step debugger (breakpoints, F5 / F10 / F11 / Shift+F11, variables, call stack)
   const debuggerPanel = createDebugger(qs(".dbg-host", root), {
     editor,
