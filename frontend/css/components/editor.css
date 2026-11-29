@@ -94,7 +94,7 @@
 .kbe__banner--error { background: var(--danger-soft); color: var(--danger); }
 .kbe__banner--info { background: var(--primary-soft); color: var(--text); }
 
-.kbe__body { display: grid; min-height: 0; grid-template-columns: 15.5rem minmax(0, 1fr); }
+.kbe__body { display: grid; min-height: 0; grid-template-columns: 15.5rem minmax(0, 1fr); grid-row: 4; /* always the stretching row, even when the bars above are hidden */ }
 .kbe[data-view="blocks"] .kbe__code { display: none; }
 .kbe[data-view="code"] .kbe__body { grid-template-columns: minmax(0, 1fr); }
 .kbe[data-view="code"] .kbe__palette,
