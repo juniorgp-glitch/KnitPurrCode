@@ -418,3 +418,4 @@ body.sscreen-open::after { content: ""; position: fixed; inset: 0; z-index: 1999
 .sscreen__reset:hover, .sscreen__follow:hover { background: rgba(255,255,255,.12); color: #fff; }
 .sscreen__full { margin-left: 0; }
 .sscreen__diff { margin-left: auto; }
+.sscreen__console { grid-template-columns: minmax(0, 1fr); }

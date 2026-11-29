@@ -54,8 +54,7 @@ export function mountStudentScreen(el, data, { title, badge }) {
           <div class="sscreen__editor"></div>
           <p class="sscreen__selected" data-selected hidden></p>
           <div class="sscreen__console">
-            <div><span class="example__label">${t("solve.stdin")}</span><pre class="io-block sscreen__stdin" data-stdin></pre></div>
-            <div><span class="example__label">${t("solve.output")}</span><pre class="io-block console__pre" data-output></pre></div>
+            <div><span class="example__label">${t("solve.terminal")}</span><pre class="io-block console__pre" data-output></pre></div>
           </div>
           <div class="sscreen__problems" data-problems></div>
         </main>
@@ -147,7 +146,6 @@ export function mountStudentScreen(el, data, { title, badge }) {
       applyingView = false;
     }
     editor.setDiagnostics(state.diagnostics ?? []);
-    qs("[data-stdin]", el).textContent = s.stdin || t("screen.noInput");
     qs("[data-output]", el).textContent = state.lastOutput || t("live.noOutput");
     const sel = qs("[data-selected]", el);
     sel.hidden = !state.selected;
