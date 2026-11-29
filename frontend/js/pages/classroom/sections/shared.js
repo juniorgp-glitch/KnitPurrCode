@@ -1,7 +1,7 @@
 /** Shared building blocks for classroom sections. */
 import { icon } from "../../../components/icons.js";
 import { Badge } from "../../../components/ui.js";
-import { YarnRoller } from "../../../components/yarn-loader.js";
+import { InlineLoader } from "../../../components/yarn-loader.js";
 import { MASCOT } from "../../../config/constants.js";
 import { t } from "../../../i18n/index.js";
 import { statusLabel, STATUS_TONE } from "../../../services/classroom.service.js";
@@ -30,4 +30,4 @@ export function Empty({ text, mood = "normal", action = "" }) {
   return html`<div class="empty card"><img src="${img}" alt="" width="140" height="160" loading="lazy"><p>${text}</p>${action}</div>`;
 }
 
-export const loadingState = () => html`<div class="section-loading section-loading--yarn" role="status">${YarnRoller()}<span>${t("common.loadingScreen")}</span></div>`;
+export const loadingState = () => InlineLoader();

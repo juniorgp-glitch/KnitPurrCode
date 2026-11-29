@@ -3,8 +3,15 @@
 from fastapi import APIRouter, Query
 
 from backend.core.security import UserDep
-from backend.schemas.requests import LoginRequest, ProfilePatch, RefreshRequest, RegisterRequest
-from backend.services import coursework, users
+from backend.schemas.requests import (
+    BuyRequest,
+    EquipRequest,
+    LoginRequest,
+    ProfilePatch,
+    RefreshRequest,
+    RegisterRequest,
+)
+from backend.services import coursework, rewards, users
 
 router = APIRouter()
 
@@ -52,3 +59,24 @@ def submission(submission_id: int, user: UserDep) -> dict:
 @router.get("/users/badges")
 def badges(user: UserDep, slugs: str = Query(max_length=4000)) -> dict:
     return users.badges_for([s for s in slugs.split(",") if s][:200])
+
+
+# ── achievements, paw coins and the cosmetics shop ──
+@router.get("/me/rewards")
+def my_rewards(user: UserDep) -> dict:
+    return rewards.overview(user)
+
+
+@router.post("/me/tutorial-complete")
+def tutorial_complete(user: UserDep) -> dict:
+    return {"unlocked": rewards.grant(user, "tutorial")}
+
+
+@router.post("/shop/buy")
+def shop_buy(body: BuyRequest, user: UserDep) -> dict:
+    return rewards.buy(user, body.item)
+
+
+@router.post("/shop/equip")
+def shop_equip(body: EquipRequest, user: UserDep) -> dict:
+    return rewards.equip(user, body.slot, body.item)

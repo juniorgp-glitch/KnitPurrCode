@@ -7,6 +7,7 @@
  * While a student works, the code is synced (debounced) to their live session: the server
  * compiles it, returns the diagnostics and the teacher sees the same thing in real time.
  */
+import { InlineLoader } from "../components/yarn-loader.js";
 import { icon } from "../components/icons.js";
 import { LanguageSelect } from "../components/language-select.js";
 import { ThemeToggle, TutorialButton, wireShellControls } from "../components/navbar.js";
@@ -200,7 +201,7 @@ export async function initSolvePage() {
   }
 
   async function renderHistory() {
-    render(briefContent, html`<div class="section-loading"><span class="spinner"></span>${t("common.loading")}</div>`);
+    render(briefContent, InlineLoader());
     try {
       state.history = await mySubmissions(exercise.slug);
     } catch (error) {

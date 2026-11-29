@@ -12,13 +12,14 @@ const LINKS = [
   { page: "classrooms", href: ROUTES.classrooms, key: "app.nav.dashboard" },
   { page: "profile", href: ROUTES.profile, key: "nav.profile" },
   { page: "settings", href: ROUTES.settings, key: "nav.settings" },
+  { page: "shop", href: ROUTES.shop, key: "nav.shop" },
 ];
 
 export function mountAppTopbar(container) {
   const page = document.body.dataset.page;
   // Admin / technician accounts only need the administration panel, not virtual classrooms
   const isAdmin = getCurrentUser()?.role === "admin";
-  const links = isAdmin ? [{ page: "admin", href: ROUTES.admin, key: "nav.admin" }, ...LINKS.slice(1)] : LINKS;
+  const links = isAdmin ? [{ page: "admin", href: ROUTES.admin, key: "nav.admin" }, ...LINKS.slice(1).filter((l) => l.page !== "shop")] : LINKS;
   render(
     container,
     html`<header class="navbar navbar--app">

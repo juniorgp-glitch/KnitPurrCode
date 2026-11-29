@@ -5,7 +5,8 @@ import { catSilhouette } from "./icons.js";
 
 export function Avatar(user, { size = "" } = {}) {
   const label = user?.name ? t("common.avatarOf", { name: user.name }) : t("common.avatar");
-  return html`<span class="avatar ${size ? `avatar--${size}` : ""}" role="img" aria-label="${label}">${catSilhouette()}</span>`;
+  const frame = user?.cosmetics?.frame ? `avatar--framed avatar--${user.cosmetics.frame}` : "";
+  return html`<span class="avatar ${size ? `avatar--${size}` : ""} ${frame}" role="img" aria-label="${label}">${catSilhouette()}</span>`;
 }
 
 export function ProgressBar(value, { label = t("common.progress") } = {}) {

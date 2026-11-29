@@ -1,4 +1,5 @@
 /** Layer 1 (pages): learning dashboard (design PDF, page 2) — deadlines, my classes, calendar. */
+import { InlineLoader } from "../components/yarn-loader.js";
 import { mountCalendar } from "../components/calendar.js";
 import { icon } from "../components/icons.js";
 import { Avatar, Badge, ProgressBar, YarnBall } from "../components/ui.js";
@@ -70,7 +71,7 @@ export async function initClassroomsPage() {
     </div>`,
   );
 
-  render(body, html`<div class="container section-loading" role="status"><span class="spinner" aria-hidden="true"></span>${t("common.loading")}</div>`);
+  render(body, InlineLoader());
   const { classes, deadlines, events } = await getDashboard(user);
 
   render(

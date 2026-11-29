@@ -204,3 +204,4 @@
 
 .section-loading--yarn { flex-direction: column; gap: var(--space-2); padding-block: var(--space-6); text-align: center; color: var(--text-muted); font-weight: 700; }
 .section-loading--yarn .yarn-roller { width: 10rem; }
+.loading-screen.is-instant { transition: none; }

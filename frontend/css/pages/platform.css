@@ -145,3 +145,48 @@
 /* Braid in the mini blocks (home preview, history): arm centre is 13px left of the block's padding edge */
 .kb-mini .kb-c__mouth > .kb-stack > .kb-stmt::before { left: -18px; width: 18px; background-size: 8px 4px, 10px 100%, 10px 100%; background-position: 10px 50%, 0 0, 0 0; }
 .kb-mini .kb-c__mouth > .kb-stack > .kb-stmt.kb-c::before { left: -14px; width: 14px; background-size: 4px 4px, 10px 100%, 10px 100%; }
+
+/* ── Paw coins, achievements and shop ── */
+.paw-coin { display: inline-grid; width: var(--coin, 1em); height: var(--coin, 1em); vertical-align: -0.15em; }
+.paw-coin svg { width: 100%; height: 100%; filter: drop-shadow(0 1px 1px rgba(0,0,0,.2)); }
+.coins { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 800; }
+.shop { display: grid; gap: var(--space-4); padding-block: var(--space-4); }
+.shop-wallet { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); }
+.shop-wallet__me { display: flex; align-items: center; gap: var(--space-3); }
+.shop-wallet__me > div { display: grid; }
+.shop-wallet__name { font-size: 1.3rem; }
+.shop-wallet__coins { display: grid; justify-items: end; font-size: 2rem; }
+.shop-wallet__how { grid-column: 1 / -1; margin: 0; }
+.shop-group { display: grid; gap: var(--space-2); }
+.shop-group__title { margin: var(--space-2) 0 0; color: var(--text-muted); }
+.ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: var(--space-2); }
+.ach { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--border); border-radius: 1rem; background: var(--surface); opacity: .62; filter: grayscale(.7); }
+.ach.is-unlocked { opacity: 1; filter: none; border-color: #e6b93a; box-shadow: 0 0 0 2px rgba(246,196,67,.25); }
+.ach__icon { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--surface-2, rgba(0,0,0,.05)); font-size: 1.3rem; }
+.ach__body { flex: 1; display: grid; min-width: 0; }
+.ach__reward { flex: none; font-size: 0.85rem; }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: var(--space-2); }
+.shop-item { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--border); border-radius: 1rem; background: var(--surface); text-align: center; }
+.shop-item.is-equipped { border-color: var(--brand-teal); box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand-teal) 30%, transparent); }
+.shop-item__preview { min-height: 3.5rem; display: grid; place-items: center; font-size: 1.15rem; font-weight: 800; }
+.shop-item .btn .coins { font-weight: 800; }
+@media (max-width: 560px) { .shop-wallet { grid-template-columns: 1fr; } .shop-wallet__coins { justify-items: start; } }
+
+/* Name colours / effects bought with paw coins */
+.uname--name-rose .uname__text { color: #d6457a; }
+.uname--name-mint .uname__text { color: #1b9a74; }
+.uname--name-sky .uname__text { color: #2a83c4; }
+.uname--name-gold .uname__text { background: linear-gradient(90deg, #b8860b, #f6c443, #b8860b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.uname--name-rainbow .uname__text { background: linear-gradient(90deg, #e63946, #f4a261, #e9c46a, #2a9d8f, #457b9d, #9b5de5, #e63946); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: rainbow 4s linear infinite; }
+.uname--name-glitch .uname__text { color: #19c37d; text-shadow: 1px 0 #e53935, -1px 0 #2a83c4; font-family: var(--font-mono); animation: glitch 2.5s steps(2) infinite; }
+.uname__title { margin-left: 0.35rem; padding: 0.05rem 0.45rem; border-radius: 999px; background: #fff3c4; color: #8a5a00; font-size: 0.7em; font-weight: 800; vertical-align: middle; white-space: nowrap; }
+@keyframes rainbow { to { background-position: 200% 0; } }
+@keyframes glitch { 0%, 92%, 100% { transform: none; } 94% { transform: translateX(1px) skewX(-6deg); } 96% { transform: translateX(-1px); } }
+@media (prefers-reduced-motion: reduce) { .uname--name-rainbow .uname__text, .uname--name-glitch .uname__text { animation: none; } }
+
+/* Avatar frames */
+.avatar--framed { outline: 3px solid transparent; outline-offset: 2px; }
+.avatar--frame-yarn { outline: 4px dashed #e8749a; }
+.avatar--frame-paws { box-shadow: 0 0 0 3px #f6c443, 0 0 0 6px #9a6408; }
+.avatar--frame-crown { position: relative; box-shadow: 0 0 0 3px #f6c443; overflow: visible; }
+.avatar--frame-crown::after { content: "👑"; position: absolute; top: -0.85em; left: 50%; transform: translateX(-50%) rotate(-8deg); font-size: 0.9em; }

@@ -145,6 +145,8 @@ export function createCodeView(container, { label, onInput, readonly = false } =
       const lineHeight = parseFloat(getComputedStyle(input).lineHeight) || 20;
       scroller.scrollTop = Math.max(0, (line - 3) * lineHeight);
     },
+    /** Repaint (after a zoom change: line height and sizes change) */
+    refresh: () => paint(),
     focus() {
       input.focus();
     },

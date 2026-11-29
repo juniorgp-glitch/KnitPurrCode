@@ -20,7 +20,7 @@ from backend.core.config import get_settings
 from backend.core.errors import ApiError
 from backend.core.security import CurrentUser
 from backend.repositories import live as live_repo
-from backend.services import integrity
+from backend.services import integrity, rewards
 from backend.services.coursework import SANDBOX_PREFIX, classroom_access, exercise_access
 
 log = logging.getLogger(__name__)
@@ -122,7 +122,10 @@ def ask(
         if not reply:
             reply = local_answer.strip()[:3000] or NO_HINTS[locale]
     stored = live_repo.add_message(session["id"], "tutor", mode, reply)
+    asked = sum(1 for m in live_repo.messages(session["id"]) if m["role"] == "student")
+    unlocked = rewards.on_tutor(user, mode, asked)
     return {
+        "unlocked": unlocked,
         "reply": reply,
         "mode": mode,
         "hintLevel": hint_level,

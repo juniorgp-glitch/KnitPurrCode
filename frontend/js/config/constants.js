@@ -31,6 +31,7 @@ export const ROUTES = {
   settings: "/settings.html",
   solve: "/solve.html",
   admin: "/admin.html",
+  shop: "/shop.html",
 };
 
 export const DOWNLOAD = {

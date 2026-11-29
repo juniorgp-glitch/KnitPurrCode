@@ -3,6 +3,7 @@
  * for the selected student, their blocks, code, compiler errors, last output and MichiCode
  * conversation, updated through Supabase Realtime (RLS: only this classroom's teacher).
  */
+import { InlineLoader } from "../../../components/yarn-loader.js";
 import { mountStudentScreen } from "../../../components/live/student-screen.js";
 import { Avatar } from "../../../components/ui.js";
 import { UserName } from "../../../components/user-name.js";
@@ -84,7 +85,7 @@ export async function renderLive(el, ctx) {
     selectedId = id;
     renderList();
     detail?.destroy?.();
-    render(detailEl, html`<div class="section-loading"><span class="spinner"></span>${t("common.loading")}</div>`);
+    render(detailEl, InlineLoader());
     let data;
     try {
       data = await liveSession(id);

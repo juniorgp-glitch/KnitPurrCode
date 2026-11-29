@@ -34,6 +34,9 @@ def public_user(user: CurrentUser, achievements: list[str] | None = None) -> dic
         "joinedAt": profile.get("created_at"),
         "displayBadge": effective_badge(user.display_badge, unlocked),
         "achievements": sorted(unlocked),
+        "cosmetics": {
+            k: v for k, v in (profile.get("cosmetics") or {}).items() if k in ("name", "title", "frame") and v
+        },
         "prefs": user.prefs,
     }
 
@@ -67,6 +70,9 @@ def login(email: str, password: str) -> dict:
     if not response.session or not response.user:
         raise ApiError(401, "invalid_credentials")
     user = load_user(response.user.id)
+    from backend.services import rewards  # local import: rewards imports this module's dependencies
+
+    rewards.grant(user, "login")
     return {"session": _session_payload(response.session), "user": public_user(user)}
 
 

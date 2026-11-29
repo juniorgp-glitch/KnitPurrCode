@@ -1,6 +1,6 @@
 /** Layer 1 (pages): preferences (language, theme, assistant, yarn ball, motion) and demo data. */
 import { icon } from "../components/icons.js";
-import { navigateWithLoader } from "../components/yarn-loader.js";
+import { InlineLoader, navigateWithLoader } from "../components/yarn-loader.js";
 import { LanguageSelect, wireLanguageSelects } from "../components/language-select.js";
 import { openModal } from "../components/modal.js";
 import { toast } from "../components/toast.js";
@@ -68,7 +68,7 @@ export function initSettingsPage() {
       ${getCurrentUser().role === "student" ? html`<section class="card settings-section" aria-labelledby="ach-title" id="achievements">
         <h2 id="ach-title" class="h3">${t("achievements.title")}</h2>
         <p class="muted small">${t("achievements.text")}</p>
-        <div class="achievements" data-achievements><div class="section-loading"><span class="spinner"></span>${t("common.loading")}</div></div>
+        <div class="achievements" data-achievements>${InlineLoader()}</div>
       </section>` : ""}
 
       <section class="card settings-section" aria-labelledby="help-title">

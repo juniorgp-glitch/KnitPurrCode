@@ -2,6 +2,7 @@
  * Layer 1 (pages): administration panel — incidents reported by students and teachers.
  * Only admins can open it (the API enforces it too: every admin endpoint checks the role).
  */
+import { InlineLoader } from "../components/yarn-loader.js";
 import { icon } from "../components/icons.js";
 import { toast } from "../components/toast.js";
 import { MASCOT, ROUTES } from "../config/constants.js";
@@ -108,7 +109,7 @@ export async function initAdminPage() {
   }
 
   async function load() {
-    render(listEl, html`<div class="section-loading"><span class="spinner"></span>${t("common.loading")}</div>`);
+    render(listEl, InlineLoader());
     try {
       data = await adminIncidents({ status: filters.status || undefined, category: filters.category || undefined });
       renderStats();

@@ -3,6 +3,7 @@
  * student (and optionally a challenge), open a version to see its code, errors and results,
  * or tick two versions to compare them line by line. Students never commit by hand.
  */
+import { InlineLoader } from "../../../components/yarn-loader.js";
 import { DiffView, Results } from "../../../components/solve/brief.js";
 import { loc, t } from "../../../i18n/index.js";
 import { errorMessage } from "../../../services/auth.service.js";
@@ -21,7 +22,9 @@ export async function renderHistory(el, ctx) {
     return;
   }
   const preset = ctx.consumeHistoryTarget?.() ?? {};
-  const state = { student: preset.student ?? overview.students[0]?.id ?? "", exercise: preset.exercise ?? "", picked: [], items: [] };
+  // Start on a student who has submitted something (so the history is never empty by default)
+  const withWork = overview.students.find((s) => Object.values(s.results ?? {}).some((r) => r.attempts > 0));
+  const state = { student: preset.student ?? withWork?.id ?? overview.students[0]?.id ?? "", exercise: preset.exercise ?? "", picked: [], items: [] };
   const titles = new Map(overview.exercises.map((e) => [e.slug, e.title]));
   const requirementLabels = new Map(overview.exercises.flatMap((e) => (e.requirements ?? []).map((r) => [r.id, loc(r.label)])));
 
@@ -49,7 +52,7 @@ export async function renderHistory(el, ctx) {
       render(versionsEl, Empty({ text: t("history.noStudents"), mood: "thinking" }));
       return;
     }
-    render(versionsEl, html`<div class="section-loading"><span class="spinner"></span>${t("common.loading")}</div>`);
+    render(versionsEl, InlineLoader());
     try {
       state.items = (await studentHistory(ctx.course.id, state.student, state.exercise || undefined)).submissions;
     } catch (error) {
@@ -57,6 +60,7 @@ export async function renderHistory(el, ctx) {
       return;
     }
     renderVersions();
+    if (state.items.length) showVersion(state.items[0].id); // the latest version, with its changes
   }
 
   function renderVersions() {
@@ -81,12 +85,19 @@ export async function renderHistory(el, ctx) {
   }
 
   async function showVersion(id) {
+    render(viewEl, InlineLoader());
     const sub = await getSubmission(id);
+    // Git-style: what changed since the previous version of the same challenge
+    const previousItem = state.items.find((s) => s.exercise === sub.exercise && s.version === sub.version - 1);
+    const previous = previousItem ? await getSubmission(previousItem.id) : null;
     render(
       viewEl,
       html`<div class="card version-view">
         <div class="version-view__head"><strong>${titles.get(sub.exercise) ?? sub.exercise} · ${t("solve.version", { n: sub.version })}</strong><span class="small muted">${formatDateTime(sub.createdAt)}</span></div>
-        <pre class="io-block code-block">${sub.code}</pre>
+        ${previous
+          ? html`<h3 class="h5 version-view__sub">${t("history.changesSince", { n: previous.version })}</h3>${DiffView(previous, sub)}`
+          : html`<h3 class="h5 version-view__sub">${t("history.firstVersion")}</h3><pre class="io-block code-block">${sub.code}</pre>`}
+        <h3 class="h5 version-view__sub">${t("history.resultsOf", { n: sub.version })}</h3>
         ${Results({ ...sub, compile: { ok: sub.compileOk, diagnostics: sub.diagnostics }, requirements: sub.requirements.map((r) => ({ ...r, label: requirementLabels.get(r.id) ?? r.id })) })}
       </div>`,
     );

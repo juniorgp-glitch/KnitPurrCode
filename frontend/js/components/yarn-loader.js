@@ -3,6 +3,7 @@
  * until the work is done — and a full-screen loading screen built on it (logout, page changes).
  */
 import { MASCOT } from "../config/constants.js";
+import { t } from "../i18n/index.js";
 import { html, render } from "../utils/dom.js";
 
 /** The rolling yarn ball (pure CSS animation, respects reduced motion). */
@@ -12,6 +13,9 @@ export const YarnRoller = () => html`<div class="yarn-roller" aria-hidden="true"
     <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28"/><g fill="none" stroke-width="3" stroke-linecap="round"><path d="M8 28c13-3 30 2 47 17"/><path d="M12 17c11 7 24 19 28 39"/><path d="M30 5c5 13 5 32-6 53"/><path d="M6 40c16-5 33-3 50-16"/></g></svg>
   </span>
 </div>`;
+
+/** The same loader inside a section or panel (the only inline loading indicator of the site). */
+export const InlineLoader = (message) => html`<div class="section-loading section-loading--yarn" role="status">${YarnRoller()}<span>${message ?? t("common.loadingScreen")}</span></div>`;
 
 let screen = null;
 let shownAt = 0;
@@ -28,7 +32,7 @@ function ensureScreen() {
 }
 
 /** Show the full-screen loader (MichiCode + rolling yarn) with a message. */
-export function showLoadingScreen(message = "") {
+export function showLoadingScreen(message = "", { instant = false } = {}) {
   const el = ensureScreen();
   render(el, html`<div class="loading-screen__card">
     <img class="loading-screen__cat" src="${MASCOT.normal}" alt="" width="640" height="726">
@@ -37,7 +41,24 @@ export function showLoadingScreen(message = "") {
   </div>`);
   el.hidden = false;
   shownAt = performance.now();
-  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("is-visible")));
+  if (instant) el.classList.add("is-visible", "is-instant"); // page start: no fade-in, no blank flash
+  else requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("is-visible")));
+}
+
+/**
+ * Hide the full-screen loader only when the page is really ready: no section is still loading
+ * (so a second, different loader never shows up right after this one). Gives up after 10 s.
+ */
+export function hideLoadingScreenWhenReady(minMs = 400) {
+  const start = performance.now();
+  return new Promise((resolve) => {
+    const check = () => {
+      const busy = document.querySelector(".section-loading:not(.loading-screen *)");
+      if (busy && performance.now() - start < 10000) setTimeout(check, 120);
+      else hideLoadingScreen(minMs).then(resolve);
+    };
+    check();
+  });
 }
 
 /** Hide it (kept on screen at least `minMs` so it never flickers). */
@@ -46,7 +67,7 @@ export function hideLoadingScreen(minMs = 500) {
   const wait = Math.max(0, minMs - (performance.now() - shownAt));
   return new Promise((resolve) => {
     setTimeout(() => {
-      screen.classList.remove("is-visible");
+      screen.classList.remove("is-visible", "is-instant");
       setTimeout(() => {
         if (!screen.classList.contains("is-visible")) screen.hidden = true;
         resolve();

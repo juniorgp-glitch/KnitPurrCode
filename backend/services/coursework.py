@@ -13,6 +13,7 @@ from backend.repositories import classrooms as classrooms_repo
 from backend.repositories import coursework as coursework_repo
 from backend.repositories import live as live_repo
 from backend.repositories import profiles as profiles_repo
+from backend.services import rewards
 
 SANDBOX_PREFIX = "project:"
 
@@ -85,7 +86,9 @@ def run(user: CurrentUser, slug: str | None, lang: str | None, code: str, stdin:
         lang = exercise.lang
     else:
         lang = _sandbox_lang(slug or "", lang)
-    return run_code(code, lang, stdin)
+    result = run_code(code, lang, stdin)
+    result["unlocked"] = rewards.on_activity(user, compile_ok=result["compile"]["ok"])
+    return result
 
 
 def submit(user: CurrentUser, slug: str, code: str) -> dict:
@@ -141,6 +144,8 @@ def submit(user: CurrentUser, slug: str, code: str) -> dict:
         }
     )
     unlocked = check_achievements(user)
+    first_try = attempts == 1 and result["passed"]
+    unlocked += rewards.on_submission(user, slug, result["passed"], attempts, first_try)
     return {**result, "version": version, "attempts": attempts, "unlocked": unlocked}
 
 

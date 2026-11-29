@@ -65,14 +65,28 @@ def generated_versions(slug: str) -> list[str]:
     return ["\n".join(broken), wrong, solution]
 
 
-# (student slug, email, challenges): versions come from VERSIONS or are generated
-PLAN = [
-    ("s-nil", "nil.puig", ["pc1-ovillos", "pc1-temperatura", "pc1-hola"]),
-    ("s-julia", "julia.font", ["pc1-ovillos", "pc1-hola"]),
-    ("s-eric", "eric.mas", ["pc1-temperatura", "pc1-cambio"]),
-    ("s-clara", "clara.bosch", ["pc1-hola", "pc1-reloj"]),
-    ("s-marc", "marc.riera", ["pc1-ovillos"]),
-]
+KEEP = {"s-laia"}  # Laia keeps her recognitions (everything passed first try)
+
+
+def plan(db) -> list[tuple[str, str, list[str]]]:
+    """Every demo student of every classroom (all teachers): two challenges with several versions."""
+    people = {p["id"]: p for p in db.table("profiles").select("id, slug, email").like("slug", "s-%").execute().data}
+    classrooms = db.table("classrooms").select("id, slug").execute().data
+    members = db.table("classroom_members").select("classroom_id, student_id").execute().data
+    by_student: dict[str, list[str]] = {}
+    for m in members:
+        course = next((c["slug"] for c in classrooms if c["id"] == m["classroom_id"]), None)
+        person = people.get(m["student_id"])
+        if not course or not person or person["slug"] in KEEP:
+            continue
+        challenges = [e.slug for e in catalog.for_course(course) if e.level <= 3]
+        # Vary the challenges between students so the class history looks real
+        offset = sum(map(ord, person["slug"])) % 2
+        by_student.setdefault(person["slug"], []).extend(challenges[offset : offset + 2])
+    return [
+        (slug, next(p["email"] for p in people.values() if p["slug"] == slug).split("@")[0], ex)
+        for slug, ex in by_student.items()
+    ]
 
 
 def versions_for(slug: str) -> list[str]:
@@ -83,7 +97,7 @@ def versions_for(slug: str) -> list[str]:
 def main() -> None:
     db = get_supabase()
     client = TestClient(app)
-    for student, email, slugs in PLAN:
+    for student, email, slugs in plan(db):
         sid = db.table("profiles").select("id").eq("slug", student).execute().data[0]["id"]
         for table in ("submissions", "exercise_results", "live_sessions"):
             db.table(table).delete().eq("student_id", sid).execute()

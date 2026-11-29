@@ -60,7 +60,6 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
     readonly,
     paletteFilter: "",
     openCategory: "data",
-    zoom: Number(local.get(ZOOM_KEY)) || 1,
     loose: [], // blocks placed on the board but not tied to the program yet: [{ id, x, y, nodes }]
     programPos: { x: 112, y: 24 },
   };
@@ -724,31 +723,50 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
     });
   }
 
-  // ── zoom (blocks): Ctrl + wheel or the magnifying glasses ──
-  const zoomLabel = qs(".kbe__zoom-level", root);
-  function setZoom(value) {
-    state.zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(value * 10) / 10));
-    canvas.style.setProperty("--kb-zoom", state.zoom);
-    zoomLabel.textContent = `${Math.round(state.zoom * 100)}%`;
-    local.set(ZOOM_KEY, state.zoom);
+  // ── zoom: blocks and code each have their own (Ctrl + wheel or the magnifying glasses) ──
+  const zooms = {};
+  function makeZoom(name, area, controls, apply, key) {
+    const label = qs(".kbe__zoom-level", controls);
+    const zoom = {
+      value: Number(local.get(key)) || 1,
+      set(value) {
+        zoom.value = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(value * 10) / 10));
+        apply(zoom.value);
+        label.textContent = `${Math.round(zoom.value * 100)}%`;
+        local.set(key, zoom.value);
+      },
+    };
+    controls.dataset.zoomTarget = name;
+    area.addEventListener(
+      "wheel",
+      (event) => {
+        if (!event.ctrlKey && !event.metaKey) return; // plain wheel keeps scrolling
+        event.preventDefault();
+        zoom.set(zoom.value + (event.deltaY < 0 ? 0.1 : -0.1));
+      },
+      { passive: false },
+    );
+    zooms[name] = zoom;
+    zoom.set(zoom.value);
+    return zoom;
   }
-  canvas.addEventListener(
-    "wheel",
-    (event) => {
-      if (!event.ctrlKey && !event.metaKey) return; // plain wheel keeps scrolling
-      event.preventDefault();
-      setZoom(state.zoom + (event.deltaY < 0 ? 0.1 : -0.1));
-    },
-    { passive: false },
-  );
-  setZoom(state.zoom);
-
+  const blockZoom = makeZoom("blocks", canvas, qs(".kbe__canvas-wrap .kbe__zoom", root), (z) => canvas.style.setProperty("--kb-zoom", z), ZOOM_KEY);
+  Object.defineProperty(state, "zoom", { get: () => blockZoom.value });
+  const codeBox = qs(".kbe__code", root);
+  const codeZoomEl = document.createElement("div");
+  codeZoomEl.innerHTML = qs(".kbe__canvas-wrap .kbe__zoom", root).outerHTML;
+  codeBox.append(codeZoomEl.firstElementChild);
+  makeZoom("code", codeBox, qs(".kbe__code > .kbe__zoom", root), (z) => {
+    codeBox.style.setProperty("--cv-zoom", z);
+    codeView.refresh();
+  }, "kpc.code-zoom");
   // ── events ──
   root.addEventListener("click", (event) => {
     const zoomBtn = event.target.closest("[data-zoom]");
     if (zoomBtn) {
       const kind = zoomBtn.dataset.zoom;
-      return setZoom(kind === "reset" ? 1 : state.zoom + (kind === "in" ? 0.1 : -0.1));
+      const zoom = zooms[zoomBtn.closest("[data-zoom-target]").dataset.zoomTarget];
+      return zoom.set(kind === "reset" ? 1 : zoom.value + (kind === "in" ? 0.1 : -0.1));
     }
     const looseDel = event.target.closest("[data-loose-del]");
     if (looseDel) {

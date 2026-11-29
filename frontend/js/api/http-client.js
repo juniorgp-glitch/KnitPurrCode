@@ -46,6 +46,10 @@ export async function api(path, { method = "GET", body, auth = true } = {}) {
     if (response.status === 401 && auth) setSession(null);
     throw new ApiError(response.status, code, data?.error?.params ?? {});
   }
+  // Any response can report newly unlocked achievements: the UI celebrates them
+  if (Array.isArray(data?.unlocked) && data.unlocked.length) {
+    window.dispatchEvent(new CustomEvent("kpc:unlocked", { detail: data.unlocked }));
+  }
   return data;
 }
 

@@ -20,7 +20,7 @@ import { mountFooter } from "./components/footer.js";
 import { mountNavbar } from "./components/navbar.js";
 import { startTutorial } from "./components/tutorial.js";
 import { mountYarnBall } from "./components/yarn-ball.js";
-import { hideLoadingScreen, showLoadingScreen } from "./components/yarn-loader.js";
+import { hideLoadingScreenWhenReady, showLoadingScreen } from "./components/yarn-loader.js";
 import { t, translateDom } from "./i18n/index.js";
 import { initClassroomPage } from "./pages/classroom/classroom.page.js";
 import { initClassroomsPage } from "./pages/classrooms.page.js";
@@ -29,7 +29,9 @@ import { initLoginPage } from "./pages/login.page.js";
 import { initProfilePage } from "./pages/profile.page.js";
 import { initRegisterPage } from "./pages/register.page.js";
 import { initSettingsPage } from "./pages/settings.page.js";
+import { initShopPage } from "./pages/shop.page.js";
 import { initSolvePage } from "./pages/solve.page.js";
+import { toast } from "./components/toast.js";
 import { initAdminPage } from "./pages/admin.page.js";
 import { applySettings } from "./services/settings.service.js";
 import { initTheme } from "./services/theme.service.js";
@@ -45,7 +47,15 @@ const pages = {
   settings: initSettingsPage,
   solve: initSolvePage,
   admin: initAdminPage,
+  shop: initShopPage,
 };
+
+// Newly unlocked achievements (any API response can report them): celebrate with a toast
+window.addEventListener("kpc:unlocked", (event) => {
+  event.detail.forEach((key, i) => {
+    setTimeout(() => toast(`🐾 ${t("shop.unlocked", { name: t(`shop.ach.${key}.name`) })}`, { duration: 5000 }), i * 900);
+  });
+});
 
 function initReveal() {
   const items = document.querySelectorAll(".reveal");
@@ -94,10 +104,10 @@ function boot() {
   const pageName = document.body.dataset.page;
   // Pages that load data show the yarn loading screen until they are ready
   const loads = shell !== "site" && pageName !== "settings";
-  if (loads) showLoadingScreen(t("common.loadingScreen"));
+  if (loads) showLoadingScreen(t("common.loadingScreen"), { instant: true });
   Promise.resolve(pages[pageName]?.())
     .catch((error) => console.error(error))
-    .finally(() => loads && hideLoadingScreen(400));
+    .finally(() => loads && hideLoadingScreenWhenReady(400));
   initReveal();
 
   const params = new URLSearchParams(location.search);

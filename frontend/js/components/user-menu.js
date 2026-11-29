@@ -4,6 +4,7 @@ import { t } from "../i18n/index.js";
 import { getCurrentUser, logout, onAuthChange, roleLabel } from "../services/auth.service.js";
 import { fromHtml, html, qs, qsa } from "../utils/dom.js";
 import { icon } from "./icons.js";
+import { PawCoin } from "./paw-coin.js";
 import { openIncidentModal } from "./incident-modal.js";
 import { Avatar } from "./ui.js";
 import { UserName } from "./user-name.js";
@@ -31,6 +32,7 @@ function AccountArea(user, { compact }) {
           ? html`<a class="dropdown__item" role="menuitem" href="${ROUTES.admin}">${icon("shield")} ${t("nav.admin")}</a>`
           : html`<a class="dropdown__item" role="menuitem" href="${ROUTES.classrooms}">${icon("classroom")} ${t("nav.classrooms")}</a>`}
         <a class="dropdown__item" role="menuitem" href="${ROUTES.profile}">${icon("user")} ${t("nav.profile")}</a>
+        ${user.role === "admin" ? "" : html`<a class="dropdown__item" role="menuitem" href="${ROUTES.shop}">${PawCoin()} ${t("nav.shop")}</a>`}
         ${user.role === "admin" ? "" : html`<button type="button" class="dropdown__item dropdown__item--emergency" role="menuitem" data-incident>${icon("alert")} ${t("nav.reportIncident")}</button>`}
         <a class="dropdown__item" role="menuitem" href="${ROUTES.settings}">${icon("settings")} ${t("nav.settings")}</a>
         <div class="dropdown__divider" role="separator"></div>

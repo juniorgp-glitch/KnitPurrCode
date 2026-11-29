@@ -3,7 +3,8 @@
 from backend.repositories.supabase_client import get_supabase
 
 PROFILE_FIELDS = (
-    "id, slug, full_name, email, role, organization_id, display_badge, bio, prefs, created_at, organizations(code)"
+    "id, slug, full_name, email, role, organization_id, display_badge, bio, prefs, cosmetics, created_at, "
+    "organizations(code)"
 )
 
 
@@ -62,3 +63,9 @@ def unlock(user_id: str, key: str) -> None:
     get_supabase().table("achievements").upsert(
         {"student_id": user_id, "key": key}, on_conflict="student_id,key", ignore_duplicates=True
     ).execute()
+
+
+def unlocked_rows(user_id: str) -> dict[str, str]:
+    """key -> unlocked_at for one user."""
+    rows = get_supabase().table("achievements").select("key, unlocked_at").eq("student_id", user_id).execute().data
+    return {r["key"]: r["unlocked_at"] for r in rows}

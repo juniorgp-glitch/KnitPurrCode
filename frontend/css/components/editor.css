@@ -752,3 +752,7 @@ body.kb-tying, body.kb-tying * { cursor: crosshair !important; user-select: none
 .kbe__zoom-btn { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text); cursor: pointer; }
 .kbe__zoom-btn:hover { background: var(--surface-2, rgba(0,0,0,.06)); color: var(--brand-teal); }
 .kbe__zoom-level { min-width: 3.1rem; padding: 0 0.2rem; border: 0; background: none; color: var(--text-muted); font: 700 0.75rem var(--font-mono); cursor: pointer; }
+
+/* Code zoom */
+.kbe__code { position: relative; }
+.kbe__code .code-view { font-size: calc(0.86rem * var(--cv-zoom, 1)); }
