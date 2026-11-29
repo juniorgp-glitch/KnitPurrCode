@@ -4,7 +4,10 @@ import { Avatar, ProgressBar } from "../../../components/ui.js";
 import { UserName } from "../../../components/user-name.js";
 import { t } from "../../../i18n/index.js";
 import { classroomOverview, isOnline } from "../../../services/supervision.service.js";
+import { ONLINE_EVENT } from "../../../components/workspace/online-badge.js";
 import { html, render } from "../../../utils/dom.js";
+
+const OnlinePill = (id) => html` <a class="online-pill" href="#live" data-live-student="${id}" title="${t("online.watch")}"><span class="online-badge__dot"></span>${t("online.label")}</a>`;
 import { SectionHeader, StatusBadge } from "./shared.js";
 
 export async function renderStudents(el, ctx) {
@@ -31,7 +34,7 @@ export async function renderStudents(el, ctx) {
           const passed = info ? Object.values(info.results).filter((x) => x.passed).length : 0;
           const session = live.get(r.id);
           return html`<tr>
-            <td><span class="who">${Avatar(r)} ${UserName(r.name, info?.badge)}</span>${session ? html` <a class="online-pill" href="#live" data-live-student="${r.id}" title="${t("online.watch")}"><span class="online-badge__dot"></span>${t("online.label")}</a>` : ""}</td>
+            <td><span class="who">${Avatar(r)} ${UserName(r.name, info?.badge)}</span><span data-online-slot="${r.id}">${session ? OnlinePill(r.id) : ""}</span></td>
             <td>${StatusBadge(r.current)}</td>
             <td>${passed}/${challenges}</td>
             <td>${ProgressBar(r.progress, { label: t("students.progressOf", { name: r.name }) })}</td>
@@ -44,6 +47,18 @@ export async function renderStudents(el, ctx) {
       </table>
     </div>`,
   );
+
+  // The red "Online" pills follow the header badge (Realtime + heartbeat) without reloading
+  const slots = [...el.querySelectorAll("[data-online-slot]")];
+  const onOnline = (event) => {
+    if (!slots[0]?.isConnected) {
+      window.removeEventListener(ONLINE_EVENT, onOnline);
+      return;
+    }
+    const ids = new Set(event.detail);
+    slots.forEach((slot) => render(slot, ids.has(slot.dataset.onlineSlot) ? OnlinePill(slot.dataset.onlineSlot) : ""));
+  };
+  window.addEventListener(ONLINE_EVENT, onOnline);
 
   el.onclick = (event) => {
     const liveLink = event.target.closest("[data-live-student]");

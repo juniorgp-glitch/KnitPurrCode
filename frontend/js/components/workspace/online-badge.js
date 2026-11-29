@@ -7,6 +7,11 @@ import { t } from "../../i18n/index.js";
 import { classroomOverview, isOnline, watchClassroom } from "../../services/supervision.service.js";
 import { html, render } from "../../utils/dom.js";
 
+export const ONLINE_EVENT = "kpc:online";
+let current = [];
+/** Students (ids as the API returns them) online right now, as last seen by the header badge. */
+export const onlineStudents = () => current;
+
 export async function mountOnlineBadge(el, { course, onOpen }) {
   let overview;
   try {
@@ -18,10 +23,20 @@ export async function mountOnlineBadge(el, { course, onOpen }) {
   const sessions = new Map(overview.sessions.map((s) => [s.id, { student: s.student, updatedAt: s.updatedAt }]));
   let open = false;
 
+  function reload() {
+    classroomOverview(course.id)
+      .then((fresh) => {
+        fresh.students.forEach((s) => names.set(s.id, s.name));
+        fresh.sessions.forEach((s) => sessions.set(s.id, { student: s.student, updatedAt: s.updatedAt }));
+        paint();
+      })
+      .catch(() => {});
+  }
+
   function online() {
     const latest = new Map();
     sessions.forEach((s) => {
-      if (!isOnline(s)) return;
+      if (!s.student || !isOnline(s)) return;
       const prev = latest.get(s.student);
       if (!prev || prev.updatedAt < s.updatedAt) latest.set(s.student, s);
     });
@@ -30,6 +45,8 @@ export async function mountOnlineBadge(el, { course, onOpen }) {
 
   function paint() {
     const list = online();
+    current = list.map((s) => s.student);
+    window.dispatchEvent(new CustomEvent(ONLINE_EVENT, { detail: current }));
     if (!list.length) {
       open = false;
       render(el, html`<span class="online-badge online-badge--off" title="${t("online.noneTitle")}"><span class="online-badge__dot"></span>${t("online.none")}</span>`);
@@ -75,25 +92,22 @@ export async function mountOnlineBadge(el, { course, onOpen }) {
   try {
     stop = await watchClassroom(overview.classroomId, {
       onSession(row) {
-        sessions.set(row.id, { student: row.student_id, updatedAt: row.updated_at });
-        if (!names.has(row.student_id)) {
-          classroomOverview(course.id).then((fresh) => fresh.students.forEach((s) => names.set(s.id, s.name))).then(paint).catch(() => {});
+        // Realtime rows carry internal ids: the student is resolved through the session id
+        const known = sessions.get(row.id);
+        if (known?.student) {
+          known.updatedAt = row.updated_at;
+          paint();
+          return;
         }
-        paint();
+        sessions.set(row.id, { student: null, updatedAt: row.updated_at });
+        reload();
       },
       onStatus() {},
     });
   } catch {
     // Realtime unavailable: the periodic refresh below keeps the badge roughly up to date
   }
-  const refresh = setInterval(() => {
-    classroomOverview(course.id)
-      .then((fresh) => {
-        fresh.sessions.forEach((s) => sessions.set(s.id, { student: s.student, updatedAt: s.updatedAt }));
-        paint();
-      })
-      .catch(() => {});
-  }, 30000);
+  const refresh = setInterval(reload, 30000);
   return () => {
     clearInterval(tick);
     clearInterval(refresh);
