@@ -66,7 +66,19 @@ export function createCoach({ onSkip } = {}) {
         { ok: r.left - M - bw >= 8, x: r.left - M - bw, y: clampY(r.top) },
       ];
       // Big lit areas (the whole board, the whole code): inside, in their empty top-right corner
-      if (step.place === "inside") options.unshift({ ok: true, x: clampX(r.right - bw - 16), y: clampY(r.top + 16) });
+      if (step.place === "inside") {
+        // a corner of the lit area that doesn't cover what has to be used (step.avoid)
+        const avoid = (step.avoid ?? []).flatMap((sel) => [...document.querySelectorAll(sel)]).map((el) => el.getBoundingClientRect());
+        const free = (x, y) => avoid.every((a) => x + bw <= a.left || x >= a.right || y + bh <= a.top || y >= a.bottom);
+        const corners = [
+          [clampX(r.right - bw - 16), clampY(r.top + 16)],
+          [clampX(r.right - bw - 16), clampY(r.bottom - bh - 16)],
+          [clampX(r.left + 16), clampY(r.bottom - bh - 16)],
+          [clampX(r.left + 16), clampY(r.top + 16)],
+        ];
+        const corner = corners.find(([x, y]) => free(x, y)) ?? corners[0];
+        options.unshift({ ok: true, x: corner[0], y: corner[1] });
+      }
       const best = options.find((o) => o.ok);
       if (best) ({ x: bx, y: by } = best);
       else {
