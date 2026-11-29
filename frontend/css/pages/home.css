@@ -515,3 +515,5 @@
 .ide__canvas .kb-mini .kb-badge--knot { margin-left: 0.3rem; }
 .ide__canvas .kb-mini__bug > .kb-c__head { outline: 2px dashed color-mix(in srgb, var(--danger, #c62828) 60%, transparent); outline-offset: 2px; }
 @media (max-width: 560px) { .ide__canvas .kb-mini { padding-left: 4.4rem; } .ide__canvas .kb-mini .kb-cat { transform: scale(.8); transform-origin: left top; } }
+.ide__canvas .kb-mini__bug > .kb-c__head { position: relative; }
+.ide__canvas .kb-mini__bug > .kb-c__head .kb-badge--knot { position: absolute; right: -0.7rem; top: -0.7rem; margin: 0; }

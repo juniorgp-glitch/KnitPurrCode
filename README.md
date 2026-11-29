@@ -173,7 +173,10 @@ We built KnitPurrCode in **PyCharm with JetBrains Air**, running AI coding agent
 
 Open the site, click **Iniciar sesión** and pick a demo account (password `Demo1234`):
 student `aina.costa@knitpurrcode.com`, teacher `marta.vidal@knitpurrcode.com` (open *Supervisión en directo*
-in one window and a challenge as Aina in another). All people and centres are fictional. Accounts,
+in one window and a challenge as Aina in another). Each browser tab is its own session, so both
+can be open in the same browser: every teacher gets a red "En línea" button (top bar and classroom
+header) with the students working in the editor right now, and one click shows that student's screen
+live (brief tab, editor view, keyboard input, output, knots and MichiCode chat). All people and centres are fictional. Accounts,
 submissions and recognitions are stored in Supabase; the class catalogue, forum and projects are demo
 content kept in the browser. The demo technician `tecnico@knitpurrcode.com` (admin role, same demo
 password) opens the incidents panel; the main admin account's password is not public.
