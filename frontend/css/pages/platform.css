@@ -142,3 +142,6 @@
 .live-detail h3,
 .live-detail__chat h3 { display: flex; align-items: center; gap: 0.4rem; margin: 0 0 var(--space-2); }
 .kb-palette__item { font-size: 0.74rem; }
+/* Braid in the mini blocks (home preview, history): arm centre is 13px left of the block's padding edge */
+.kb-mini .kb-c__mouth > .kb-stack > .kb-stmt::before { left: -18px; width: 18px; background-size: 8px 4px, 10px 100%, 10px 100%; background-position: 10px 50%, 0 0, 0 0; }
+.kb-mini .kb-c__mouth > .kb-stack > .kb-stmt.kb-c::before { left: -14px; width: 14px; background-size: 4px 4px, 10px 100%, 10px 100%; }

@@ -1,6 +1,7 @@
 /**
  * Code view: a plain <textarea> (native editing, undo, IME, screen readers) layered over a
- * highlighted <pre>, with a line-number gutter and error / warning markers per line.
+ * highlighted <pre>, with a line-number gutter and error / warning markers per line. Lines can also
+ * be marked as new / changed (green, like a git diff) for the teacher's live view.
  */
 import { escapeHtml, html, qs, render } from "../utils/dom.js";
 
@@ -35,6 +36,7 @@ export function createCodeView(container, { label, onInput, readonly = false } =
     html`<div class="code-view ${readonly ? "code-view--readonly" : ""}">
       <div class="code-view__gutter" aria-hidden="true"></div>
       <div class="code-view__scroller">
+        <div class="code-view__bands" aria-hidden="true"></div>
         <pre class="code-view__highlight" aria-hidden="true"><code></code></pre>
         <textarea class="code-view__input" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="${label}" ${readonly ? "readonly" : ""}></textarea>
       </div>
@@ -45,7 +47,9 @@ export function createCodeView(container, { label, onInput, readonly = false } =
   const pre = qs(".code-view__highlight code", root);
   const input = qs(".code-view__input", root);
   const scroller = qs(".code-view__scroller", root);
+  const bands = qs(".code-view__bands", root);
   let marks = new Map();
+  let lineClasses = new Map(); // line -> "new" | "changed" | "latest"
 
   const paint = () => {
     const value = input.value;
@@ -53,8 +57,16 @@ export function createCodeView(container, { label, onInput, readonly = false } =
     const lines = value.split("\n").length;
     gutter.innerHTML = Array.from({ length: lines }, (_, i) => {
       const mark = marks.get(i + 1);
-      return `<span class="code-view__line ${mark ? `is-${mark.severity}` : ""}" ${mark ? `title="${escapeHtml(mark.message)}"` : ""}>${i + 1}</span>`;
+      const diff = lineClasses.get(i + 1);
+      return `<span class="code-view__line ${mark ? `is-${mark.severity}` : ""} ${diff ? `is-${diff}` : ""}" ${mark ? `title="${escapeHtml(mark.message)}"` : ""}>${i + 1}</span>`;
     }).join("");
+    // Green bands behind new / changed lines (git-style), aligned with the text lines
+    const lineHeight = parseFloat(getComputedStyle(input).lineHeight) || 20;
+    const top = parseFloat(getComputedStyle(input).paddingTop) || 0;
+    bands.innerHTML = [...lineClasses]
+      .filter(([line]) => line <= lines)
+      .map(([line, kind]) => `<span class="code-view__band is-${kind}" style="top:${top + (line - 1) * lineHeight}px;height:${lineHeight}px"></span>`)
+      .join("");
     input.style.height = "auto";
     input.style.height = `${Math.max(input.scrollHeight, scroller.clientHeight)}px`;
     input.style.width = "auto";
@@ -97,6 +109,10 @@ export function createCodeView(container, { label, onInput, readonly = false } =
     }
   });
   input.addEventListener("blur", () => delete input.dataset.escaped);
+  // The line numbers scroll together with the code
+  scroller.addEventListener("scroll", () => {
+    gutter.scrollTop = scroller.scrollTop;
+  });
   new ResizeObserver(paint).observe(scroller);
 
   return {
@@ -118,6 +134,11 @@ export function createCodeView(container, { label, onInput, readonly = false } =
       list.forEach((m) => {
         if (!marks.has(m.line) || m.severity === "error") marks.set(m.line, m);
       });
+      paint();
+    },
+    /** classes: Map(line -> "new" | "changed" | "latest") — git-style marks in the gutter */
+    setLineClasses(classes) {
+      lineClasses = classes instanceof Map ? classes : new Map();
       paint();
     },
     revealLine(line) {

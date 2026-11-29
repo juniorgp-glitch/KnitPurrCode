@@ -7,7 +7,7 @@
 import { t } from "../../i18n/index.js";
 import { describeDiagnostic } from "../../editor/diagnostics.js";
 import { createBlockEditor } from "../../editor/editor.js";
-import { getExercise } from "../../services/learning.service.js";
+import { diffLines, getExercise } from "../../services/learning.service.js";
 import { isOnline } from "../../services/supervision.service.js";
 import { html, qs, render } from "../../utils/dom.js";
 import { timeAgo } from "../../utils/text.js";
@@ -20,6 +20,10 @@ export function mountStudentScreen(el, data, { title, badge }) {
   let state = { ...data, screen: data.screen ?? {} };
   let exercise = null;
   let typingTimer = null;
+  let editorReady = false;
+  // Git-style changes: what the student wrote since the teacher started watching (baseline)
+  let baseline = data.code ?? "";
+  let latestLines = new Set();
 
   render(
     el,
@@ -29,6 +33,9 @@ export function mountStudentScreen(el, data, { title, badge }) {
         <span class="sscreen__who">${icon("eye")} ${t("screen.of")} <strong>${UserName(data.studentName, badge)}</strong></span>
         <span class="sscreen__state" data-state></span>
         <span class="sscreen__typing" data-typing hidden>${t("screen.typing")}</span>
+        <span class="sscreen__diff" data-diff title="${t("screen.diffTitle")}"></span>
+        <button type="button" class="btn btn--ghost btn--sm sscreen__follow" data-follow hidden>${icon("eye")} ${t("screen.follow")}</button>
+        <button type="button" class="btn btn--ghost btn--sm sscreen__reset" data-reset-diff title="${t("screen.diffReset")}">${icon("refresh")}</button>
         <button type="button" class="btn btn--ghost btn--sm sscreen__full" data-full aria-pressed="false">${icon("expand")} <span>${t("screen.full")}</span></button>
       </div>
       <div class="sscreen__header">
@@ -58,7 +65,20 @@ export function mountStudentScreen(el, data, { title, badge }) {
   );
 
   const root = qs(".sscreen", el);
-  const editor = createBlockEditor(qs(".sscreen__editor", el), { lang: data.lang, code: data.code, readonly: true });
+  // The mirror follows the student's view (blocks / code / split) until the teacher picks one
+  let followView = true;
+  let applyingView = false;
+  const editor = createBlockEditor(qs(".sscreen__editor", el), {
+    lang: data.lang,
+    code: data.code,
+    readonly: true,
+    onView: () => {
+      if (applyingView || !editorReady) return;
+      followView = false;
+      qs("[data-follow]", el).hidden = false;
+    },
+  });
+  editorReady = true;
   const chat = mountMichiPanel(qs("[data-chat]", el), {
     context: null,
     enabled: false,
@@ -88,11 +108,44 @@ export function mountStudentScreen(el, data, { title, badge }) {
     else render(brief, html`<p class="muted small">${t(`screen.tab.${tab}`)}</p>`);
   }
 
+  /** Map(line -> "new" | "changed" | "latest") comparing the baseline with the current code */
+  function diffMarks() {
+    const marks = new Map();
+    let added = 0;
+    let changed = 0;
+    let previousDel = false;
+    diffLines(baseline, state.code ?? "").forEach((d) => {
+      if (d.type === "del") previousDel = true;
+      else if (d.type === "add") {
+        const kind = previousDel ? "changed" : "new";
+        if (kind === "new") added++;
+        else changed++;
+        marks.set(d.b, latestLines.has(d.b) ? "latest" : kind);
+      } else previousDel = false;
+    });
+    return { marks, added, changed };
+  }
+
+  function paintDiff() {
+    const { marks, added, changed } = diffMarks();
+    editor.setLineClasses(marks);
+    render(
+      qs("[data-diff]", el),
+      added || changed
+        ? html`<span class="sscreen__diff-add">+${added}</span> <span class="sscreen__diff-mod">~${changed}</span>`
+        : html`<span class="small">${t("screen.noChanges")}</span>`,
+    );
+  }
+
   function paint() {
     const s = state.screen;
     root.dataset.brief = s.brief === "closed" ? "closed" : "open";
     root.dataset.tutor = s.tutor === "open" ? "open" : "closed";
-    if (s.view && s.view !== editor.getView()) editor.setView(s.view);
+    if (followView && s.view && s.view !== editor.getView()) {
+      applyingView = true;
+      editor.setView(s.view);
+      applyingView = false;
+    }
     editor.setDiagnostics(state.diagnostics ?? []);
     qs("[data-stdin]", el).textContent = s.stdin || t("screen.noInput");
     qs("[data-output]", el).textContent = state.lastOutput || t("live.noOutput");
@@ -107,6 +160,7 @@ export function mountStudentScreen(el, data, { title, badge }) {
         : html`<p class="small text-ok">${t("live.noProblems")}</p>`,
     );
     root.classList.toggle("has-knots", errors.length > 0);
+    paintDiff();
     paintState();
     paintBrief();
   }
@@ -134,6 +188,16 @@ export function mountStudentScreen(el, data, { title, badge }) {
     render(fullBtn, html`${icon(on ? "close" : "expand")} <span>${t(on ? "screen.exitFull" : "screen.full")}</span>`);
   }
   fullBtn.addEventListener("click", () => setFull(!root.classList.contains("is-full")));
+  qs("[data-follow]", el).addEventListener("click", (event) => {
+    followView = true;
+    event.currentTarget.hidden = true;
+    paint();
+  });
+  qs("[data-reset-diff]", el).addEventListener("click", () => {
+    baseline = state.code ?? "";
+    latestLines = new Set();
+    paintDiff();
+  });
   const onKey = (event) => {
     if (event.key === "Escape" && root.classList.contains("is-full")) setFull(false);
   };
@@ -145,6 +209,10 @@ export function mountStudentScreen(el, data, { title, badge }) {
   return {
     update(row) {
       const codeChanged = row.code !== state.code;
+      if (codeChanged) {
+        // Lines just written by the student in this update (they pulse)
+        latestLines = new Set(diffLines(state.code ?? "", row.code ?? "").filter((d) => d.type === "add").map((d) => d.b));
+      }
       state = {
         ...state,
         code: row.code,

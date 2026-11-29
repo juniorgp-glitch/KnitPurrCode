@@ -411,3 +411,10 @@ body.sscreen-open::after { content: ""; position: fixed; inset: 0; z-index: 1999
 }
 
 .sscreen__editor > .kbe { height: 100%; }
+.sscreen__diff { display: inline-flex; gap: 0.35rem; padding: 0.1rem 0.55rem; border-radius: 999px; background: rgba(255,255,255,.1); font: 700 0.78rem var(--font-mono); }
+.sscreen__diff-add { color: #56d364; }
+.sscreen__diff-mod { color: #e3b341; }
+.sscreen__reset, .sscreen__follow { color: #eef3f5; }
+.sscreen__reset:hover, .sscreen__follow:hover { background: rgba(255,255,255,.12); color: #fff; }
+.sscreen__full { margin-left: 0; }
+.sscreen__diff { margin-left: auto; }

@@ -24,6 +24,14 @@ import { LangError, parseExpression, parseProgram, parseStatements } from "./lan
 import { describeDiagnostic } from "./diagnostics.js";
 
 const VIEW_KEY = "kpc.editor-view";
+const ZOOM_KEY = "kpc.editor-zoom";
+const ZOOM_MIN = 0.5;
+const ZOOM_MAX = 2;
+
+/** Magnifying glass with a + or − inside (zoom buttons). */
+function ZoomIcon(sign) {
+  return raw(`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6"/>${sign === "+" ? `<path d="M10.5 7.5v6"/>` : ""}</svg>`);
+}
 
 export function syntaxErrorMessage(error) {
   return describeDiagnostic({ code: `syntax_${error.code}`, line: error.line, params: error.params ?? {} });
@@ -52,6 +60,7 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
     readonly,
     paletteFilter: "",
     openCategory: "data",
+    zoom: Number(local.get(ZOOM_KEY)) || 1,
     loose: [], // blocks placed on the board but not tied to the program yet: [{ id, x, y, nodes }]
     programPos: { x: 112, y: 24 },
   };
@@ -84,7 +93,14 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
               <div class="kbe__palette-list"></div>
               <p class="kbe__trash-hint">${icon("trash")} ${t("editor.trashHint")}</p>
             </aside>`}
-        <div class="kbe__canvas" tabindex="-1" aria-label="${t("editor.canvas")}"></div>
+        <div class="kbe__canvas-wrap">
+          <div class="kbe__canvas" tabindex="-1" aria-label="${t("editor.canvas")}"></div>
+          <div class="kbe__zoom" role="group" aria-label="${t("editor.zoom.label")}">
+            <button type="button" class="kbe__zoom-btn" data-zoom="out" title="${t("editor.zoom.out")}" aria-label="${t("editor.zoom.out")}">${ZoomIcon("-")}</button>
+            <button type="button" class="kbe__zoom-level" data-zoom="reset" title="${t("editor.zoom.reset")}">100%</button>
+            <button type="button" class="kbe__zoom-btn" data-zoom="in" title="${t("editor.zoom.in")}" aria-label="${t("editor.zoom.in")}">${ZoomIcon("+")}</button>
+          </div>
+        </div>
         <div class="kbe__code"></div>
       </div>
     </div>`,
@@ -625,7 +641,8 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
         }
         if (target.board) {
           const b = qs(".kb-board", canvas).getBoundingClientRect();
-          const piece = { id: crypto.randomUUID(), x: Math.max(0, Math.round(target.board.x - b.left)), y: Math.max(0, Math.round(target.board.y - b.top)) };
+          const z = state.zoom;
+          const piece = { id: crypto.randomUUID(), x: Math.max(0, Math.round((target.board.x - b.left) / z)), y: Math.max(0, Math.round((target.board.y - b.top) / z)) };
           if (source.id) {
             // Untie a block of the program: it stays on the board, loose
             piece.nodes = [cloneWithIds(doc.get(source.id))];
@@ -685,6 +702,7 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
     enableYarnBoard({
       canvas,
       isReadonly: () => state.readonly,
+      getZoom: () => state.zoom,
       findTie,
       onTie(id, target) {
         const piece = state.loose.find((p) => p.id === id);
@@ -706,8 +724,32 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
     });
   }
 
+  // ── zoom (blocks): Ctrl + wheel or the magnifying glasses ──
+  const zoomLabel = qs(".kbe__zoom-level", root);
+  function setZoom(value) {
+    state.zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(value * 10) / 10));
+    canvas.style.setProperty("--kb-zoom", state.zoom);
+    zoomLabel.textContent = `${Math.round(state.zoom * 100)}%`;
+    local.set(ZOOM_KEY, state.zoom);
+  }
+  canvas.addEventListener(
+    "wheel",
+    (event) => {
+      if (!event.ctrlKey && !event.metaKey) return; // plain wheel keeps scrolling
+      event.preventDefault();
+      setZoom(state.zoom + (event.deltaY < 0 ? 0.1 : -0.1));
+    },
+    { passive: false },
+  );
+  setZoom(state.zoom);
+
   // ── events ──
   root.addEventListener("click", (event) => {
+    const zoomBtn = event.target.closest("[data-zoom]");
+    if (zoomBtn) {
+      const kind = zoomBtn.dataset.zoom;
+      return setZoom(kind === "reset" ? 1 : state.zoom + (kind === "in" ? 0.1 : -0.1));
+    }
     const looseDel = event.target.closest("[data-loose-del]");
     if (looseDel) {
       state.loose = state.loose.filter((p) => p.id !== looseDel.dataset.looseDel);
@@ -806,6 +848,8 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
     getProgram: () => doc.program,
     hasSyntaxError: () => Boolean(state.syntaxError),
     looseCount: () => state.loose.length,
+    /** Git-style marks in the code view: Map(line -> "new" | "changed" | "latest") */
+    setLineClasses: (classes) => codeView.setLineClasses(classes),
     getView: () => state.view,
     syntaxError: () => state.syntaxError,
     setCode(text) {

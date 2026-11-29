@@ -13,6 +13,7 @@ export default {
     compileFailShort: "Hay un nudo",
   },
   editor: {
+    zoom: { label: "Zoom de los bloques", in: "Acercar (Ctrl + rueda)", out: "Alejar (Ctrl + rueda)", reset: "Volver al 100 %" },
     syntaxBanner: "Hay un nudo en el código, en la línea {line}: {message}. Los bloques muestran la última versión sin nudos.",
     yarn: {
       spool: "Ovillo principal: aquí empieza el programa (arrástralo para moverlo)",
@@ -24,7 +25,7 @@ export default {
     },
   },
   online: { label: "En línea", count: { one: "{count} en línea", other: "{count} en línea" }, title: "Alumnos en el editor ahora mismo: pulsa para verlos en tiempo real", watch: "Ver en directo", none: "Nadie en línea", noneTitle: "Cuando un alumno abra un ejercicio, aparecerá aquí en rojo" },
-  screen: { of: "Pantalla de", typing: "escribiendo…", full: "Pantalla completa", exitFull: "Salir", noInput: "(no ha escrito nada en la entrada)", tab: { results: "El alumno está mirando sus resultados.", history: "El alumno está mirando sus versiones." } },
+  screen: { diffTitle: "Cambios desde que empezaste a mirar: + líneas nuevas (verde), ~ modificadas (ámbar)", diffReset: "Reiniciar cambios (marcar el código actual como punto de partida)", noChanges: "sin cambios", follow: "Seguir su vista", of: "Pantalla de", typing: "escribiendo…", full: "Pantalla completa", exitFull: "Salir", noInput: "(no ha escrito nada en la entrada)", tab: { results: "El alumno está mirando sus resultados.", history: "El alumno está mirando sus versiones." } },
   projects: { subtitle: "Proyectos libres que comparte tu profe: ábrelos en el editor de bloques.", classProjects: "Proyectos de la clase", noneStudent: "Tu profe todavía no ha creado proyectos en esta clase. Cuando lo haga, aparecerán aquí." },
   logros: {
     subtitle: "Seis niveles: Fácil, Normal, Difícil, Extremo, Experto y Hacker, el último. Cada nivel se desbloquea al superar el anterior.",

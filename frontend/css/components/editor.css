@@ -98,7 +98,7 @@
 .kbe[data-view="blocks"] .kbe__code { display: none; }
 .kbe[data-view="code"] .kbe__body { grid-template-columns: minmax(0, 1fr); }
 .kbe[data-view="code"] .kbe__palette,
-.kbe[data-view="code"] .kbe__canvas { display: none; }
+.kbe[data-view="code"] .kbe__canvas-wrap { display: none; }
 .kbe[data-view="split"] .kbe__body { grid-template-columns: 14rem minmax(0, 1.25fr) minmax(0, 1fr); }
 .kbe.is-readonly .kbe__body { grid-template-columns: minmax(0, 1fr); }
 .kbe.is-readonly[data-view="split"] .kbe__body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -724,3 +724,31 @@ body.kb-tying, body.kb-tying * { cursor: crosshair !important; user-select: none
 @media (prefers-reduced-motion: reduce) { .kb-cat__paw, .kb-cat__head, .kb-cat__tail, .kb-spool > span { animation: none; } }
 /* C-shaped blocks (loops, if, functions) have no border of their own: same strand position */
 .kb-c__mouth > .kb-stack > .kb-stmt.kb-c::before { left: -24px; width: 24px; background-size: 15px 4px, 10px 100%, 10px 100%; background-position: 9px 50%, 0 0, 0 0; }
+
+/* Code view scrolls inside its own box (student and teacher), line numbers follow the code */
+.kbe__code { overflow: hidden; height: 100%; }
+.code-view { grid-template-rows: minmax(0, 1fr); overflow: hidden; }
+.code-view__gutter { overflow: hidden; }
+.code-view__scroller { min-height: 0; overscroll-behavior: contain; }
+
+/* Git-style marks: new lines green, changed lines amber, the last edited line pulses */
+.code-view__bands { position: absolute; inset: 0 auto auto 0; min-width: 100%; pointer-events: none; }
+.code-view__band { position: absolute; left: 0; right: 0; background: rgba(46, 160, 67, 0.16); border-left: 3px solid #2ea043; }
+.code-view__band.is-changed { background: rgba(210, 153, 34, 0.16); border-left-color: #d29922; }
+.code-view__band.is-latest { background: rgba(46, 160, 67, 0.3); animation: band-pulse 1.4s ease-out; }
+.code-view__line.is-new, .code-view__line.is-latest { background: #2ea043; color: #fff; font-weight: 800; }
+.code-view__line.is-changed { background: #d29922; color: #fff; font-weight: 800; }
+@keyframes band-pulse { from { background: rgba(46, 160, 67, 0.55); } }
+
+/* Canvas wrapper: holds the scrolling canvas and the zoom controls (bottom right) */
+.kbe__canvas-wrap { position: relative; display: grid; min-height: 0; min-width: 0; }
+.kbe__canvas-wrap > .kbe__canvas { min-height: 0; height: 100%; }
+.kb-board { zoom: var(--kb-zoom, 1); }
+.kbe__zoom {
+  position: absolute; right: 0.75rem; bottom: 0.75rem; z-index: 8; display: inline-flex; align-items: center; gap: 0.15rem;
+  padding: 0.2rem; border: 1px solid var(--border); border-radius: 999px; background: color-mix(in srgb, var(--surface) 92%, transparent);
+  box-shadow: var(--shadow-sm); backdrop-filter: blur(4px);
+}
+.kbe__zoom-btn { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text); cursor: pointer; }
+.kbe__zoom-btn:hover { background: var(--surface-2, rgba(0,0,0,.06)); color: var(--brand-teal); }
+.kbe__zoom-level { min-width: 3.1rem; padding: 0 0.2rem; border: 0; background: none; color: var(--text-muted); font: 700 0.75rem var(--font-mono); cursor: pointer; }

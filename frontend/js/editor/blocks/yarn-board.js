@@ -14,13 +14,14 @@ export function yarnPath(x1, y1, x2, y2) {
   return `M ${x1} ${y1} C ${x1 - 40} ${y1 + sag}, ${x2 - 60} ${y2 + sag * 0.4}, ${x2} ${y2}`;
 }
 
-export function enableYarnBoard({ canvas, isReadonly, onMovePiece, onMoveProgram, findTie, onTie, onTieFail }) {
+export function enableYarnBoard({ canvas, isReadonly, getZoom = () => 1, onMovePiece, onMoveProgram, findTie, onTie, onTieFail }) {
   let active = null;
 
   const board = () => canvas.querySelector(".kb-board");
   const toBoard = (x, y) => {
     const r = board().getBoundingClientRect();
-    return { x: x - r.left, y: y - r.top };
+    const z = getZoom(); // the board is zoomed with CSS zoom: convert screen pixels to board units
+    return { x: (x - r.left) / z, y: (y - r.top) / z };
   };
 
   function clearHover() {

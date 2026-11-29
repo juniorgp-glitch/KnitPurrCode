@@ -13,6 +13,7 @@ export default {
     compileFailShort: "Hi ha un nus",
   },
   editor: {
+    zoom: { label: "Zoom dels blocs", in: "Apropar (Ctrl + roda)", out: "Allunyar (Ctrl + roda)", reset: "Tornar al 100 %" },
     syntaxBanner: "Hi ha un nus al codi, a la línia {line}: {message}. Els blocs mostren l'última versió sense nusos.",
     yarn: {
       spool: "Cabdell principal: aquí comença el programa (arrossega'l per moure'l)",
@@ -24,7 +25,7 @@ export default {
     },
   },
   online: { label: "En línia", count: { one: "{count} en línia", other: "{count} en línia" }, title: "Alumnes a l'editor ara mateix: prem per veure'ls en temps real", watch: "Veure en directe", none: "Ningú en línia", noneTitle: "Quan un alumne obri un exercici, apareixerà aquí en vermell" },
-  screen: { of: "Pantalla de", typing: "escrivint…", full: "Pantalla completa", exitFull: "Sortir", noInput: "(no ha escrit res a l'entrada)", tab: { results: "L'alumne està mirant els seus resultats.", history: "L'alumne està mirant les seves versions." } },
+  screen: { diffTitle: "Canvis des que vas començar a mirar: + línies noves (verd), ~ modificades (ambre)", diffReset: "Reiniciar canvis (marcar el codi actual com a punt de partida)", noChanges: "sense canvis", follow: "Seguir la seva vista", of: "Pantalla de", typing: "escrivint…", full: "Pantalla completa", exitFull: "Sortir", noInput: "(no ha escrit res a l'entrada)", tab: { results: "L'alumne està mirant els seus resultats.", history: "L'alumne està mirant les seves versions." } },
   projects: { subtitle: "Projectes lliures que comparteix el teu profe: obre'ls a l'editor de blocs.", classProjects: "Projectes de la classe", noneStudent: "El teu profe encara no ha creat projectes en aquesta classe. Quan ho faci, apareixeran aquí." },
   logros: {
     subtitle: "Sis nivells: Fàcil, Normal, Difícil, Extrem, Expert i Hacker, l'últim. Cada nivell es desbloqueja en superar l'anterior.",
