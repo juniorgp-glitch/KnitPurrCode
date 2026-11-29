@@ -776,3 +776,5 @@ body.kb-tying, body.kb-tying * { cursor: crosshair !important; user-select: none
 .cv-ac li { padding: 0.15rem 0.5rem; border-radius: 0.35rem; cursor: pointer; white-space: nowrap; color: var(--text); }
 .cv-ac li.is-active, .cv-ac li:hover { background: color-mix(in srgb, var(--brand-teal) 18%, transparent); }
 .cv-ac li b { color: var(--brand-teal); }
+/* In the palette, dropdowns (type, operator) can be chosen before dragging; text fields stay locked */
+.kb-palette__item select { pointer-events: auto; cursor: pointer; }

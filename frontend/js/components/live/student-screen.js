@@ -14,9 +14,11 @@ import { timeAgo } from "../../utils/text.js";
 import { icon } from "../icons.js";
 import { LevelBadge, Statement } from "../solve/brief.js";
 import { mountMichiPanel } from "../solve/michicode-panel.js";
+import { toast } from "../toast.js";
 import { UserName } from "../user-name.js";
 
-export function mountStudentScreen(el, data, { title, badge }) {
+export function mountStudentScreen(el, data, { title, badge, onHistory }) {
+  let wasOnline = null;
   let state = { ...data, screen: data.screen ?? {} };
   let exercise = null;
   let typingTimer = null;
@@ -165,13 +167,19 @@ export function mountStudentScreen(el, data, { title, badge }) {
 
   function paintState() {
     const online = isOnline({ updatedAt: state.updatedAt });
+    // The student left while the teacher was watching: tell them, and offer the versions instead
+    if (wasOnline === true && !online) toast(t("screen.wentOffline", { name: data.studentName }), { type: "info", duration: 6000 });
+    wasOnline = online;
     render(
       qs("[data-state]", el),
       online
         ? html`<span class="online-pill"><span class="online-badge__dot"></span>${t("online.label")}</span>`
-        : html`<span class="small muted">${t("live.updated", { when: timeAgo(state.updatedAt) })}</span>`,
+        : html`<span class="sscreen__offline">${t("screen.offline")}</span>${onHistory ? html` <button type="button" class="btn btn--sm btn--outline sscreen__versions" data-versions>${t("screen.versions")}</button>` : ""}`,
     );
   }
+  el.addEventListener("click", (event) => {
+    if (event.target.closest("[data-versions]")) onHistory?.();
+  });
 
   qs("[data-problems]", el).addEventListener("click", (event) => {
     const line = event.target.closest("[data-line]");

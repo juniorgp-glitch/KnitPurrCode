@@ -419,3 +419,5 @@ body.sscreen-open::after { content: ""; position: fixed; inset: 0; z-index: 1999
 .sscreen__full { margin-left: 0; }
 .sscreen__diff { margin-left: auto; }
 .sscreen__console { grid-template-columns: minmax(0, 1fr); }
+.sscreen__offline { font-size: 0.8rem; font-weight: 700; color: #ffd23f; }
+.sscreen__versions { color: #eef3f5; border-color: rgba(255,255,255,.4); }

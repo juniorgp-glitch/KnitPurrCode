@@ -94,7 +94,11 @@ export async function renderLive(el, ctx) {
       return;
     }
     // Mirror of the student's screen, updated in real time
-    const screen = mountStudentScreen(detailEl, data, { title: title(data.exercise), badge: badges.get(data.student) });
+    const screen = mountStudentScreen(detailEl, data, {
+      title: title(data.exercise),
+      badge: badges.get(data.student),
+      onHistory: () => ctx.openHistory?.(data.student, data.exercise.startsWith("project:") ? undefined : data.exercise),
+    });
     watchMessages(id, (m) => screen.addMessage(m))
       .then((stop) => cleanups.push(stop))
       .catch(() => {});

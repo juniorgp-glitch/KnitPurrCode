@@ -15,7 +15,7 @@ const size = (text, min = 1) => Math.max(min, String(text ?? "").length + 1);
 function TypeSelect(node, field, ctx, opts = {}) {
   const value = node[field] ?? "int";
   const types = typesFor(ctx.lang, { allowVoid: opts.allowVoid, current: value });
-  return html`<select class="kb-type" data-id="${node.id}" data-field="${field}" aria-label="${t("editor.aria.type")}" ${ctx.readonly ? "disabled" : ""}>${types.map(
+  return html`<select class="kb-type" data-id="${node.id}" data-field="${field}" aria-label="${t("editor.aria.type")}" ${ctx.readonly && !ctx.paletteEditable ? "disabled" : ""}>${types.map(
     (ty) => html`<option value="${ty}" ${ty === value ? "selected" : ""}>${ty}</option>`,
   )}</select>`;
 }
@@ -35,7 +35,7 @@ const PY_OPS = { "&&": "and", "||": "or" };
 const JS_OPS = { "==": "===", "!=": "!==" };
 function OpSelect(node, options, ctx) {
   const label = (op) => (isPy(ctx) ? PY_OPS[op] : ctx.lang === "js" ? JS_OPS[op] : null) ?? op;
-  return html`<select class="kb-op" data-id="${node.id}" data-field="op" aria-label="${t("editor.aria.operator")}" ${ctx.readonly ? "disabled" : ""}>${options.map(
+  return html`<select class="kb-op" data-id="${node.id}" data-field="op" aria-label="${t("editor.aria.operator")}" ${ctx.readonly && !ctx.paletteEditable ? "disabled" : ""}>${options.map(
     (op) => html`<option value="${op}" ${op === node.op ? "selected" : ""}>${label(op)}</option>`,
   )}</select>`;
 }
@@ -299,7 +299,7 @@ export function Program(program, ctx) {
 
 /** Palette item preview: the real block, read-only. */
 export function PaletteItem(item, nodes, ctx) {
-  const preview = { ...ctx, readonly: true, errors: null, warnings: null, selected: null };
+  const preview = { ...ctx, readonly: true, paletteEditable: ctx.paletteEditable, errors: null, warnings: null, selected: null };
   const content = item.kind === "expr" ? Expr(nodes[0], preview) : nodes.map((n) => Statement(n, preview));
   return html`<div class="kb-palette__item" data-palette="${item.id}" data-kind="${item.kind}" tabindex="0" role="button" aria-label="${t(`editor.blocks.${item.tip ?? item.id}`, { op: item.op ?? "" })}" title="${t(`editor.blocks.${item.tip ?? item.id}`, { op: item.op ?? "" })}">${content}</div>`;
 }

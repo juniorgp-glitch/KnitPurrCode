@@ -182,7 +182,7 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
         const open = filter || state.openCategory === cat.id;
         return html`<section class="kbe__cat" data-cat="${cat.id}" style="--cat:${cat.color}">
           <button type="button" class="kbe__cat-head" data-toggle-cat="${cat.id}" aria-expanded="${String(Boolean(open))}"><span class="kbe__cat-dot"></span>${t(`editor.cat.${cat.id}`)}<span class="kbe__cat-count">${items.length}</span></button>
-          <div class="kbe__cat-items" ${open ? "" : "hidden"}>${items.map((item) => PaletteItem(item, item.make(), ctx()))}</div>
+          <div class="kbe__cat-items" ${open ? "" : "hidden"}>${items.map((item) => PaletteItem(item, paletteTemplate(item), { ...ctx(), paletteEditable: true }))}</div>
         </section>`;
       }),
     );
@@ -619,9 +619,33 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
   }
 
   // ── inserting from the palette (click / keyboard / drop) ──
+  // Palette templates keep what the student chose in their dropdowns (type, operator…) before dragging
+  const paletteCache = new Map();
+  function paletteTemplate(item) {
+    if (!paletteCache.has(item.id)) paletteCache.set(item.id, cloneWithIds(item.make()));
+    return paletteCache.get(item.id);
+  }
+  function findInTemplate(nodes, id) {
+    const stack = [...nodes];
+    while (stack.length) {
+      const n = stack.pop();
+      if (!n || typeof n !== "object") continue;
+      if (n.id === id) return n;
+      Object.values(n).forEach((v) => v && typeof v === "object" && stack.push(...(Array.isArray(v) ? v : [v])));
+    }
+    return null;
+  }
+  paletteEl?.addEventListener("change", (event) => {
+    const sel = event.target.closest("select[data-id]");
+    const itemEl = event.target.closest("[data-palette]");
+    if (!sel || !itemEl) return;
+    const nodes = paletteCache.get(itemEl.dataset.palette);
+    const node = nodes && findInTemplate(nodes, sel.dataset.id);
+    if (node) node[sel.dataset.field] = sel.value;
+  });
   function paletteNodes(itemId) {
     const item = paletteFor(lang).flatMap((c) => c.items).find((i) => i.id === itemId);
-    return item ? { item, nodes: cloneWithIds(item.make()) } : null;
+    return item ? { item, nodes: cloneWithIds(paletteTemplate(item)) } : null;
   }
 
   function mainFunction() {
