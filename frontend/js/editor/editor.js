@@ -683,7 +683,10 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
     if (stmt && stack) {
       const children = [...stack.children].filter((c) => c.classList.contains("kb-stmt"));
       ({ owner, key } = stack.dataset);
-      index = children.findIndex((c) => c === stmt || c.contains(stmt)) + 1;
+      const child = children.find((c) => c === stmt || c.contains(stmt));
+      const box = child.getBoundingClientRect();
+      // Upper half of a block: tie before it; lower half: after it
+      index = children.indexOf(child) + (y < box.top + box.height / 2 ? 0 : 1);
       el = stmt;
     } else if (stack) {
       ({ owner, key } = stack.dataset);
