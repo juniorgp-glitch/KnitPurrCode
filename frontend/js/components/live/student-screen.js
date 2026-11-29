@@ -41,7 +41,7 @@ export function mountStudentScreen(el, data, { title, badge }) {
           <div class="sscreen__tabs" data-tabs>
             ${["statement", "results", "history"].map((tab) => html`<span data-tab="${tab}">${t(`solve.tabs.${tab}`)}</span>`)}
           </div>
-          <div class="sscreen__brief-content" data-brief></div>
+          <div class="sscreen__brief-content" data-brief-content></div>
         </aside>
         <main class="sscreen__main">
           <div class="sscreen__editor"></div>
@@ -83,7 +83,7 @@ export function mountStudentScreen(el, data, { title, badge }) {
   function paintBrief() {
     const tab = state.screen.tab ?? "statement";
     el.querySelectorAll("[data-tab]").forEach((s) => s.classList.toggle("is-active", s.dataset.tab === tab));
-    const brief = qs("[data-brief]", el);
+    const brief = qs("[data-brief-content]", el);
     if (tab === "statement") render(brief, exercise ? Statement(exercise) : html`<p class="muted small">${t("solve.sandboxText")}</p>`);
     else render(brief, html`<p class="muted small">${t(`screen.tab.${tab}`)}</p>`);
   }
