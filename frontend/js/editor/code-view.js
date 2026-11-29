@@ -89,12 +89,83 @@ export function createCodeView(container, { label, onInput, onGutterClick, lang 
     input.style.width = `${Math.max(input.scrollWidth, scroller.clientWidth)}px`;
   };
 
-  input.addEventListener("input", () => {
+  // ── autocomplete (the classic Tab of code editors) ──
+  const words = lang === "py" ? [...PY_KEYWORDS, ...PY_CONSOLE, "len", "int", "str", "float", "range", "append"] : lang === "js" ? [...JS_KEYWORDS, ...JS_CONSOLE, "Number", "length", "push", "Math"] : [...KEYWORDS, ...CONSOLE];
+  const ac = document.createElement("ul");
+  ac.className = "cv-ac";
+  ac.hidden = true;
+  ac.setAttribute("role", "listbox");
+  scroller.append(ac);
+  let acItems = [];
+  let acIndex = 0;
+  const closeAc = () => {
+    ac.hidden = true;
+    acItems = [];
+  };
+  function prefixAtCaret() {
+    const before = input.value.slice(0, input.selectionStart);
+    const m = before.match(/[A-Za-z_]\w*$/);
+    if (!m || /\w/.test(input.value[input.selectionStart] ?? "")) return null;
+    return { word: m[0], before };
+  }
+  function updateAc() {
+    const p = readonly ? null : prefixAtCaret();
+    if (!p) return closeAc();
+    const counts = new Map();
+    (input.value.match(/[A-Za-z_]\w*/g) ?? []).forEach((w) => counts.set(w, (counts.get(w) ?? 0) + 1));
+    const own = [...counts.keys()].filter((w) => w !== p.word || counts.get(w) > 1);
+    acItems = [...new Set([...own, ...words])].filter((w) => w.startsWith(p.word) && w !== p.word).sort((a, b) => a.length - b.length || a.localeCompare(b)).slice(0, 6);
+    if (!acItems.length) return closeAc();
+    acIndex = 0;
+    const lines = p.before.split("\n");
+    const cs = getComputedStyle(input);
+    const lineHeight = parseFloat(cs.lineHeight) || 20;
+    const charW = (parseFloat(cs.fontSize) || 14) * 0.6;
+    ac.style.top = `${(parseFloat(cs.paddingTop) || 0) + lines.length * lineHeight}px`;
+    ac.style.left = `${(parseFloat(cs.paddingLeft) || 0) + (lines[lines.length - 1].length - p.word.length) * charW}px`;
+    ac.innerHTML = acItems.map((w, i) => `<li role="option" data-ac="${escapeHtml(w)}" class="${i === 0 ? "is-active" : ""}"><b>${escapeHtml(p.word)}</b>${escapeHtml(w.slice(p.word.length))}</li>`).join("");
+    ac.hidden = false;
+  }
+  function acceptAc(word) {
+    const p = prefixAtCaret();
+    if (!p) return closeAc();
+    input.setRangeText(word, input.selectionStart - p.word.length, input.selectionStart, "end");
+    closeAc();
+    input.dispatchEvent(new Event("input"));
+  }
+  ac.addEventListener("mousedown", (event) => {
+    const li = event.target.closest("[data-ac]");
+    if (li) {
+      event.preventDefault();
+      acceptAc(li.dataset.ac);
+    }
+  });
+  input.addEventListener("blur", () => setTimeout(closeAc, 150));
+
+  input.addEventListener("input", (event) => {
     paint();
     onInput?.(input.value);
+    if (event.isTrusted) updateAc();
   });
   input.addEventListener("keydown", (event) => {
     if (readonly) return;
+    if (!ac.hidden && acItems.length) {
+      if (event.key === "Tab" || event.key === "Enter") {
+        event.preventDefault();
+        acceptAc(acItems[acIndex]);
+        return;
+      }
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        acIndex = (acIndex + (event.key === "ArrowDown" ? 1 : acItems.length - 1)) % acItems.length;
+        [...ac.children].forEach((li, i) => li.classList.toggle("is-active", i === acIndex));
+        return;
+      }
+      if (event.key === "Escape") {
+        closeAc();
+        return;
+      }
+    }
     // Tab inserts 4 spaces (Esc then Tab leaves the editor, like most code editors)
     if (event.key === "Tab" && !event.shiftKey && !input.dataset.escaped) {
       event.preventDefault();
