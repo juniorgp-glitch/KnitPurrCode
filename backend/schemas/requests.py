@@ -82,3 +82,13 @@ class IncidentPatch(BaseModel):
 class ReviewRequest(BaseModel):
     rating: int = Field(ge=1, le=5)
     text: str = Field(min_length=10, max_length=600)
+
+
+class TeacherQuestion(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+
+
+class IntegrityCheck(BaseModel):
+    course: str = Field(min_length=1, max_length=20)
+    message: str = Field(min_length=1, max_length=1000)
+    locale: Literal["es", "ca", "en"] = "es"

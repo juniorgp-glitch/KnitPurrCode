@@ -614,3 +614,74 @@ body.kb-dragging * { cursor: grabbing !important; user-select: none; }
 .kb-stmt.is-selected:not(.kb-c),
 .kb-expr.is-selected { outline-offset: 3px; }
 .kb-stack__empty { border-radius: 999px; }
+/* ── Free board: loose pieces tied with yarn threads ── */
+.kbe__canvas { position: relative; padding: 0; }
+.kb-board { position: relative; min-width: 100%; min-height: 100%; width: max-content; padding-bottom: 6rem; padding-right: 4rem; }
+.kb-board > .kb-program { position: absolute; min-width: min(34rem, 80%); }
+.kb-program > .kb-stack { min-height: 10rem; }
+.kb-threads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 5; }
+.kb-thread { fill: none; stroke: #e8749a; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 2 7; filter: drop-shadow(0 1px 0 rgba(0,0,0,.18)); }
+.kb-thread--live { stroke-dasharray: none; stroke: #e8749a; animation: none; }
+body.kb-tying, body.kb-tying * { cursor: crosshair !important; user-select: none; }
+
+/* The main yarn ball: where the program starts (drag it to move the program) */
+.kb-spool {
+  position: absolute; left: -3.1rem; top: -0.2rem; width: 2.5rem; height: 2.5rem; padding: 0;
+  border: 0; border-radius: 50%; cursor: grab; background: none;
+}
+.kb-spool > span, .kb-knot > span {
+  display: block; width: 100%; height: 100%; border-radius: 50%;
+  background:
+    repeating-linear-gradient(35deg, rgba(255,255,255,.55) 0 2px, transparent 2px 6px),
+    repeating-linear-gradient(-50deg, rgba(0,0,0,.12) 0 2px, transparent 2px 7px),
+    radial-gradient(circle at 35% 30%, #ffb3cc, #e8749a 70%);
+  box-shadow: 0 2px 6px rgba(0,0,0,.2);
+}
+.kb-spool::after {
+  content: ""; position: absolute; left: 100%; top: 50%; width: 0.9rem; height: 4px; border-radius: 2px;
+  background: repeating-linear-gradient(90deg, #e8749a 0 5px, transparent 5px 8px);
+}
+.kb-spool:active { cursor: grabbing; }
+
+/* A loose piece: not part of the program until tied */
+.kb-loose {
+  position: absolute; z-index: 4; display: flex; align-items: flex-start; gap: 0.35rem;
+  padding: 0.5rem 0.6rem 0.5rem 0.4rem; border: 2px dashed color-mix(in srgb, #e8749a 60%, transparent);
+  border-radius: 1.2rem; background: color-mix(in srgb, var(--surface) 82%, transparent);
+  cursor: grab; box-shadow: var(--shadow-sm); animation: loose-in 260ms ease-out;
+}
+.kb-loose:active { cursor: grabbing; }
+.kb-loose__blocks { pointer-events: none; }
+.kb-loose__blocks .kb { opacity: 0.92; }
+.kb-knot {
+  position: relative; flex: none; width: 1.7rem; height: 1.7rem; margin-top: 0.2rem; padding: 0; border: 0;
+  border-radius: 50%; background: none; cursor: crosshair; animation: knot-pulse 1.8s ease-in-out infinite;
+}
+.kb-knot::after {
+  content: ""; position: absolute; right: 70%; top: 70%; width: 1.3rem; height: 1.3rem;
+  border-left: 3px dotted #e8749a; border-bottom: 3px dotted #e8749a; border-radius: 0 0 0 1rem; pointer-events: none;
+}
+.kb-loose__del {
+  flex: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; border-radius: 50%;
+  background: var(--surface-2, rgba(0,0,0,.06)); color: var(--text-muted); cursor: pointer;
+}
+.kb-loose__del svg { width: 0.85rem; height: 0.85rem; }
+.kb-loose-note {
+  position: sticky; left: 0.75rem; top: 0.6rem; z-index: 6; display: inline-flex; align-items: center; gap: 0.4rem;
+  margin: 0.6rem 0.75rem; padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+  background: #fff1f6; color: #9b2c55; border: 1px solid #f5bdd0;
+}
+.kb-loose-note svg { width: 1rem; height: 1rem; }
+.kb-tie-target { outline: 3px solid #e8749a; outline-offset: 3px; border-radius: 1rem; }
+.kb-stmt.is-tied { animation: tied 900ms ease-out; }
+@keyframes loose-in { from { transform: scale(.9); opacity: 0; } }
+@keyframes knot-pulse { 50% { transform: scale(1.12); } }
+@keyframes tied { 0% { box-shadow: 0 0 0 0 rgba(232,116,154,.7); } 100% { box-shadow: 0 0 0 14px rgba(232,116,154,0); } }
+
+/* Errors are knots in the yarn */
+.kb-badge--knot {
+  display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: #fff; color: var(--danger, #c62828); border: 2px solid currentColor; animation: knot-shake 1.4s ease-in-out infinite;
+}
+@keyframes knot-shake { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-12deg); } 90% { transform: rotate(12deg); } }
+@media (prefers-reduced-motion: reduce) { .kb-knot, .kb-badge--knot, .kb-loose, .kb-stmt.is-tied { animation: none; } }

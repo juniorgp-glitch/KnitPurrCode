@@ -58,8 +58,13 @@ def main() -> None:
     for slug, versions in VERSIONS.items():
         for code in versions:
             result = client.post(f"/api/exercises/{slug}/submit", headers=headers, json={"code": code}).json()
-            print(slug, "v", result["version"], "compiles" if result["compile"]["ok"] else "syntax error",
-                  "passed" if result["passed"] else f"{result['score']}%")
+            print(
+                slug,
+                "v",
+                result["version"],
+                "compiles" if result["compile"]["ok"] else "syntax error",
+                "passed" if result["passed"] else f"{result['score']}%",
+            )
         client.post("/api/live", headers=headers, json={"exercise": slug, "code": versions[-1], "selected": ""})
 
 

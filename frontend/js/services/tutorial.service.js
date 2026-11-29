@@ -81,7 +81,7 @@ const STEPS = {
 };
 
 /** Extra step explaining the classroom section that is open right now. */
-const SECTION_STEPS = ["projects", "summary", "content", "practice", "exam", "assignments", "forum", "students", "live", "history"];
+const SECTION_STEPS = ["projects", "summary", "content", "practice", "achievements", "exam", "assignments", "forum", "students", "live", "history"];
 
 export function getSteps(page) {
   let steps = STEPS[page] ?? STEPS.home;

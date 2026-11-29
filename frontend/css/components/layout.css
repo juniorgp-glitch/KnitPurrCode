@@ -316,3 +316,23 @@
 .dropdown__item--emergency .icon { color: #2a2420; }
 .btn--emergency { background: #ffd23f; color: #2a2420; border-color: #e0b100; font-weight: 800; }
 .btn--emergency:hover { background: #ffc400; color: #2a2420; }
+
+/* ── Achievements mode (classroom) ── */
+.logros-summary { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-4); }
+.logros-summary__count strong { font-size: 2.2rem; }
+.logros-summary__count span { color: var(--text-muted); font-weight: 700; }
+.logros-ladder { list-style: none; margin: 0 0 var(--space-6); padding: 0 0 0 1.4rem; position: relative; display: grid; gap: var(--space-3); }
+.logros-ladder::before { content: ""; position: absolute; left: 0.55rem; top: 1rem; bottom: 1rem; width: 4px; border-radius: 2px; background: repeating-linear-gradient(180deg, #e8749a 0 8px, transparent 8px 13px); }
+.logro { position: relative; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-lg, 1rem); background: var(--surface); }
+.logro__medal { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; margin-left: -2.4rem; border-radius: 50%; background: var(--surface); border: 3px solid var(--border); font-size: 1.2rem; }
+.logro__body { flex: 1; display: grid; gap: 0.15rem; min-width: 0; }
+.logro__level { font-size: 0.75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+.logro.is-done .logro__medal { border-color: #2e9e5b; background: #e9f8ef; }
+.logro.is-next { border-color: #e8749a; box-shadow: 0 0 0 3px color-mix(in srgb, #e8749a 25%, transparent); }
+.logro.is-locked { opacity: 0.6; }
+.logro--l6.is-done .logro__medal { border-color: #19c37d; background: #0d1117; color: #19c37d; }
+.logros-colors { display: grid; gap: var(--space-3); }
+.logros-color { display: grid; gap: 0.25rem; }
+.logros-color.is-done { border-color: #2e9e5b; }
+.logros-color__preview { font-size: 1.15rem; font-weight: 800; }
+@media (max-width: 560px) { .logro { flex-wrap: wrap; } }

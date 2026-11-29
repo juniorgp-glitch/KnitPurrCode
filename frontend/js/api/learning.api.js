@@ -12,3 +12,4 @@ export const tutorHistory = (slug) => apiGet(`/tutor/history?exercise=${encodeUR
 export const myProgress = () => apiGet("/me/progress");
 export const mySubmissions = (slug) => apiGet(`/me/submissions${slug ? `?exercise=${encodeURIComponent(slug)}` : ""}`);
 export const submission = (id) => apiGet(`/submissions/${Number(id)}`);
+export const tutorIntegrity = (payload) => apiPost("/tutor/integrity", payload);

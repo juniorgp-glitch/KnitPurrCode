@@ -10,6 +10,7 @@ export const SECTIONS = [
   { id: "summary", icon: "summary" },
   { id: "content", icon: "book" },
   { id: "practice", icon: "dumbbell" },
+  { id: "achievements", icon: "trophy" },
   { id: "exam", icon: "exam" },
   { id: "assignments", icon: "clipboard" },
   { id: "forum", icon: "forum" },

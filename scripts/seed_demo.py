@@ -56,6 +56,7 @@ COURSES = [
     ("k-mak", "Depuración en C", "t-pau", "c-fila", "c", ["s-oriol"]),
 ]
 
+
 def find_user_id(admin, email: str) -> str | None:
     page = 1
     while True:
@@ -123,6 +124,18 @@ def main() -> None:
         {"slug": "a-admin", "full_name": "Equipo KnitPurrCode", "email": "admin@knitpurrcode.com", "role": "admin"}
     ).eq("id", uid).execute()
     print("user a-admin")
+
+    # Public demo technician (admin role) so the jury can open the incidents panel
+    uid = ensure_user(admin, "tecnico@knitpurrcode.com", DEMO_PASSWORD, "Técnico de soporte (demo)")
+    db.table("profiles").update(
+        {
+            "slug": "a-tecnico",
+            "full_name": "Técnico de soporte (demo)",
+            "email": "tecnico@knitpurrcode.com",
+            "role": "admin",
+        }
+    ).eq("id", uid).execute()
+    print("user a-tecnico")
 
     for slug, name, teacher, center, lang, students in COURSES:
         row = {

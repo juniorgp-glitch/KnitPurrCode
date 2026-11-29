@@ -12,7 +12,7 @@ import { html, qs, render } from "../utils/dom.js";
 import { formatDateTime, normalize } from "../utils/text.js";
 
 const STATUSES = ["open", "in_progress", "resolved", "dismissed"];
-const CATEGORIES = ["bug", "content", "account", "classroom", "abuse", "other"];
+const CATEGORIES = ["bug", "content", "account", "classroom", "abuse", "other", "integrity"];
 const TONE = { open: "danger", in_progress: "warn", resolved: "ok", dismissed: "" };
 
 export async function initAdminPage() {
@@ -84,7 +84,7 @@ export async function initAdminPage() {
               <td class="nowrap">${formatDateTime(i.createdAt)}<br><span class="small muted">#${i.id}</span></td>
               <td>${i.reporterName}</td>
               <td>${roleLabel(i.reporterRole)}</td>
-              <td><span class="badge badge--plain">${t(`incidents.categories.${i.category}`)}</span></td>
+              <td><span class="badge badge--plain">${t(`incidents.categories.${i.category}`)}</span>${i.source === "michicode" ? html`<br><span class="badge badge--warn">${t("admin.automatic")}</span>` : ""}</td>
               <td class="admin-desc">
                 <p>${i.description}</p>
                 ${i.page ? html`<p class="small muted">${icon("monitor")} ${i.page}</p>` : ""}

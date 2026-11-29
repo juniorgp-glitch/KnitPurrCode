@@ -41,6 +41,8 @@ select = ["E", "F", "I", "UP", "B"]
 # Exercise statements and test fixtures are long localized strings / code samples
 "backend/content/*.py" = ["E501"]
 "tests/**/*.py" = ["E501"]
+# Multilingual regular expressions and refusal messages
+"backend/services/integrity.py" = ["E501"]
 
 [tool.ruff.lint.isort]
 # The supabase/ folder (migrations) must not make the supabase package look first-party

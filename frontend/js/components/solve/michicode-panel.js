@@ -12,6 +12,7 @@ import { ask, explainError, explainSelection, tutorHistory } from "../../service
 import { fromHtml, html, qs, render } from "../../utils/dom.js";
 import { icon } from "../icons.js";
 import { richText } from "../workspace/code-tutor.js";
+import { showAngry } from "./compile-overlay.js";
 
 const Message = (m) =>
   m.role === "student"
@@ -99,7 +100,8 @@ export function mountMichiPanel(container, { context, enabled = true, getState, 
     messagesEl.scrollTop = messagesEl.scrollHeight;
     try {
       const reply = await ask({ message: label, mode, context, selection: getSelection(), state: getState(), code: getCode() });
-      messages.push({ role: "tutor", mode, text: reply.text });
+      messages.push({ role: "tutor", mode: reply.blocked ? "error" : mode, text: reply.text });
+      if (reply.blocked) showAngry(t("michi.angryTitle"), reply.text);
     } catch (error) {
       messages.push({ role: "tutor", mode: "error", text: errorMessage(error) });
     } finally {

@@ -20,6 +20,7 @@ from backend.core.config import get_settings
 from backend.core.errors import ApiError
 from backend.core.security import CurrentUser
 from backend.repositories import live as live_repo
+from backend.services import integrity
 from backend.services.coursework import SANDBOX_PREFIX, classroom_access, exercise_access
 
 log = logging.getLogger(__name__)
@@ -84,6 +85,20 @@ def ask(
     ratelimit.enforce(user.id, "tutor_day")
 
     live_repo.add_message(session["id"], "student", mode, message.strip()[:1000] or "·")
+    if mode == "explain" and integrity.asks_for_solution(message):
+        title = exercise.title[locale] if exercise else slug
+        integrity.file_incident(user, title, message)
+        reply = integrity.REFUSAL[locale]
+        stored = live_repo.add_message(session["id"], "tutor", "error", reply)
+        return {
+            "reply": reply,
+            "mode": mode,
+            "hintLevel": None,
+            "source": "integrity",
+            "blocked": True,
+            "messageId": stored["id"],
+            "sessionId": session["id"],
+        }
     hint_level = None
     source = "local"
     if mode == "hint":
@@ -176,3 +191,16 @@ def _ai_answer(exercise, mode: str, message: str, locale: str, code: str, local_
     if not answer or _looks_like_solution(answer, exercise):
         return None
     return answer[:3000]
+
+
+def check_integrity(user: CurrentUser, course: str, message: str, locale: str) -> dict:
+    """Classroom chatbot (no exercise open): same rule, same automatic incident."""
+    if user.role != "student":
+        raise ApiError(403, "students_only")
+    classroom_access(user, course)
+    ratelimit.enforce(user.id, "tutor")
+    locale = locale if locale in ("es", "ca", "en") else "es"
+    if not integrity.asks_for_solution(message):
+        return {"blocked": False}
+    integrity.file_incident(user, course, message)
+    return {"blocked": True, "reply": integrity.REFUSAL[locale]}

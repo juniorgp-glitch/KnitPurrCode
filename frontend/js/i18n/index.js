@@ -18,6 +18,9 @@ import es from "./locales/es.js";
 import caPlatform from "./locales/platform/ca.js";
 import enPlatform from "./locales/platform/en.js";
 import esPlatform from "./locales/platform/es.js";
+import caPhase4 from "./locales/phase4/ca.js";
+import enPhase4 from "./locales/phase4/en.js";
+import esPhase4 from "./locales/phase4/es.js";
 
 /** Deep merge: later dictionaries add keys to (or override) namespaces of earlier ones. */
 function merge(...dicts) {
@@ -32,7 +35,11 @@ function merge(...dicts) {
 }
 
 // Each locale = general UI strings + editor / compiler / runtime messages + platform features
-const DICTIONARIES = { es: merge(es, esEditor, esPlatform), ca: merge(ca, caEditor, caPlatform), en: merge(en, enEditor, enPlatform) };
+const DICTIONARIES = {
+  es: merge(es, esEditor, esPlatform, esPhase4),
+  ca: merge(ca, caEditor, caPlatform, caPhase4),
+  en: merge(en, enEditor, enPlatform, enPhase4),
+};
 
 export const LOCALES = [
   { code: "es", label: "Español", short: "ES" },

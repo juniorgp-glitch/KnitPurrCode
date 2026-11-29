@@ -175,7 +175,14 @@ Open the site, click **Iniciar sesión** and pick a demo account (password `Demo
 student `aina.costa@knitpurrcode.com`, teacher `marta.vidal@knitpurrcode.com` (open *Supervisión en directo*
 in one window and a challenge as Aina in another). All people and centres are fictional. Accounts,
 submissions and recognitions are stored in Supabase; the class catalogue, forum and projects are demo
-content kept in the browser. The admin account's password is not public.
+content kept in the browser. The demo technician `tecnico@knitpurrcode.com` (admin role, same demo
+password) opens the incidents panel; the main admin account's password is not public.
+
+In the editor, blocks dragged from the palette land loose on the board and join the program only when
+tied to it with a yarn thread (drag from the piece's knot to a block). Errors are shown as knots.
+Students ask MichiCode for help; asking it to solve the exercise shows an angry MichiCode and files an
+automatic *integrity* incident. Teachers get a different chatbot that answers questions about their
+class from real data (who is stuck, common errors, a student's progress…).
 
 ## 👥 Team
 

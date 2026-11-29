@@ -26,7 +26,7 @@ const flatten = (obj, prefix = "") =>
 
 const locales = {};
 for (const code of ["es", "ca", "en"]) {
-  locales[code] = merge(await load(`${code}.js`), await load(`editor/${code}.js`), await load(`platform/${code}.js`));
+  locales[code] = merge(await load(`${code}.js`), await load(`editor/${code}.js`), await load(`platform/${code}.js`), await load(`phase4/${code}.js`));
 }
 const keys = Object.fromEntries(Object.entries(locales).map(([c, d]) => [c, new Set(flatten(d))]));
 

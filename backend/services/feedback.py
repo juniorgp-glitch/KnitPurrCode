@@ -7,7 +7,8 @@ from backend.core.errors import ApiError
 from backend.core.security import CurrentUser
 from backend.repositories import feedback as repo
 
-CATEGORIES = ("bug", "content", "account", "classroom", "abuse", "other")
+USER_CATEGORIES = ("bug", "content", "account", "classroom", "abuse", "other")
+CATEGORIES = (*USER_CATEGORIES, "integrity")  # integrity: filed automatically by MichiCode
 STATUSES = ("open", "in_progress", "resolved", "dismissed")
 
 
@@ -23,13 +24,14 @@ def _incident_view(row: dict) -> dict:
         "adminNote": row["admin_note"],
         "createdAt": row["created_at"],
         "updatedAt": row["updated_at"],
+        "source": row.get("source", "user"),
     }
 
 
 def report(user: CurrentUser, category: str, description: str, page: str) -> dict:
     if user.role not in ("student", "teacher"):
         raise ApiError(403, "forbidden")
-    if category not in CATEGORIES:
+    if category not in USER_CATEGORIES:
         raise ApiError(422, "invalid_input", fields=["category"])
     description = description.strip()
     if not 10 <= len(description) <= 2000:

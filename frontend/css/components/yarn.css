@@ -201,3 +201,6 @@
 @media (prefers-reduced-motion: reduce) {
   .yarn-roller__ball, .yarn-roller__ball svg { animation-duration: 4s; }
 }
+
+.section-loading--yarn { flex-direction: column; gap: var(--space-2); padding-block: var(--space-6); text-align: center; color: var(--text-muted); font-weight: 700; }
+.section-loading--yarn .yarn-roller { width: 10rem; }

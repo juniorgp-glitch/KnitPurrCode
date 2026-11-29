@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Path, Query
 
 from backend.core.security import UserDep
-from backend.schemas.requests import LivePush, RunReport, RunRequest, SubmitRequest, TutorRequest
+from backend.schemas.requests import IntegrityCheck, LivePush, RunReport, RunRequest, SubmitRequest, TutorRequest
 from backend.services import coursework, supervision, tutor
 
 router = APIRouter()
@@ -46,6 +46,11 @@ def ask_tutor(body: TutorRequest, user: UserDep) -> dict:
     return tutor.ask(
         user, body.exercise, body.mode, body.message, body.locale, body.local_answer, body.code, body.course, body.lang
     )
+
+
+@router.post("/tutor/integrity")
+def tutor_integrity(body: IntegrityCheck, user: UserDep) -> dict:
+    return tutor.check_integrity(user, body.course, body.message, body.locale)
 
 
 @router.get("/tutor/history")

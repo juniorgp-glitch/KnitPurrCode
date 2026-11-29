@@ -15,6 +15,7 @@ import { t } from "../../i18n/index.js";
 import { errorMessage, getCurrentUser, requireAuth } from "../../services/auth.service.js";
 import { getClassroom } from "../../services/classroom.service.js";
 import { html, qs, render } from "../../utils/dom.js";
+import { renderAchievements } from "./sections/achievements.js";
 import { renderAssignments } from "./sections/assignments.js";
 import { renderContent } from "./sections/content.js";
 import { renderExam } from "./sections/exam.js";
@@ -32,6 +33,7 @@ const RENDERERS = {
   summary: renderSummary,
   content: renderContent,
   practice: renderPractice,
+  achievements: renderAchievements,
   exam: renderExam,
   assignments: renderAssignments,
   forum: renderForum,
@@ -102,7 +104,7 @@ export async function initClassroomPage() {
   mountUserMenu(qs(".ws-header__account", root), { compact: true });
   wireShellControls(qs(".ws-header", root));
 
-  const tutor = mountCodeTutor(qs("#ws-tutor", root), { course, onOpenRequest: () => layout.open("tutor") });
+  const tutor = mountCodeTutor(qs("#ws-tutor", root), { course, isTeacher, onOpenRequest: () => layout.open("tutor") });
   layout.onChange((state) => {
     if (state.tutor) setTimeout(() => tutor.focusInput(), 330);
   });

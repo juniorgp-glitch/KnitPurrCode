@@ -20,3 +20,4 @@ export const updateIncident = (id, patch) => apiPatch(`/admin/incidents/${Number
 export const reviews = () => apiGet("/reviews");
 export const saveReview = (payload) => apiPut("/reviews/mine", payload);
 export const deleteReview = () => apiDelete("/reviews/mine");
+export const askClassAssistant = (course, question) => apiPost(`/teacher/classrooms/${encodeURIComponent(course)}/assistant`, { question });

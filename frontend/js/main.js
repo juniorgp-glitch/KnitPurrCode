@@ -20,7 +20,8 @@ import { mountFooter } from "./components/footer.js";
 import { mountNavbar } from "./components/navbar.js";
 import { startTutorial } from "./components/tutorial.js";
 import { mountYarnBall } from "./components/yarn-ball.js";
-import { translateDom } from "./i18n/index.js";
+import { hideLoadingScreen, showLoadingScreen } from "./components/yarn-loader.js";
+import { t, translateDom } from "./i18n/index.js";
 import { initClassroomPage } from "./pages/classroom/classroom.page.js";
 import { initClassroomsPage } from "./pages/classrooms.page.js";
 import { initHomePage } from "./pages/home.page.js";
@@ -91,7 +92,12 @@ function boot() {
   on(EVENTS.tutorialStart, ({ page }) => startTutorial(page));
 
   const pageName = document.body.dataset.page;
-  pages[pageName]?.();
+  // Pages that load data show the yarn loading screen until they are ready
+  const loads = shell !== "site" && pageName !== "settings";
+  if (loads) showLoadingScreen(t("common.loadingScreen"));
+  Promise.resolve(pages[pageName]?.())
+    .catch((error) => console.error(error))
+    .finally(() => loads && hideLoadingScreen(400));
   initReveal();
 
   const params = new URLSearchParams(location.search);

@@ -3,8 +3,8 @@
 from fastapi import APIRouter, Path, Query
 
 from backend.core.security import AdminDep, OptionalUserDep, TeacherDep, UserDep
-from backend.schemas.requests import IncidentPatch, IncidentRequest, ReviewRequest
-from backend.services import feedback, supervision
+from backend.schemas.requests import IncidentPatch, IncidentRequest, ReviewRequest, TeacherQuestion
+from backend.services import feedback, supervision, teacher_assistant
 
 router = APIRouter()
 
@@ -28,6 +28,11 @@ def student_history(
     exercise: str | None = Query(default=None, max_length=80),
 ) -> dict:
     return supervision.student_submissions(user, course, student, exercise)
+
+
+@router.post("/teacher/classrooms/{course}/assistant")
+def teacher_assistant_ask(body: TeacherQuestion, user: TeacherDep, course: str = Path(max_length=20)) -> dict:
+    return teacher_assistant.ask(user, course, body.question)
 
 
 # ── incidents ──

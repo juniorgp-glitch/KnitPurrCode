@@ -1,7 +1,8 @@
 /**
  * Pointer-based drag and drop (mouse, pen and touch). Statement blocks drop between other
  * statements (an insertion line shows where); expression blocks drop into hollow slots.
- * Dropping a block back on the palette deletes it.
+ * Dropping a block back on the palette deletes it. Statement blocks from the palette, and program
+ * blocks dropped on empty space, land loose on the board (see yarn-board.js).
  */
 
 const THRESHOLD = 5;
@@ -97,7 +98,13 @@ export function enableDragAndDrop({ root, canvas, palette, describe, validate, o
     drag.ghost.style.transform = `translate(${x - drag.offsetX}px, ${y - drag.offsetY}px)`;
     canvas.querySelector(".kb-drop-target")?.classList.remove("kb-drop-target");
     indicator.hidden = true;
-    const target = drag.source.kind === "expr" ? findSlotTarget(x, y) : findStackTarget(x, y);
+    let target = drag.source.kind === "expr" ? findSlotTarget(x, y) : findStackTarget(x, y);
+    // Statement blocks from the palette land loose on the board (they are tied later with a yarn
+    // thread); blocks of the program dropped on empty board space are untied and left loose.
+    if (drag.source.kind !== "expr" && !target?.trash && (drag.source.palette || !target)) {
+      const els = document.elementsFromPoint(x, y);
+      if (els.some((el) => el === canvas || canvas.contains(el))) target = { board: { x: x - drag.offsetX, y: y - drag.offsetY } };
+    }
     drag.target = target && validate(drag.source, target) ? target : target?.trash && drag.source.id ? target : null;
     palette.classList.toggle("is-trash", Boolean(drag.target?.trash));
     if (drag.target?.el) drag.target.el.classList.add("kb-drop-target");

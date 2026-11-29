@@ -258,3 +258,6 @@ body[data-shell="solve"] { background: var(--bg); }
 @media (prefers-reduced-motion: reduce) {
   .compile-overlay__cat, .solve-header__cat { animation: none !important; }
 }
+.compile-overlay[data-mood='angry'] .compile-overlay__title { color: var(--danger); font-size: 1.35rem; }
+.compile-overlay[data-mood='angry'] .compile-overlay__cat { animation: angry-shake 600ms ease-in-out 2; }
+@keyframes angry-shake { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }

@@ -143,6 +143,11 @@ export function localAnswer({ mode, message, selection, state }) {
 export async function ask({ message, mode, context, selection = null, state = null, code = "" }) {
   const answer = localAnswer({ mode, message, selection, state });
   if (!context?.exercise) {
+    // Classroom chatbot: the server still checks for "solve it for me" requests (and reports them)
+    if (context?.course && context.isStudent && mode === "explain") {
+      const check = await learningApi.tutorIntegrity({ course: context.course, message, locale: getLocale() });
+      if (check.blocked) return { text: check.reply, source: "integrity", blocked: true };
+    }
     await new Promise((resolve) => setTimeout(resolve, 350));
     return { text: answer, source: "local" };
   }
@@ -156,7 +161,7 @@ export async function ask({ message, mode, context, selection = null, state = nu
     localAnswer: answer,
     code,
   });
-  return { text: reply.reply, source: reply.source, hintLevel: reply.hintLevel };
+  return { text: reply.reply, source: reply.source, hintLevel: reply.hintLevel, blocked: Boolean(reply.blocked) };
 }
 
 export const tutorHistory = (exercise) => learningApi.tutorHistory(exercise);

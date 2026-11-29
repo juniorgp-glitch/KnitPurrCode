@@ -7,6 +7,8 @@
 import { MASCOT } from "../../config/constants.js";
 import { t } from "../../i18n/index.js";
 import { ask, clearConversation, loadConversation, saveConversation, TUTOR_MODES } from "../../services/code-tutor.service.js";
+import { askClassAssistant, phrase } from "../../services/teacher-assistant.service.js";
+import { showAngry } from "../solve/compile-overlay.js";
 import { escapeHtml, fromHtml, html, qs, raw, render } from "../../utils/dom.js";
 import { icon } from "../icons.js";
 
@@ -36,8 +38,15 @@ const Message = (m) =>
         </div>
       </div>`;
 
-export function mountCodeTutor(container, { course, onOpenRequest }) {
-  let messages = loadConversation(course.id);
+/**
+ * Students: MichiCode helps them understand concepts (never solves anything; asking for the
+ * solution shows an angry MichiCode and files an incident). Teachers: a different assistant that
+ * answers questions about what the class has done, from real data.
+ */
+export function mountCodeTutor(container, { course, isTeacher = false, onOpenRequest }) {
+  const convKey = isTeacher ? `${course.id}.teacher` : course.id;
+  const k = (key) => (isTeacher ? `teacherBot.${key}` : `tutor.${key}`);
+  let messages = loadConversation(convKey);
   let mode = "hint";
   let context = null;
   let busy = false;
@@ -48,20 +57,20 @@ export function mountCodeTutor(container, { course, onOpenRequest }) {
     <button type="button" class="ws-tutor__rail" data-ws-toggle="tutor" data-tour="tutor-toggle" aria-controls="ws-tutor-panel" aria-expanded="false" aria-label="${t("tutor.open")}" title="${t("tutor.open")}">
       <img src="${MASCOT.face.thinking}" alt="" width="40" height="40">
       <span class="chat-bubble chat-bubble--rail">${t("faq.bubbleShort")}</span>
-      <span class="ws-tutor__rail-label">${t("tutor.railLabel")}</span>
+      <span class="ws-tutor__rail-label">${t(k("railLabel"))}</span>
       ${icon("code")}
     </button>
-    <section class="ws-tutor__panel" id="ws-tutor-panel" aria-label="${t("tutor.title")}">
+    <section class="ws-tutor__panel ${isTeacher ? "ws-tutor__panel--teacher" : ""}" id="ws-tutor-panel" aria-label="${t("tutor.title")}">
       <header class="tutor__header">
         <img src="${MASCOT.face.normal}" alt="" width="38" height="38">
-        <div class="tutor__title"><strong>${t("tutor.title")}</strong><span>${t("tutor.subtitle")}</span></div>
+        <div class="tutor__title"><strong>${t(k("title"))}</strong><span>${t(k("subtitle"))}</span></div>
         <button type="button" class="btn btn--ghost btn--icon btn--sm" data-tutor-clear aria-label="${t("tutor.clear")}" title="${t("tutor.clear")}">${icon("trash")}</button>
         <button type="button" class="btn btn--ghost btn--icon btn--sm" data-ws-toggle="tutor" aria-label="${t("tutor.collapse")}" title="${t("tutor.collapse")}">${icon("chevronRight")}</button>
       </header>
       <div class="tutor__status is-online">
-        <span class="tutor__dot"></span>${t("tutor.classroomStatus")}
+        <span class="tutor__dot"></span>${t(k("classroomStatus"))}
       </div>
-      <div class="tutor__modes" role="radiogroup" aria-label="${t("tutor.modeLabel")}">
+      <div class="tutor__modes" ${isTeacher ? "hidden" : ""} role="radiogroup" aria-label="${t("tutor.modeLabel")}">
         ${TUTOR_MODES.map((m) => html`<button type="button" role="radio" class="tutor__mode" data-mode="${m}" aria-checked="${String(m === mode)}">${t(`tutor.modes.${m}`)}</button>`)}
       </div>
       <div class="tutor__context" hidden></div>
@@ -69,10 +78,10 @@ export function mountCodeTutor(container, { course, onOpenRequest }) {
       <div class="tutor__prompts"></div>
       <form class="tutor__form" autocomplete="off">
         <label class="sr-only" for="tutor-input">${t("tutor.inputLabel")}</label>
-        <textarea id="tutor-input" class="field__input" rows="2" maxlength="1200" placeholder="${t("tutor.placeholder.input")}"></textarea>
+        <textarea id="tutor-input" class="field__input" rows="2" maxlength="1200" placeholder="${t(isTeacher ? "teacherBot.placeholder" : "tutor.placeholder.input")}"></textarea>
         <button type="submit" class="send-btn" aria-label="${t("tutor.send")}">${icon("send")}</button>
       </form>
-      <p class="tutor__note">${t("tutor.note")}</p>
+      <p class="tutor__note">${t(k("note"))}</p>
     </section>`,
   );
 
@@ -88,8 +97,8 @@ export function mountCodeTutor(container, { course, onOpenRequest }) {
         messagesEl,
         html`<div class="tutor__empty">
           <img src="${MASCOT.thinking}" alt="" width="120" height="136" loading="lazy">
-          <p><strong>${t("tutor.emptyTitle")}</strong></p>
-          <p class="small muted">${t("tutor.emptyText")}</p>
+          <p><strong>${t(k("emptyTitle"))}</strong></p>
+          <p class="small muted">${t(k("emptyText"))}</p>
         </div>`,
       );
     } else {
@@ -99,7 +108,7 @@ export function mountCodeTutor(container, { course, onOpenRequest }) {
   }
 
   function renderPrompts() {
-    const prompts = t(`tutor.prompts.${mode}`).split("|");
+    const prompts = (isTeacher ? t("teacherBot.prompts") : t(`tutor.prompts.${mode}`)).split("|");
     render(promptsEl, html`${prompts.map((p) => html`<button type="button" class="chip">${p}</button>`)}`);
   }
 
@@ -127,9 +136,17 @@ export function mountCodeTutor(container, { course, onOpenRequest }) {
     messagesEl.append(typing);
     messagesEl.scrollTop = messagesEl.scrollHeight;
 
-    const reply = await ask({ message, mode, context });
+    let reply;
+    try {
+      reply = isTeacher
+        ? { text: phrase(await askClassAssistant(course.id, message)) }
+        : await ask({ message, mode, context: { ...context, course: course.id, isStudent: true } });
+    } catch {
+      reply = { text: t("faq.rateLimited") };
+    }
     messages.push({ from: "bot", text: reply.text });
-    saveConversation(course.id, messages);
+    saveConversation(convKey, messages);
+    if (reply.blocked) showAngry(t("michi.angryTitle"), reply.text);
     busy = false;
     renderMessages();
   }
@@ -146,7 +163,7 @@ export function mountCodeTutor(container, { course, onOpenRequest }) {
     if (chip) send(chip.textContent);
     if (event.target.closest("[data-tutor-clear]")) {
       messages = [];
-      clearConversation(course.id);
+      clearConversation(convKey);
       renderMessages();
       input.focus();
     }

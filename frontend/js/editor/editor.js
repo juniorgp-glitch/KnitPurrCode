@@ -6,6 +6,8 @@
  *    the last valid blocks and shows the syntax error on its line. Nothing typed is ever lost:
  *    while the code is the source of truth, getCode() returns exactly the text you typed.
  *  - Views: blocks, code, or both side by side (split, on wide screens).
+ *  - Free board: blocks dragged from the palette land loose where they are dropped and join the
+ *    program only when tied to it with a yarn thread (drag from the piece's knot to a block).
  */
 import { icon } from "../components/icons.js";
 import { t } from "../i18n/index.js";
@@ -13,8 +15,9 @@ import { local } from "../utils/storage.js";
 import { html, qs, qsa, render } from "../utils/dom.js";
 import { paletteFor, typesFor } from "./blocks/catalog.js";
 import { enableDragAndDrop } from "./blocks/dnd.js";
+import { enableYarnBoard } from "./blocks/yarn-board.js";
 import { BlockDocument, cloneWithIds, isExpression, slot } from "./blocks/model.js";
-import { PaletteItem, Program } from "./blocks/render.js";
+import { PaletteItem, Program, Statement } from "./blocks/render.js";
 import { createCodeView } from "./code-view.js";
 import { generate } from "./lang/codegen.js";
 import { LangError, parseExpression, parseProgram, parseStatements } from "./lang/parser.js";
@@ -49,6 +52,8 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
     readonly,
     paletteFilter: "",
     openCategory: "data",
+    loose: [], // blocks placed on the board but not tied to the program yet: [{ id, x, y, nodes }]
+    programPos: { x: 64, y: 16 },
   };
 
   render(
@@ -102,8 +107,30 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
     const active = document.activeElement;
     const focusKey = active && canvas.contains(active) && active.dataset.id ? { id: active.dataset.id, field: active.dataset.field, pos: active.selectionStart } : null;
     const scroll = canvas.scrollTop;
-    render(canvas, html`<div class="kb-program">${Program(doc.program, ctx())}</div>`);
+    const scrollX = canvas.scrollLeft;
+    const looseCtx = { ...ctx(), readonly: true, errors: null, warnings: null, selected: null };
+    const { x, y } = state.programPos;
+    const height = Math.max(0, ...state.loose.map((p) => p.y + 260));
+    render(
+      canvas,
+      html`<div class="kb-board" style="min-height:${height}px">
+        ${state.loose.length ? html`<p class="kb-loose-note" role="status">${icon("link")} ${t("editor.yarn.looseNote", { count: state.loose.length })}</p>` : ""}
+        <div class="kb-program" style="left:${x}px;top:${y}px">
+          <button type="button" class="kb-spool" data-spool title="${t("editor.yarn.spool")}" aria-label="${t("editor.yarn.spool")}"><span aria-hidden="true"></span></button>
+          ${Program(doc.program, ctx())}
+        </div>
+        ${state.loose.map(
+          (p) => html`<div class="kb-loose" data-loose="${p.id}" style="left:${p.x}px;top:${p.y}px" title="${t("editor.yarn.loose")}">
+            <button type="button" class="kb-knot" data-knot="${p.id}" title="${t("editor.yarn.knot")}" aria-label="${t("editor.yarn.knot")}"><span aria-hidden="true"></span></button>
+            <div class="kb-loose__blocks">${p.nodes.map((n) => Statement(n, looseCtx))}</div>
+            <button type="button" class="kb-loose__del" data-loose-del="${p.id}" title="${t("editor.delete")}" aria-label="${t("editor.delete")}">${icon("close")}</button>
+          </div>`,
+        )}
+        <svg class="kb-threads" aria-hidden="true"></svg>
+      </div>`,
+    );
     canvas.scrollTop = scroll;
+    canvas.scrollLeft = scrollX;
     if (focusKey) {
       const el = qs(`[data-id="${focusKey.id}"][data-field="${focusKey.field}"]`, canvas);
       if (el) {
@@ -579,6 +606,7 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
       },
       validate: (source, target) => {
         if (target.trash) return Boolean(source.id);
+        if (target.board) return source.kind === "stmt";
         if (target.slot) return source.kind === "expr" && (!source.id || !doc.isInside(target.slot, source.id));
         if (target.stack) {
           if (source.kind !== "stmt") return false;
@@ -591,6 +619,22 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
         if (target.trash) {
           if (state.selected === source.id) state.selected = null;
           doc.remove(source.id);
+          return;
+        }
+        if (target.board) {
+          const b = qs(".kb-board", canvas).getBoundingClientRect();
+          const piece = { id: crypto.randomUUID(), x: Math.max(0, Math.round(target.board.x - b.left)), y: Math.max(0, Math.round(target.board.y - b.top)) };
+          if (source.id) {
+            // Untie a block of the program: it stays on the board, loose
+            piece.nodes = [cloneWithIds(doc.get(source.id))];
+            state.loose.push(piece);
+            if (state.selected === source.id) state.selected = null;
+            doc.remove(source.id);
+          } else {
+            piece.nodes = source.nodes;
+            state.loose.push(piece);
+            renderCanvas();
+          }
           return;
         }
         if (target.slot) {
@@ -606,8 +650,67 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
     });
   }
 
+  // ── yarn threads: tie loose pieces to the program ──
+  function findTie(id, x, y) {
+    const piece = state.loose.find((p) => p.id === id);
+    if (!piece) return null;
+    const els = document.elementsFromPoint(x, y);
+    if (els.some((el) => el.closest?.("[data-loose]"))) return null;
+    let owner = null;
+    let key = "body";
+    let index = 0;
+    let el = null;
+    const stmt = els.map((e) => e.closest?.(".kb-program .kb-stmt")).find(Boolean);
+    const stack = stmt?.parentElement?.closest(".kb-stack") ?? els.map((e) => e.closest?.(".kb-program .kb-stack")).find(Boolean);
+    if (stmt && stack) {
+      const children = [...stack.children].filter((c) => c.classList.contains("kb-stmt"));
+      ({ owner, key } = stack.dataset);
+      index = children.findIndex((c) => c === stmt || c.contains(stmt)) + 1;
+      el = stmt;
+    } else if (stack) {
+      ({ owner, key } = stack.dataset);
+      index = [...stack.children].filter((c) => c.classList.contains("kb-stmt")).length;
+      el = stack;
+    } else if (els.some((e) => e.closest?.("[data-spool]"))) {
+      owner = doc.program.id;
+      el = qs("[data-spool]", canvas);
+    }
+    if (!owner) return null;
+    return { ok: piece.nodes.every((n) => doc.canHold(owner, key, n.type)), owner, key, index, el };
+  }
+
+  if (!readonly) {
+    enableYarnBoard({
+      canvas,
+      isReadonly: () => state.readonly,
+      findTie,
+      onTie(id, target) {
+        const piece = state.loose.find((p) => p.id === id);
+        state.loose = state.loose.filter((p) => p.id !== id);
+        doc.insertStatements(target.owner, target.key, target.index, piece.nodes);
+        select(piece.nodes[0].id);
+        const tied = qs(`[data-id="${piece.nodes[0].id}"]`, canvas);
+        tied?.classList.add("is-tied");
+        setTimeout(() => tied?.classList.remove("is-tied"), 900);
+      },
+      onTieFail: (target) => showBanner(t(doc.program.id === target.owner ? "editor.onlyInside" : "editor.yarn.cantTie"), "info"),
+      onMovePiece(id, pos) {
+        const piece = state.loose.find((p) => p.id === id);
+        if (piece) Object.assign(piece, pos);
+      },
+      onMoveProgram: (pos) => {
+        state.programPos = pos;
+      },
+    });
+  }
+
   // ── events ──
   root.addEventListener("click", (event) => {
+    const looseDel = event.target.closest("[data-loose-del]");
+    if (looseDel) {
+      state.loose = state.loose.filter((p) => p.id !== looseDel.dataset.looseDel);
+      return renderCanvas();
+    }
     const viewBtn = event.target.closest("[data-view-btn]");
     if (viewBtn) return setView(viewBtn.dataset.viewBtn);
     const cmd = event.target.closest("[data-cmd]");
@@ -700,6 +803,7 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
     getCode: () => currentCode(),
     getProgram: () => doc.program,
     hasSyntaxError: () => Boolean(state.syntaxError),
+    looseCount: () => state.loose.length,
     syntaxError: () => state.syntaxError,
     setCode(text) {
       state.codeText = text;

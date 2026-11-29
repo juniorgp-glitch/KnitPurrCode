@@ -120,9 +120,15 @@ function stmtClass(node, ctx, extra = "") {
   return `kb kb-stmt ${extra} ${err} ${warn} ${sel} ${live}`;
 }
 
+const KNOT = raw('<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 15c3 0 4-8 9-8s5 8 2 8-3-6 1-8 6 3 6 3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M3 15c3 0 6 3 10 1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>');
+
 function ErrorBadge(node, ctx) {
   const message = ctx.errors?.get(node.id) ?? ctx.warnings?.get(node.id);
-  return message ? html`<span class="kb-badge ${ctx.errors?.has(node.id) ? "" : "kb-badge--warn"}" role="note" title="${message}">!</span>` : "";
+  if (!message) return "";
+  // Errors are drawn as a knot in the yarn ("hay un nudo en el código"); warnings keep the "!"
+  return ctx.errors?.has(node.id)
+    ? html`<span class="kb-badge kb-badge--knot" role="note" title="${t("editor.yarn.knotHere")}: ${message}" aria-label="${t("editor.yarn.knotHere")}: ${message}">${KNOT}</span>`
+    : html`<span class="kb-badge kb-badge--warn" role="note" title="${message}">!</span>`;
 }
 
 function Simple(node, ctx, content) {

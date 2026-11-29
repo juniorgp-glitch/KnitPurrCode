@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from backend.repositories.supabase_client import get_supabase
 
 INCIDENT_FIELDS = (
-    "id, reporter_name, reporter_role, category, description, page, status, admin_note, created_at, updated_at"
+    "id, reporter_name, reporter_role, category, description, page, status, admin_note, source, created_at, updated_at"
 )
 
 

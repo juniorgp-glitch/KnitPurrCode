@@ -9,7 +9,7 @@ import { t } from "../../i18n/index.js";
 import { html, render } from "../../utils/dom.js";
 import { YarnRoller } from "../yarn-loader.js";
 
-const MOODS = { compiling: MASCOT.compiling, success: MASCOT.success, fail: MASCOT.fail, loop: MASCOT.loop };
+const MOODS = { compiling: MASCOT.compiling, success: MASCOT.success, fail: MASCOT.fail, loop: MASCOT.loop, angry: MASCOT.angry };
 const MIN_COMPILING_MS = 900; // keep the loader on screen long enough to be read, never a flash
 
 export function createCompileOverlay() {
@@ -69,7 +69,7 @@ export function createCompileOverlay() {
       requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("is-visible")));
     },
     result(mood, title, text) {
-      const wait = Math.max(0, MIN_COMPILING_MS - (performance.now() - shownAt));
+      const wait = el.hidden ? 0 : Math.max(0, MIN_COMPILING_MS - (performance.now() - shownAt));
       clearTimeout(pending);
       pending = setTimeout(() => {
         if (el.hidden) {
@@ -80,9 +80,16 @@ export function createCompileOverlay() {
           swap(mood, title, text);
         }
         clearTimeout(timer);
-        timer = setTimeout(hide, 3400);
+        timer = setTimeout(hide, mood === "angry" ? 6000 : 3400);
       }, wait);
     },
     hide,
   };
+}
+
+let shared = null;
+/** MichiCode angry in the middle of the screen (student asked for the solution). */
+export function showAngry(title, text) {
+  shared ??= createCompileOverlay();
+  shared.result("angry", title, text);
 }
