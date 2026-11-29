@@ -63,7 +63,9 @@ export function initLoginPage() {
     });
   }
   // Wake the server up while the user picks an account (avoids a slow first sign-in)
-  fetch("/api/health", { cache: "no-store" }).catch(() => {});
+  fetch("/api/health", { cache: "no-store" })
+    .then((r) => r.text())
+    .catch(() => {});
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
