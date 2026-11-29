@@ -47,6 +47,7 @@ Each browser tab is its own session: open the teacher in one tab and the student
 
 ### Run locally
 ```bash
+cp .env.example .env                  # then fill in the values (see the comments inside)
 uv sync                               # Python 3.12+ environment from uv.lock
 npx supabase db push                  # migrations (needs SUPABASE_ACCESS_TOKEN)
 uv run python scripts/seed_demo.py    # demo schools, classes and accounts
@@ -54,7 +55,7 @@ uv run python scripts/seed_history.py # multi-version submissions for the teache
 uv run uvicorn backend.main:app --reload
 uv run pytest && uv run ruff check .  # 280+ tests
 ```
-Environment (`.env`, never committed): `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (backend only), optional `OPENAI_API_KEY` / `OPENAI_MODEL` (in-app AI only), `SUPABASE_ACCESS_TOKEN` and `DEMO_ADMIN_PASSWORD` (local tooling only).
+Environment: every variable is documented in [`.env.example`](.env.example) (`.env` is git-ignored): `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (backend only), optional `OPENAI_API_KEY` / `OPENAI_MODEL` (in-app AI only), `SUPABASE_ACCESS_TOKEN` and `DEMO_ADMIN_PASSWORD` (local tooling only).
 
 ### How we built it
 We built KnitPurrCode in **PyCharm with JetBrains Air**, running AI coding agents side by side, each on a different part of the project, while we reviewed, steered and rejected their changes. The OpenAI key provided by the organizers is used **only** for the in-app AI features.

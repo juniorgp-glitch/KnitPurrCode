@@ -1,6 +1,6 @@
 """Data access: live editing sessions and MichiCode conversations."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from backend.repositories.supabase_client import get_supabase
 
@@ -13,6 +13,12 @@ SESSION_FIELDS = (
 def upsert_session(row: dict) -> dict:
     row = {**row, "updated_at": datetime.now(UTC).isoformat()}
     return get_supabase().table("live_sessions").upsert(row, on_conflict="student_id,exercise_slug").execute().data[0]
+
+
+def mark_left(session_id: str, seconds_ago: int) -> None:
+    """Move the last activity back in time so the session no longer counts as online."""
+    when = (datetime.now(UTC) - timedelta(seconds=seconds_ago)).isoformat()
+    get_supabase().table("live_sessions").update({"updated_at": when}).eq("id", session_id).execute()
 
 
 def session(session_id: str) -> dict | None:

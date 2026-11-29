@@ -35,6 +35,7 @@ export async function getExercise(slug) {
 export const runCode = (payload) => learningApi.run(payload);
 export const submitCode = (slug, code) => learningApi.submit(slug, code);
 export const pushLive = (payload) => learningApi.livePush(payload);
+export const leaveLive = (payload) => learningApi.liveLeave(payload);
 export const reportRun = (payload) => learningApi.liveRun(payload).catch(() => null);
 export const myProgress = () => learningApi.myProgress();
 export const mySubmissions = (slug) => learningApi.mySubmissions(slug);

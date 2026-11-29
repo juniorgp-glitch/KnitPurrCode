@@ -26,7 +26,7 @@ import { t } from "../i18n/index.js";
 import { errorMessage, getCurrentUser, refreshUser, requireAuth, updateProfile } from "../services/auth.service.js";
 import { getCourseInfo } from "../services/classroom.service.js";
 import { getProject, saveProjectCode } from "../services/coursework.service.js";
-import { getExercise, getSubmission, mySubmissions, pushLive, reportRun, runCode, submitCode } from "../services/learning.service.js";
+import { getExercise, getSubmission, leaveLive, mySubmissions, pushLive, reportRun, runCode, submitCode } from "../services/learning.service.js";
 import { escapeHtml, html, qs, qsa, render } from "../utils/dom.js";
 import { local } from "../utils/storage.js";
 
@@ -519,6 +519,16 @@ export async function initSolvePage() {
     }, 15000);
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) onCodeChange(editor.getCode());
+    });
+    // Leaving the exercise (closing the tab, going back, another page): the teacher watching live
+    // is told straight away and their view switches to the student's versions
+    window.addEventListener("pagehide", () => {
+      clearTimeout(liveTimer);
+      liveSeq++;
+      leaveLive({ exercise: liveSlug });
+    });
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) onCodeChange(editor.getCode());
     });
   }
 }

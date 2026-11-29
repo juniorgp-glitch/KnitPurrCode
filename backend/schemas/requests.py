@@ -53,6 +53,10 @@ class LivePush(BaseModel):
     screen: dict | None = None  # mirror of the editor screen (validated / trimmed in the service)
 
 
+class LiveLeave(BaseModel):
+    exercise: str = Slug
+
+
 class RunReport(BaseModel):
     exercise: str = Slug
     output: str = Field(default="", max_length=4000)

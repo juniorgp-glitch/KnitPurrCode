@@ -4,7 +4,7 @@
  * responses into ApiError { status, code, params } (codes are translated by the UI).
  */
 import { API_BASE_URL } from "../config/constants.js";
-import { getAccessToken, setSession } from "./session.js";
+import { getAccessToken, getSession, setSession } from "./session.js";
 
 export class ApiError extends Error {
   constructor(status, code = "generic", params = {}) {
@@ -51,6 +51,22 @@ export async function api(path, { method = "GET", body, auth = true } = {}) {
     window.dispatchEvent(new CustomEvent("kpc:unlocked", { detail: data.unlocked }));
   }
   return data;
+}
+
+/** Fire-and-forget POST that survives the page being closed (keepalive), e.g. "the student left". */
+export function apiBeacon(path, body) {
+  const token = getSession()?.accessToken;
+  if (!token) return;
+  try {
+    fetch(`${API_BASE_URL}${path}`, {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify(body ?? {}),
+    }).catch(() => {});
+  } catch {
+    // the page is closing: nothing else to do
+  }
 }
 
 export const apiGet = (path, opts) => api(path, { ...opts, method: "GET" });

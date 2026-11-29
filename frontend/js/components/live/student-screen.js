@@ -168,8 +168,16 @@ export function mountStudentScreen(el, data, { title, badge, onHistory }) {
   function paintState() {
     const online = isOnline({ updatedAt: state.updatedAt });
     // The student left while the teacher was watching: tell them, and offer the versions instead
-    if (wasOnline === true && !online) toast(t("screen.wentOffline", { name: data.studentName }), { type: "info", duration: 6000 });
+    const left = wasOnline === true && !online;
     wasOnline = online;
+    if (left) {
+      toast(t("screen.wentOffline", { name: data.studentName }), { type: "info", duration: 6000 });
+      // Like any other student who is not live: straight to their versions
+      if (onHistory) {
+        clearInterval(tick);
+        setTimeout(onHistory, 1200);
+      }
+    }
     render(
       qs("[data-state]", el),
       online

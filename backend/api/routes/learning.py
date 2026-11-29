@@ -7,6 +7,7 @@ from backend.core.security import UserDep
 from backend.engine import compile_code, run_code
 from backend.schemas.requests import (
     IntegrityCheck,
+    LiveLeave,
     LivePush,
     ParseRequest,
     RunReport,
@@ -44,6 +45,12 @@ def submit(body: SubmitRequest, user: UserDep, slug: str = SlugPath) -> dict:
 @router.post("/live")
 def live_push(body: LivePush, user: UserDep) -> dict:
     return supervision.push(user, body.exercise, body.code, body.selected, body.course, body.lang, body.screen)
+
+
+@router.post("/live/leave")
+def live_leave(body: LiveLeave, user: UserDep) -> dict:
+    supervision.leave(user, body.exercise)
+    return {"ok": True}
 
 
 @router.post("/live/run")

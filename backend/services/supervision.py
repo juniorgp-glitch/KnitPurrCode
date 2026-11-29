@@ -76,6 +76,16 @@ def push(
     return {"sessionId": session["id"], "diagnostics": diagnostics}
 
 
+def leave(user: CurrentUser, slug: str) -> None:
+    """The student closed the exercise: they stop being "online" right away, not 45 s later.
+    Realtime sends the change to the teacher, whose mirror then offers the versions instead."""
+    if user.role != "student":
+        return
+    session = live_repo.session_for(user.id, slug)
+    if session:
+        live_repo.mark_left(session["id"], ONLINE_SECONDS * 2)
+
+
 def report_run(user: CurrentUser, slug: str, output: str, ok: bool) -> None:
     session = live_repo.session_for(user.id, slug)
     if session:
