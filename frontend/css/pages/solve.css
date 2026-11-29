@@ -308,7 +308,10 @@ body.is-resizing, body.is-resizing * { cursor: row-resize !important; user-selec
 
 /* ── MichiCode panel (compact, nothing overlaps) ── */
 .solve-body[data-tutor="open"] { --tutor-w: 20rem; }
-.michi { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto auto; height: 100%; min-height: 0; }
+/* Column: only the messages grow; every other part keeps its natural height (hidden parts take no row) */
+.michi { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.michi > * { flex: none; }
+.michi > .michi__messages { flex: 1 1 auto; }
 .michi__header { gap: 0.5rem; padding: 0.5rem 0.6rem 0.5rem 0.75rem; }
 .michi__header img { width: 2.1rem; height: 2.1rem; }
 .michi__title { min-width: 0; }
