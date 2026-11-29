@@ -179,7 +179,10 @@ header) with the students working in the editor right now, and one click shows t
 live (brief tab, editor view, keyboard input, output, knots and MichiCode chat). All people and centres are fictional. Accounts,
 submissions and recognitions are stored in Supabase; the class catalogue, forum and projects are demo
 content kept in the browser. Another linked pair, teacher `nuria.soler@knitpurrcode.com` and student `pol.roca@knitpurrcode.com`,
-has its own classroom (Programación en C · 4º ESO B) with every feature. The demo technician `tecnico@knitpurrcode.com` (admin role, same demo
+has its own classroom (Programación en C · 4º ESO B) with every feature. Three more classes are
+shared by several students and teachers: Texto y cadenas en C (Núria), Arrays y estadística en C
+(Marta) and Funciones y recursividad en C++ (Jordi), each with six challenges from Easy to Hacker;
+every class has content, assignments, a mock exam, a forum and projects. The demo technician `tecnico@knitpurrcode.com` (admin role, same demo
 password) opens the incidents panel; the main admin account's password is not public.
 
 In the editor, blocks dragged from the palette land loose on the board and join the program only when

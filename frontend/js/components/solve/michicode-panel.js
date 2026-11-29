@@ -51,7 +51,7 @@ export function mountMichiPanel(container, { context, enabled = true, getState, 
             <textarea id="michi-input" class="field__input" rows="2" maxlength="1000" placeholder="${t("michi.placeholder")}"></textarea>
             <button type="submit" class="send-btn" aria-label="${t("tutor.send")}">${icon("send")}</button>
           </form>
-          <p class="tutor__note">${t("michi.note")}</p>`}
+          <p class="tutor__note" title="${t("michi.note")}">${t("michi.note")}</p>`}
     </section>`,
   );
 

@@ -338,3 +338,4 @@ body.is-resizing, body.is-resizing * { cursor: row-resize !important; user-selec
 .solve-header__context[aria-pressed="true"] { background: #fff3c4; color: #8a5a00; border-color: #e6b93a; }
 .solve-header__context .icon { width: 1.05rem; height: 1.05rem; }
 @media (max-width: 1280px) { .solve-header__context span { display: none; } }
+.michi .tutor__note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
