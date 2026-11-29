@@ -11,6 +11,7 @@ from backend.core.errors import ApiError
 from backend.core.security import CurrentUser, load_user
 from backend.repositories import profiles as profiles_repo
 from backend.repositories.supabase_client import get_supabase
+from backend.services import moderation
 
 EMAIL_DOMAIN = "knitpurrcode.com"
 BADGES = ("none", "hacker", "flawless", "alternate")
@@ -95,6 +96,7 @@ def register(name: str, email: str, password: str, role: str, center_id: str, ce
     code = center_code.strip().upper()
     if not email.endswith(f"@{EMAIL_DOMAIN}"):
         raise ApiError(422, "email_domain")
+    name = moderation.check_name(name)
     if len(name) < 3 or len(name.split()) < 2 or not NAME_RE.match(name):
         raise ApiError(422, "invalid_name")
     if len(password) < 8 or not re.search(r"[A-Za-z]", password) or not re.search(r"\d", password):
@@ -128,11 +130,12 @@ def update_me(user: CurrentUser, name: str | None, bio: str | None, badge: str |
     fields: dict = {}
     if name is not None:
         name = " ".join(name.split())
+        name = moderation.check_name(name)
         if len(name) < 3 or len(name) > 80 or not NAME_RE.match(name):
             raise ApiError(422, "invalid_name")
         fields["full_name"] = name
     if bio is not None:
-        fields["bio"] = bio.strip()[:300]
+        fields["bio"] = moderation.check_text(bio, "bio", 300)
     if badge is not None:
         unlocked = profiles_repo.achievements([user.id]).get(user.id, [])
         allowed = {"none", *unlocked} | ({"alternate"} if {"hacker", "flawless"} <= set(unlocked) else set())

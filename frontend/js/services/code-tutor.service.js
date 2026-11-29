@@ -147,6 +147,7 @@ export async function ask({ message, mode, context, selection = null, state = nu
     if (context?.course && context.isStudent) {
       const check = await learningApi.tutorIntegrity({ course: context.course, message, locale: getLocale() });
       if (check.blocked) return { text: check.reply, source: "integrity", blocked: true };
+      if (check.guarded) return { text: check.reply, source: "guard" };
     }
     await new Promise((resolve) => setTimeout(resolve, 350));
     return { text: answer, source: "local" };

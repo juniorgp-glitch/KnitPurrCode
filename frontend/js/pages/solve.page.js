@@ -14,6 +14,8 @@ import { ThemeToggle, TutorialButton, wireShellControls } from "../components/na
 import { DiffView, HistoryList, LevelBadge, Results, Statement } from "../components/solve/brief.js";
 import { createCompileOverlay } from "../components/solve/compile-overlay.js";
 import { createDebugger } from "../components/solve/debugger.js";
+import { richText } from "../components/workspace/code-tutor.js";
+import { explainError, explainSelection } from "../services/code-tutor.service.js";
 import { mountMichiPanel } from "../components/solve/michicode-panel.js";
 import { toast } from "../components/toast.js";
 import { mountUserMenu } from "../components/user-menu.js";
@@ -171,6 +173,30 @@ export async function initSolvePage() {
     getCode: () => editor.getCode(),
     onToggleContext: (value) => updateProfile({ prefs: { tutorContext: value } }).catch(() => {}),
   });
+  // Hovering the light bulb shows MichiCode's explanation of the selected block (or the current error)
+  const bulb = qs("[data-context-toggle]", root);
+  if (bulb) {
+    const pop = document.createElement("div");
+    pop.className = "ctx-pop";
+    pop.hidden = true;
+    pop.setAttribute("role", "tooltip");
+    document.body.append(pop);
+    const showPop = () => {
+      const selection = editor.selection();
+      const error = state.diagnostics?.find((d) => d.severity === "error");
+      const text = selection ? explainSelection(selection) : error ? explainError(error) : t("michi.idle");
+      render(pop, html`<div class="ctx-pop__head"><img src="${MASCOT.face.normal}" alt="" width="26" height="26"><strong>${selection ? t("michi.cardBlock") : error ? t("michi.cardError") : t("michi.title")}</strong></div>${richText(text)}`);
+      const r = bulb.getBoundingClientRect();
+      pop.hidden = false;
+      pop.style.top = `${r.bottom + 8}px`;
+      pop.style.left = `${Math.max(12, Math.min(window.innerWidth - pop.offsetWidth - 12, r.left + r.width / 2 - pop.offsetWidth / 2))}px`;
+    };
+    const hidePop = () => (pop.hidden = true);
+    bulb.addEventListener("mouseenter", showPop);
+    bulb.addEventListener("focus", showPop);
+    bulb.addEventListener("mouseleave", hidePop);
+    bulb.addEventListener("blur", hidePop);
+  }
   // Contextual help: a button in the top bar (not inside the chat)
   qs("[data-context-toggle]", root)?.addEventListener("click", (event) => {
     const on = !michi.isContextual();

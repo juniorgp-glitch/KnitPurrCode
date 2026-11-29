@@ -339,3 +339,8 @@ body.is-resizing, body.is-resizing * { cursor: row-resize !important; user-selec
 .solve-header__context .icon { width: 1.05rem; height: 1.05rem; }
 @media (max-width: 1280px) { .solve-header__context span { display: none; } }
 .michi .tutor__note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ctx-pop { position: fixed; z-index: 2500; width: min(22rem, calc(100vw - 24px)); max-height: 60vh; overflow: auto; padding: 0.7rem 0.85rem; border: 2px solid #e6b93a; border-radius: 0.9rem; background: var(--surface); color: var(--text); box-shadow: 0 14px 40px rgba(0,0,0,.22); font-size: 0.84rem; line-height: 1.5; }
+.ctx-pop__head { display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.35rem; }
+.ctx-pop__head img { border-radius: 50%; background: var(--brand-sky); }
+.ctx-pop p { margin: 0 0 0.4rem; }
+.ctx-pop code { font-family: var(--font-mono); font-size: 0.82em; padding: 0 0.25rem; border-radius: 4px; background: var(--bg-muted); }

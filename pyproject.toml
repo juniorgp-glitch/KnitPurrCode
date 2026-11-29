@@ -43,6 +43,7 @@ select = ["E", "F", "I", "UP", "B"]
 "tests/**/*.py" = ["E501"]
 # Multilingual regular expressions and refusal messages
 "backend/services/integrity.py" = ["E501"]
+"backend/services/moderation.py" = ["E501"]
 
 [tool.ruff.lint.isort]
 # The supabase/ folder (migrations) must not make the supabase package look first-party

@@ -6,6 +6,7 @@ from backend.core import ratelimit
 from backend.core.errors import ApiError
 from backend.core.security import CurrentUser
 from backend.repositories import feedback as repo
+from backend.services import moderation
 
 USER_CATEGORIES = ("bug", "content", "account", "classroom", "abuse", "other")
 CATEGORIES = (*USER_CATEGORIES, "integrity")  # integrity: filed automatically by MichiCode
@@ -33,7 +34,7 @@ def report(user: CurrentUser, category: str, description: str, page: str) -> dic
         raise ApiError(403, "forbidden")
     if category not in USER_CATEGORIES:
         raise ApiError(422, "invalid_input", fields=["category"])
-    description = description.strip()
+    description = moderation.check_text(description, "description", 2000)
     if not 10 <= len(description) <= 2000:
         raise ApiError(422, "invalid_input", fields=["description"])
     ratelimit.enforce(user.id, "incident")
@@ -105,7 +106,7 @@ def list_reviews(me: CurrentUser | None) -> dict:
 def save_review(user: CurrentUser, rating: int, text: str) -> dict:
     if not 1 <= rating <= 5:
         raise ApiError(422, "invalid_input", fields=["rating"])
-    text = " ".join(text.split())
+    text = moderation.check_text(" ".join(text.split()), "text", 600)
     if not 10 <= len(text) <= 600:
         raise ApiError(422, "invalid_input", fields=["text"])
     ratelimit.enforce(user.id, "review")

@@ -53,7 +53,7 @@ REFUSAL = {
 }
 
 
-def file_incident(user: CurrentUser, context: str, message: str) -> bool:
+def file_incident(user: CurrentUser, context: str, message: str, category: str = "integrity") -> bool:
     """Create the automatic incident (at most one per student and context per hour). True if created."""
     db = get_supabase()
     since = (datetime.now(UTC) - timedelta(hours=1)).isoformat()
@@ -62,7 +62,7 @@ def file_incident(user: CurrentUser, context: str, message: str) -> bool:
         db.table("incidents")
         .select("id")
         .eq("reporter_id", user.id)
-        .eq("category", "integrity")
+        .eq("category", category)
         .eq("page", page)
         .gte("created_at", since)
         .limit(1)
@@ -76,9 +76,13 @@ def file_incident(user: CurrentUser, context: str, message: str) -> bool:
             "reporter_id": user.id,
             "reporter_name": user.name or user.email,
             "reporter_role": user.role,
-            "category": "integrity",
+            "category": category,
             "source": "michicode",
-            "description": f"MichiCode: el alumno pidió que le resolvieran el ejercicio. Mensaje: «{message.strip()[:600]}»",
+            "description": (
+                f"MichiCode: el alumno pidió que le resolvieran el ejercicio. Mensaje: «{message.strip()[:600]}»"
+                if category == "integrity"
+                else f"MichiCode bloqueó un mensaje peligroso o malintencionado. Mensaje: «{message.strip()[:600]}»"
+            ),
             "page": page,
         }
     ).execute()
