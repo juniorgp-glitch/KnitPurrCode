@@ -807,6 +807,7 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
       },
       onSelectPiece(id) {
         state.selectedLoose = id;
+        canvas.focus({ preventScroll: true }); // so Delete reaches the editor
         qsa(".kb-loose", canvas).forEach((el) => el.classList.toggle("is-selected", el.dataset.loose === id));
       },
       onDropOnPalette(id, at) {
