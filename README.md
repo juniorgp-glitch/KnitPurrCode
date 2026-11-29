@@ -183,7 +183,13 @@ password) opens the incidents panel; the main admin account's password is not pu
 
 In the editor, blocks dragged from the palette land loose on the board and join the program only when
 tied to it with a yarn thread (drag from the piece's knot to a block). Errors are shown as knots.
-Students ask MichiCode for help; asking it to solve the exercise shows an angry MichiCode and files an
+**Run a test** (red button on the home page) is a guided first program with MichiCode as the
+teacher: a spotlight leaves everything in shadow except the block to drag, the gap to type in or the
+button to press; it works without an account and asks to sign in at the end. Achievements (by
+difficulty Easy → Hacker, special and fun ones) give paw-print coins, the only currency, to buy
+cosmetics (name colours/effects, titles, avatar frames) in **Achievements & shop**. The editor has a
+step-by-step **debugger**: breakpoints (click a line number or F9), F5 continue, F10 step over, F11
+step into, Shift+F11 step out, variables, call stack and output. Students ask MichiCode for help; asking it to solve the exercise shows an angry MichiCode and files an
 automatic *integrity* incident. Teachers get a different chatbot that answers questions about their
 class from real data (who is stuck, common errors, a student's progress…).
 
