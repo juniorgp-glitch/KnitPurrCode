@@ -178,7 +178,8 @@ can be open in the same browser: every teacher gets a red "En línea" button (to
 header) with the students working in the editor right now, and one click shows that student's screen
 live (brief tab, editor view, keyboard input, output, knots and MichiCode chat). All people and centres are fictional. Accounts,
 submissions and recognitions are stored in Supabase; the class catalogue, forum and projects are demo
-content kept in the browser. The demo technician `tecnico@knitpurrcode.com` (admin role, same demo
+content kept in the browser. Another linked pair, teacher `nuria.soler@knitpurrcode.com` and student `pol.roca@knitpurrcode.com`,
+has its own classroom (Programación en C · 4º ESO B) with every feature. The demo technician `tecnico@knitpurrcode.com` (admin role, same demo
 password) opens the incidents panel; the main admin account's password is not public.
 
 In the editor, blocks dragged from the palette land loose on the board and join the program only when
@@ -186,7 +187,7 @@ tied to it with a yarn thread (drag from the piece's knot to a block). Errors ar
 **Run a test** (red button on the home page) is a guided first program with MichiCode as the
 teacher: a spotlight leaves everything in shadow except the block to drag, the gap to type in or the
 button to press; it works without an account and asks to sign in at the end. Achievements (by
-difficulty Easy → Hacker, special and fun ones) give paw-print coins, the only currency, to buy
+difficulty Easy → Hacker, special and fun ones) give MichiCoins (the paw-print coin), the only currency, to buy
 cosmetics (name colours/effects, titles, avatar frames) in **Achievements & shop**. The editor has a
 step-by-step **debugger**: breakpoints (click a line number or F9), F5 continue, F10 step over, F11
 step into, Shift+F11 step out, variables, call stack and output. Students ask MichiCode for help; asking it to solve the exercise shows an angry MichiCode and files an
