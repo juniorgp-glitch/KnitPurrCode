@@ -34,7 +34,7 @@ class ProfilePatch(BaseModel):
 
 class RunRequest(BaseModel):
     exercise: str | None = Field(default=None, max_length=80, pattern=r"^[a-z0-9:\-]+$")
-    lang: Literal["c", "cpp"] | None = None
+    lang: Literal["c", "cpp", "py", "js"] | None = None
     code: str = Field(max_length=20000)
     stdin: str = Field(default="", max_length=5000)
 
@@ -46,7 +46,7 @@ class SubmitRequest(BaseModel):
 class LivePush(BaseModel):
     exercise: str = Slug
     course: str | None = Field(default=None, max_length=20)
-    lang: Literal["c", "cpp"] | None = None
+    lang: Literal["c", "cpp", "py", "js"] | None = None
     code: str = Field(max_length=20000)
     selected: str = Field(default="", max_length=200)
     screen: dict | None = None  # mirror of the editor screen (validated / trimmed in the service)
@@ -61,7 +61,7 @@ class RunReport(BaseModel):
 class TutorRequest(BaseModel):
     exercise: str = Slug
     course: str | None = Field(default=None, max_length=20)
-    lang: Literal["c", "cpp"] | None = None
+    lang: Literal["c", "cpp", "py", "js"] | None = None
     mode: Literal["explain", "hint", "review", "block", "error"]
     message: str = Field(default="", max_length=1000)
     locale: Literal["es", "ca", "en"] = "es"
@@ -107,3 +107,8 @@ class EquipRequest(BaseModel):
 class TutorialRun(BaseModel):
     code: str = Field(max_length=4000)
     stdin: str = Field(default="", max_length=500)
+
+
+class ParseRequest(BaseModel):
+    code: str = Field(max_length=20000)
+    lang: Literal["py", "js"]

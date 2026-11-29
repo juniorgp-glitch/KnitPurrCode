@@ -4,6 +4,7 @@ through that trace like a real debugger (breakpoints, continue, step over / into
 
 from __future__ import annotations
 
+from backend.engine.dynamic import Break_, Continue_, DynInterpreter, Return_
 from backend.engine.interpreter import Env, Interpreter, RefVar
 from backend.engine.values import CArray, CppStr, RuntimeFault, Var, Vector
 
@@ -91,14 +92,67 @@ class TracingInterpreter(Interpreter):
         super().exec(node, env)
 
 
+class DynTracing(DynInterpreter):
+    """Python / JavaScript: same trace format as C."""
+
+    def __init__(self, program: dict, lang: str, stdin: str):
+        super().__init__(program, lang, stdin, max_steps=MAX_STEPS)
+        self.trace: list[dict] = []
+        self.calls: list[dict] = []
+        self.truncated = False
+        self.scope = self.globals
+
+    def _vars(self, scope, stop):
+        seen, out = set(), []
+        while scope is not None and scope is not stop:
+            for name, value in scope.vars.items():
+                if name not in seen:
+                    seen.add(name)
+                    kind = type(value).__name__ if value is not None else "None"
+                    out.append(
+                        {"name": name, "type": {"str": "str", "list": "list"}.get(kind, kind), "value": self.fmt(value)}
+                    )
+            scope = scope.parent
+        return out
+
+    def call_user(self, fn, values, line):
+        self.calls.append({"name": fn["name"], "line": line})
+        try:
+            return super().call_user(fn, values, line)
+        finally:
+            self.calls.pop()
+
+    def exec(self, n, scope):
+        if "line" in n and n["type"] not in ("func", "comment"):
+            in_func = bool(self.calls)
+            snap = {
+                "line": n["line"],
+                "depth": len(self.calls) + 1,
+                "stack": [{"name": "main" if self.lang == "c" else "<programa>", "line": 0}]
+                + [dict(c) for c in self.calls],
+                "locals": self._vars(scope, self.globals) if in_func else [],
+                "globals": self._vars(self.globals, None),
+                "out": self.out_len,
+            }
+            last = self.trace[-1] if self.trace else None
+            if not (last and all(last[k] == snap[k] for k in ("line", "depth", "locals", "out"))):
+                if len(self.trace) < MAX_SNAPSHOTS:
+                    self.trace.append(snap)
+                else:
+                    self.truncated = True
+        super().exec(n, scope)
+
+
 def debug(program: dict, lang: str, stdin: str) -> dict:
-    interp = TracingInterpreter(program, lang, stdin)
+    interp = DynTracing(program, lang, stdin) if lang in ("py", "js") else TracingInterpreter(program, lang, stdin)
     error = None
     exit_code = 0
     try:
         exit_code = interp.run()
     except RuntimeFault as fault:
         error = fault.to_dict()
+    except (Break_, Continue_, Return_):
+        error = None
     except RecursionError:
         error = {"code": "stack_overflow", "line": interp.line, "params": {}}
     except (ZeroDivisionError, OverflowError, ValueError, TypeError, IndexError, KeyError, AttributeError):

@@ -104,7 +104,7 @@ def on_submission(user: CurrentUser, slug: str, passed: bool, attempts: int, fir
             for r in coursework_repo.results_for([user.id])
             if r["passed"] and catalog.get(r["exercise_slug"])
         }
-        if {"c", "cpp"} <= langs:
+        if len(langs) >= 2:
             keys.append("polyglot")
     return grant(user, *keys)
 
@@ -152,7 +152,7 @@ def backfill(user: CurrentUser) -> list[str]:
             keys.append("five_versions")
         if r["attempts"] > 0:
             keys.append("first_run")
-    if {"c", "cpp"} <= langs:
+    if len(langs) >= 2:
         keys.append("polyglot")
     return grant(user, *dict.fromkeys(keys))
 

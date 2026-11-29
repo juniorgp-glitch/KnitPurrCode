@@ -7,7 +7,7 @@ import { newNodeId } from "../lang/parser.js";
 
 export const TOP_LEVEL_TYPES = ["include", "define", "using", "func", "decl", "comment", "raw"];
 export const NOT_IN_FUNCTIONS = ["include", "using", "func"];
-export const EXPRESSION_TYPES = ["slot", "num", "str", "char", "bool", "var", "bin", "un", "incdec", "cast", "call", "mcall", "index", "ternary"];
+export const EXPRESSION_TYPES = ["slot", "num", "str", "char", "bool", "var", "bin", "un", "incdec", "cast", "call", "mcall", "index", "ternary", "list", "prop"];
 
 /** Child slots of each node type: lists of statements and expression fields. */
 const STATEMENT_LISTS = {
@@ -19,6 +19,7 @@ const STATEMENT_LISTS = {
   dowhile: ["body"],
   for: ["body"],
   foreach: ["body"],
+  forrange: ["body"],
 };
 
 export const isExpression = (node) => EXPRESSION_TYPES.includes(node?.type);
@@ -162,7 +163,8 @@ export class BlockDocument {
   canHold(ownerId, key, type) {
     const owner = this.get(ownerId);
     if (!owner) return false;
-    if (owner.type === "program") return TOP_LEVEL_TYPES.includes(type);
+    // Python / JavaScript scripts: any statement can go at the top level (no main function)
+    if (owner.type === "program") return this.dynamic ? !isExpressionType(type) : TOP_LEVEL_TYPES.includes(type);
     if (isExpressionType(type)) return false;
     return !NOT_IN_FUNCTIONS.includes(type) && type !== "define";
   }

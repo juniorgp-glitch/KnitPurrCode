@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import time
 
+from backend.engine import dynamic
 from backend.engine.checker import check
 from backend.engine.interpreter import Interpreter
 from backend.engine.lexer import LangError
@@ -17,6 +18,7 @@ from backend.engine.values import RuntimeFault
 
 MAX_CODE_CHARS = 20_000
 MAX_STDIN_CHARS = 5_000
+DYNAMIC = ("py", "js")  # Python and JavaScript: dynamic interpreter (backend/engine/dynamic.py)
 
 
 def compile_code(code: str, lang: str) -> dict:
@@ -27,6 +29,29 @@ def compile_code(code: str, lang: str) -> dict:
             "program": None,
             "diagnostics": [{"severity": "error", "code": "code_too_long", "line": 1, "params": {}}],
         }
+    if lang in DYNAMIC:
+        try:
+            program = dynamic.parse(code, lang)
+        except dynamic.DynSyntaxError as err:
+            return {
+                "ok": False,
+                "program": None,
+                "diagnostics": [
+                    {
+                        "severity": "error",
+                        "code": "syntax_dynamic",
+                        "line": err.line,
+                        "params": {"message": err.message[:160]},
+                    }
+                ],
+            }
+        except RecursionError:
+            return {
+                "ok": False,
+                "program": None,
+                "diagnostics": [{"severity": "error", "code": "too_nested", "line": 1, "params": {}}],
+            }
+        return {"ok": True, "program": program, "diagnostics": []}
     try:
         program = parse_program(code)
     except LangError as err:
@@ -49,6 +74,8 @@ def compile_code(code: str, lang: str) -> dict:
 
 
 def execute(program: dict, lang: str, stdin: str, max_steps: int = 300_000) -> dict:
+    if lang in DYNAMIC:
+        return dynamic.execute(program, lang, (stdin or "")[:MAX_STDIN_CHARS], max_steps=max_steps)
     interp = Interpreter(program, lang, (stdin or "")[:MAX_STDIN_CHARS], max_steps=max_steps)
     started = time.perf_counter()
     error = None
@@ -117,7 +144,7 @@ def check_requirement(req: dict, program: dict) -> bool:
         count = sum(1 for n in nodes if n.get("type") in wanted)
         return count >= req.get("min", 1)
     if kind == "loop":
-        return any(n.get("type") in ("for", "while", "dowhile", "foreach") for n in nodes)
+        return any(n.get("type") in ("for", "while", "dowhile", "foreach", "forrange") for n in nodes)
     if kind == "array":
         return any(n.get("type") == "decl" and n.get("array") for n in nodes) or any(
             n.get("type") == "decl" and "vector<" in n.get("vtype", "") for n in nodes

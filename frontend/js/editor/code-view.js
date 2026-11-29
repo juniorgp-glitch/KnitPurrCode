@@ -11,10 +11,20 @@ const KEYWORDS = new Set([
   "string", "vector", "std", "size_t", "struct", "switch", "case",
 ]);
 const CONSOLE = new Set(["printf", "scanf", "cout", "cin", "endl", "getline", "puts", "putchar", "getchar"]);
+const PY_KEYWORDS = new Set(["def", "return", "if", "elif", "else", "for", "while", "in", "range", "and", "or", "not", "True", "False", "None", "break", "continue", "pass", "import", "from", "global", "lambda", "is"]);
+const PY_CONSOLE = new Set(["print", "input"]);
+const JS_KEYWORDS = new Set(["let", "const", "var", "function", "return", "if", "else", "for", "while", "do", "of", "in", "true", "false", "null", "undefined", "break", "continue", "new", "typeof"]);
+const JS_CONSOLE = new Set(["console", "log", "prompt"]);
 
-export function highlight(code) {
+export function highlight(code, lang = "c") {
   const out = [];
-  const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(^[ \t]*#[^\n]*)|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)|(\b\d[\w.]*\b|\.\d+\w*)|([A-Za-z_]\w*)|(\s+)|([^\sA-Za-z_\d"'/#]+|[/#])/gm;
+  const py = lang === "py";
+  const kws = py ? PY_KEYWORDS : lang === "js" ? JS_KEYWORDS : KEYWORDS;
+  const io = py ? PY_CONSOLE : lang === "js" ? JS_CONSOLE : CONSOLE;
+  // Python comments start with #; in C / C++ a # line is the preprocessor
+  const re = py
+    ? /(#[^\n]*)|(\u0000)|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)|(\b\d[\w.]*\b|\.\d+\w*)|([A-Za-z_]\w*)|(\s+)|([^\sA-Za-z_\d"'#]+)/gm
+    : /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(^[ \t]*#[^\n]*)|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)|(\b\d[\w.]*\b|\.\d+\w*)|([A-Za-z_]\w*)|(\s+)|([^\sA-Za-z_\d"'/#]+|[/#])/gm;
   let m;
   while ((m = re.exec(code))) {
     const [text, comment, pp, str, num, ident] = m;
@@ -23,14 +33,14 @@ export function highlight(code) {
     else if (str) out.push(`<span class="tk-str">${escapeHtml(text)}</span>`);
     else if (num) out.push(`<span class="tk-num">${escapeHtml(text)}</span>`);
     else if (ident) {
-      const cls = KEYWORDS.has(text) ? "tk-kw" : CONSOLE.has(text) ? "tk-io" : code[m.index + text.length] === "(" ? "tk-fn" : "";
+      const cls = kws.has(text) ? "tk-kw" : io.has(text) ? "tk-io" : code[m.index + text.length] === "(" ? "tk-fn" : "";
       out.push(cls ? `<span class="${cls}">${escapeHtml(text)}</span>` : escapeHtml(text));
     } else out.push(escapeHtml(text));
   }
   return out.join("");
 }
 
-export function createCodeView(container, { label, onInput, onGutterClick, readonly = false } = {}) {
+export function createCodeView(container, { label, onInput, onGutterClick, lang = "c", readonly = false } = {}) {
   render(
     container,
     html`<div class="code-view ${readonly ? "code-view--readonly" : ""}">
@@ -55,7 +65,7 @@ export function createCodeView(container, { label, onInput, onGutterClick, reado
 
   const paint = () => {
     const value = input.value;
-    pre.innerHTML = `${highlight(value)}\n`;
+    pre.innerHTML = `${highlight(value, lang)}\n`;
     const lines = value.split("\n").length;
     gutter.innerHTML = Array.from({ length: lines }, (_, i) => {
       const mark = marks.get(i + 1);

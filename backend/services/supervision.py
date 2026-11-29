@@ -23,7 +23,7 @@ def _context(user: CurrentUser, slug: str, course: str | None, lang: str | None)
     if slug.startswith(SANDBOX_PREFIX):
         if not course:
             raise ApiError(422, "invalid_input")
-        if lang not in ("c", "cpp"):
+        if lang not in ("c", "cpp", "py", "js"):
             raise ApiError(422, "invalid_lang")
         return classroom_access(user, course), lang
     exercise, classroom = exercise_access(user, slug)

@@ -31,9 +31,12 @@ function Gap(node, field, placeholderKey, ctx) {
   return html`<span class="kb-gap"><span class="kb-gap__icon" aria-hidden="true">✎</span><input class="kb-gap__input" data-id="${node.id}" data-field="${field}" value="${value}" size="${size(value, 4)}" placeholder="${t(placeholderKey)}" aria-label="${t(placeholderKey)}" spellcheck="false" autocomplete="off" ${ctx.readonly ? "readonly" : ""}></span>`;
 }
 
+const PY_OPS = { "&&": "and", "||": "or" };
+const JS_OPS = { "==": "===", "!=": "!==" };
 function OpSelect(node, options, ctx) {
+  const label = (op) => (isPy(ctx) ? PY_OPS[op] : ctx.lang === "js" ? JS_OPS[op] : null) ?? op;
   return html`<select class="kb-op" data-id="${node.id}" data-field="op" aria-label="${t("editor.aria.operator")}" ${ctx.readonly ? "disabled" : ""}>${options.map(
-    (op) => html`<option value="${op}" ${op === node.op ? "selected" : ""}>${op}</option>`,
+    (op) => html`<option value="${op}" ${op === node.op ? "selected" : ""}>${label(op)}</option>`,
   )}</select>`;
 }
 
@@ -49,6 +52,11 @@ function RemoveButton(id, action, labelKey, extra = "") {
 
 const kw = (text) => html`<span class="kb-kw">${text}</span>`;
 const punct = (text) => html`<span class="kb-p">${text}</span>`;
+// Python and JavaScript share the blocks; only the words around them change
+const isDyn = (ctx) => ctx.lang === "py" || ctx.lang === "js";
+const isPy = (ctx) => ctx.lang === "py";
+const semi = (ctx) => (isPy(ctx) ? "" : punct(";"));
+const colon = (ctx) => (isPy(ctx) ? punct(":") : "");
 
 function catAttrs(node) {
   return raw(`data-cat="${categoryOf(node)}"`);
@@ -66,7 +74,7 @@ export function Expr(node, ctx) {
     case "char":
     case "bool":
     case "var": {
-      const text = node.type === "num" ? node.value : node.type === "char" ? `'${node.value}'` : node.type === "bool" ? String(node.value) : node.name;
+      const text = node.type === "num" ? node.value : node.type === "char" ? `'${node.value}'` : node.type === "bool" ? (isPy(ctx) ? (node.value ? "True" : "False") : String(node.value)) : node.name;
       const varClass = node.type === "var" ? "kb-lit--var" : "";
       return html`<span class="kb-lit ${varClass} ${err} ${sel}" data-id="${node.id}" data-drop="expr" data-drag="expr"><input class="kb-lit__input" data-id="${node.id}" data-field="literal" value="${text}" size="${size(text)}" aria-label="${node.type === "var" ? t("editor.aria.variable") : t("editor.aria.value")}" spellcheck="false" autocomplete="off" ${ctx.readonly ? "readonly" : ""}></span>`;
     }
@@ -76,8 +84,12 @@ export function Expr(node, ctx) {
       const group = operatorGroup(node.op);
       return html`<span class="kb kb-expr ${err} ${sel}" ${catAttrs(node)} data-id="${node.id}" data-drop="expr" data-drag="expr">${Expr(node.left, ctx)}${group.length > 1 ? OpSelect(node, group, ctx) : punct(node.op)}${Expr(node.right, ctx)}</span>`;
     }
+    case "list":
+      return html`<span class="kb kb-expr ${err} ${sel}" data-cat="data" data-id="${node.id}" data-drop="expr" data-drag="expr">${punct("[")}${Args(node, "items", ctx, { addLabel: "editor.add.element" })}${punct("]")}</span>`;
+    case "prop":
+      return html`<span class="kb kb-expr ${err} ${sel}" data-cat="data" data-id="${node.id}" data-drop="expr" data-drag="expr">${Expr(node.obj, ctx)}${punct(".")}${NameInput(node, "name", "editor.ph.method")}</span>`;
     case "un":
-      return html`<span class="kb kb-expr ${err} ${sel}" ${catAttrs(node)} data-id="${node.id}" data-drop="expr" data-drag="expr">${punct(node.op)}${Expr(node.expr, ctx)}</span>`;
+      return html`<span class="kb kb-expr ${err} ${sel}" ${catAttrs(node)} data-id="${node.id}" data-drop="expr" data-drag="expr">${node.op === "!" && isPy(ctx) ? kw("not") : punct(node.op)}${Expr(node.expr, ctx)}</span>`;
     case "incdec":
       return html`<span class="kb kb-expr ${err} ${sel}" ${catAttrs(node)} data-id="${node.id}" data-drop="expr" data-drag="expr">${node.prefix ? punct(node.op) : ""}${Expr(node.target, ctx)}${node.prefix ? "" : punct(node.op)}</span>`;
     case "cast":
@@ -170,12 +182,20 @@ export function Statement(node, ctx) {
     case "define":
       return Simple(node, ctx, html`${kw("#define")}${NameInput(node, "name", "editor.ph.constName", "kb-name--const")}${Expr(node.value, ctx)}`);
     case "comment":
-      return Simple(node, ctx, html`${punct("//")}${Gap(node, "text", "editor.ph.comment", ctx)}`);
+      return Simple(node, ctx, html`${punct(isPy(ctx) ? "#" : "//")}${Gap(node, "text", "editor.ph.comment", ctx)}`);
+    case "print":
+      return Simple(node, ctx, html`${kw(isPy(ctx) ? "print" : "console.log")}${punct("(")}${Args(node, "items", ctx, { addLabel: "editor.add.output" })}${punct(")")}${semi(ctx)}`);
+    case "forrange":
+      return CBlock(node, ctx, html`${kw("for")}${NameInput(node)}${kw("in range")}${punct("(")}${Expr(node.start, ctx)}${punct(",")}${Expr(node.stop, ctx)}${punct(",")}${Expr(node.step, ctx)}${punct("):")}`, Mouth(node, "body", node.body, ctx));
     case "raw":
       return Simple(node, ctx, html`${Gap(node, "text", "editor.ph.code", ctx)}<span class="kb-note">${t("editor.rawNote")}</span>`);
     case "manual":
       return Simple(node, ctx, html`${Gap(node, "text", "editor.ph.manual", ctx)}`);
     case "decl": {
+      if (isDyn(ctx) && node.vtype === "auto") {
+        const value = node.init ? Expr(node.init, ctx) : ctx.readonly ? "" : AddButton(node.id, "add-init", "editor.add.init");
+        return Simple(node, ctx, html`${isPy(ctx) ? "" : kw(node.const ? "const" : "let")}${NameInput(node, "name", "editor.ph.name")}${punct("=")}${value}${semi(ctx)}`);
+      }
       let tail = "";
       if (node.array) {
         tail = html`${punct("[")}${node.size ? Expr(node.size, ctx) : ""}${punct("]")}${node.list ? html`${punct("= {")}${Args(node, "list", ctx, { addLabel: "editor.add.element" })}${punct("}")}` : node.init ? html`${punct("=")}${Expr(node.init, ctx)}` : ctx.readonly ? "" : AddButton(node.id, "add-list", "editor.add.values")}`;
@@ -191,16 +211,16 @@ export function Statement(node, ctx) {
       return Simple(node, ctx, html`${node.const ? kw("const") : ""}${TypeSelect(node, "vtype", ctx)}${NameInput(node, "name", node.const ? "editor.ph.constName" : "editor.ph.name", node.const ? "kb-name--const" : "")}${tail}${punct(";")}`);
     }
     case "assign":
-      return Simple(node, ctx, html`${Expr(node.target, ctx)}${OpSelect(node, ASSIGN_OPERATORS, ctx)}${Expr(node.value, ctx)}${punct(";")}`);
+      return Simple(node, ctx, html`${Expr(node.target, ctx)}${OpSelect(node, isPy(ctx) ? [...ASSIGN_OPERATORS, "//=", "**="] : ASSIGN_OPERATORS, ctx)}${Expr(node.value, ctx)}${semi(ctx)}`);
     case "incr":
-      return Simple(node, ctx, html`${Expr(node.target, ctx)}${OpSelect(node, ["++", "--"], ctx)}${punct(";")}`);
+      return Simple(node, ctx, html`${Expr(node.target, ctx)}${OpSelect(node, ["++", "--"], ctx)}${semi(ctx)}`);
     case "exprstmt":
-      return Simple(node, ctx, html`${Expr(node.expr, ctx)}${punct(";")}`);
+      return Simple(node, ctx, html`${Expr(node.expr, ctx)}${semi(ctx)}`);
     case "return":
-      return Simple(node, ctx, html`${kw("return")}${node.value ? html`${Expr(node.value, ctx)}${ctx.readonly ? "" : RemoveButton(node.id, "remove-return", "editor.remove.value")}` : ctx.readonly ? "" : AddButton(node.id, "add-return", "editor.add.value")}${punct(";")}`);
+      return Simple(node, ctx, html`${kw("return")}${node.value ? html`${Expr(node.value, ctx)}${ctx.readonly ? "" : RemoveButton(node.id, "remove-return", "editor.remove.value")}` : ctx.readonly ? "" : AddButton(node.id, "add-return", "editor.add.value")}${semi(ctx)}`);
     case "break":
     case "continue":
-      return Simple(node, ctx, html`${kw(node.type)}${punct(";")}`);
+      return Simple(node, ctx, html`${kw(node.type)}${semi(ctx)}`);
     case "printf":
       return Simple(node, ctx, html`${kw("printf")}${punct('("')}${Gap(node, "format", "editor.ph.format", ctx)}${punct('"')}${Args(node, "args", ctx, { prefix: ",", addLabel: "editor.add.arg" })}${punct(");")}`);
     case "scanf":
@@ -212,7 +232,7 @@ export function Statement(node, ctx) {
     case "if":
       return IfBlock(node, ctx);
     case "while":
-      return CBlock(node, ctx, html`${kw("while")}${punct("(")}${Expr(node.cond, ctx)}${punct(")")}`, Mouth(node, "body", node.body, ctx));
+      return CBlock(node, ctx, isPy(ctx) ? html`${kw("while")}${Expr(node.cond, ctx)}${colon(ctx)}` : html`${kw("while")}${punct("(")}${Expr(node.cond, ctx)}${punct(")")}`, Mouth(node, "body", node.body, ctx));
     case "dowhile":
       return html`<div class="${stmtClass(node, ctx, "kb-c")}" ${catAttrs(node)} data-id="${node.id}" data-drag="stmt">
         <div class="kb-c__head"><span class="kb-grip" aria-hidden="true"></span>${kw("do")}${ErrorBadge(node, ctx)}</div>
@@ -224,6 +244,10 @@ export function Statement(node, ctx) {
       return CBlock(node, ctx, html`${kw("for")}${punct("(")}${Inline(node.init, inner, "init")}${punct(";")}${node.cond ? Expr(node.cond, ctx) : ""}${punct(";")}${Inline(node.update, inner, "update")}${punct(")")}`, Mouth(node, "body", node.body, ctx));
     }
     case "foreach":
+      if (isDyn(ctx)) {
+        const head = isPy(ctx) ? html`${kw("for")}${NameInput(node)}${kw("in")}${Expr(node.iter, ctx)}${colon(ctx)}` : html`${kw("for")}${punct("(")}${kw("const")}${NameInput(node)}${kw("of")}${Expr(node.iter, ctx)}${punct(")")}`;
+        return CBlock(node, ctx, head, Mouth(node, "body", node.body, ctx));
+      }
       return CBlock(node, ctx, html`${kw("for")}${punct("(")}${TypeSelect(node, "vtype", ctx)}${node.ref ? punct("&") : ""}${NameInput(node)}${punct(":")}${Expr(node.iter, ctx)}${punct(")")}`, Mouth(node, "body", node.body, ctx));
     case "func":
       return FuncBlock(node, ctx);
@@ -242,26 +266,28 @@ function ScanfArgs(node, ctx) {
 
 function IfBlock(node, ctx) {
   const sections = node.branches.map((branch, i) => {
-    const head = html`${i === 0 ? "" : html`${kw("else if")}`}`;
-    const cond = html`${punct("(")}${Expr(branch.cond, ctx)}${punct(")")}`;
+    const head = html`${i === 0 ? "" : html`${kw(isPy(ctx) ? "elif" : "else if")}`}`;
+    const cond = isPy(ctx) ? html`${Expr(branch.cond, ctx)}${colon(ctx)}` : html`${punct("(")}${Expr(branch.cond, ctx)}${punct(")")}`;
     if (i === 0) return Mouth(branch, "body", branch.body, ctx);
     return html`<div class="kb-c__mid" data-id="${branch.id}">${head}${cond}${ctx.readonly ? "" : RemoveButton(node.id, "remove-branch", "editor.remove.elseif", `data-index="${i}"`)}</div>${Mouth(branch, "body", branch.body, ctx)}`;
   });
   const elsePart = node.orelse
-    ? html`<div class="kb-c__mid">${kw("else")}${ctx.readonly ? "" : RemoveButton(node.id, "remove-else", "editor.remove.else")}</div>${Mouth(node, "orelse", node.orelse, ctx)}`
+    ? html`<div class="kb-c__mid">${kw("else")}${colon(ctx)}${ctx.readonly ? "" : RemoveButton(node.id, "remove-else", "editor.remove.else")}</div>${Mouth(node, "orelse", node.orelse, ctx)}`
     : "";
   const first = node.branches[0];
   const adders = ctx.readonly
     ? ""
     : html`<span class="kb-adders">${AddButton(node.id, "add-elseif", "editor.add.elseif")}${node.orelse ? "" : AddButton(node.id, "add-else", "editor.add.else", 'data-variant="else"')}</span>`;
-  return CBlock(node, ctx, html`${kw("if")}${punct("(")}${Expr(first.cond, ctx)}${punct(")")}${adders}`, html`${sections}${elsePart}`);
+  const firstCond = isPy(ctx) ? html`${Expr(first.cond, ctx)}${colon(ctx)}` : html`${punct("(")}${Expr(first.cond, ctx)}${punct(")")}`;
+  return CBlock(node, ctx, html`${kw("if")}${firstCond}${adders}`, html`${sections}${elsePart}`);
 }
 
 function FuncBlock(node, ctx) {
   const params = node.params.map(
-    (p, i) => html`${i > 0 ? punct(",") : ""}<span class="kb-param" data-id="${p.id}">${TypeSelect(p, "vtype", ctx)}${p.ref ? punct("&") : ""}${NameInput(p, "name", "editor.ph.param")}${p.array ? punct("[]") : ""}${ctx.readonly ? "" : RemoveButton(node.id, "remove-param", "editor.remove.param", `data-index="${i}"`)}</span>`,
+    (p, i) => html`${i > 0 ? punct(",") : ""}<span class="kb-param" data-id="${p.id}">${isDyn(ctx) ? "" : TypeSelect(p, "vtype", ctx)}${p.ref ? punct("&") : ""}${NameInput(p, "name", "editor.ph.param")}${p.array ? punct("[]") : ""}${ctx.readonly ? "" : RemoveButton(node.id, "remove-param", "editor.remove.param", `data-index="${i}"`)}</span>`,
   );
-  const head = html`${TypeSelect(node, "ret", ctx, { allowVoid: true })}${NameInput(node, "name", "editor.ph.function")}${punct("(")}${params}${ctx.readonly ? "" : html`${AddButton(node.id, "add-param", "editor.add.param")}`}${punct(")")}`;
+  const lead = isDyn(ctx) ? kw(isPy(ctx) ? "def" : "function") : TypeSelect(node, "ret", ctx, { allowVoid: true });
+  const head = html`${lead}${NameInput(node, "name", "editor.ph.function")}${punct("(")}${params}${ctx.readonly ? "" : html`${AddButton(node.id, "add-param", "editor.add.param")}`}${punct(isPy(ctx) ? "):" : ")")}`;
   if (node.body === null) return Simple(node, ctx, html`${head}${punct(";")}`);
   return CBlock(node, ctx, head, Mouth(node, "body", node.body, ctx));
 }

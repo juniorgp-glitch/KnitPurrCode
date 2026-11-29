@@ -20,6 +20,8 @@ import { BlockDocument, cloneWithIds, isExpression, slot } from "./blocks/model.
 import { PaletteItem, Program, Statement } from "./blocks/render.js";
 import { createCodeView } from "./code-view.js";
 import { generate } from "./lang/codegen.js";
+import { generateDynamic } from "./lang/codegen-dyn.js";
+import { parseCode } from "../api/learning.api.js";
 import { LangError, parseExpression, parseProgram, parseStatements } from "./lang/parser.js";
 import { describeDiagnostic } from "./diagnostics.js";
 
@@ -38,15 +40,22 @@ export function syntaxErrorMessage(error) {
 }
 
 export function createBlockEditor(container, { lang = "c", code = "", readonly = false, onChange, onSelect, onRun, onView, onBreakpoints } = {}) {
+  // Python and JavaScript are parsed on the server (only parsed, never executed there)
+  const DYN = lang === "py" || lang === "js";
+  const gen = (program) => (DYN ? generateDynamic(program, lang) : generate(program));
   let program;
   let initialError = null;
-  try {
-    program = parseProgram(code);
-  } catch (error) {
-    program = { type: "program", body: [] };
-    initialError = error;
+  if (DYN) program = { type: "program", body: [] };
+  else {
+    try {
+      program = parseProgram(code);
+    } catch (error) {
+      program = { type: "program", body: [] };
+      initialError = error;
+    }
   }
   const doc = new BlockDocument(program);
+  doc.dynamic = DYN;
   const state = {
     view: readonly ? "blocks" : local.get(VIEW_KEY) ?? "blocks",
     codeText: code,
@@ -76,7 +85,7 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
           <button type="button" role="tab" data-view-btn="code">${icon("code")} ${t("editor.view.code")}</button>
           <button type="button" role="tab" data-view-btn="split" class="kbe__split-btn">${icon("columns")} ${t("editor.view.split")}</button>
         </div>
-        <span class="kbe__lang">${lang === "cpp" ? "C++" : "C"}</span>
+        <span class="kbe__lang">${t(`langName.${lang}`)}</span>
         <div class="kbe__actions">
           ${readonly
             ? ""
@@ -113,7 +122,7 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
   const paletteEl = qs(".kbe__palette", root);
   const banner = qs(".kbe__banner", root);
   const selectionBar = qs(".kbe__selection", root);
-  const codeView = createCodeView(qs(".kbe__code", root), { label: t("editor.codeLabel"), readonly, onInput: onCodeInput, onGutterClick: (line) => toggleBreakpoint(line) });
+  const codeView = createCodeView(qs(".kbe__code", root), { label: t("editor.codeLabel"), lang, readonly, onInput: onCodeInput, onGutterClick: (line) => toggleBreakpoint(line) });
   codeView.setValue(code);
 
   // ── rendering ──
@@ -194,7 +203,7 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
   }
 
   // ── code generation & sync ──
-  let generated = generate(doc.program);
+  let generated = gen(doc.program);
 
   function currentCode() {
     return state.codeIsSource ? state.codeText : generated.code;
@@ -221,7 +230,7 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
   }
 
   function blocksChanged({ rerender = true } = {}) {
-    generated = generate(doc.program);
+    generated = gen(doc.program);
     if (state.syncingFromCode) return; // the typed code stays as the source of truth
     state.codeIsSource = false;
     state.codeText = generated.code;
@@ -245,7 +254,41 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
     notifyChange();
   }
 
+  let remoteSeq = 0;
+  async function remoteSync() {
+    const seq = ++remoteSeq;
+    let result;
+    try {
+      result = await parseCode(state.codeText, lang);
+    } catch {
+      return;
+    }
+    if (seq !== remoteSeq) return; // a newer edit is on its way
+    if (result.ok) {
+      state.syntaxError = null;
+      state.syncingFromCode = true;
+      try {
+        doc.replaceProgram(result.program, { record: true });
+      } finally {
+        state.syncingFromCode = false;
+      }
+      state.codeIsSource = true;
+      showBanner(null);
+    } else {
+      const d = result.diagnostics[0] ?? { line: 1, params: {} };
+      state.syntaxError = { code: "dynamic", line: d.line, params: d.params };
+      showBanner(t("editor.syntaxBanner", { line: d.line, message: syntaxErrorMessage(state.syntaxError) }));
+    }
+    rebuildLineMap();
+    applyMarks();
+    renderCanvas();
+  }
+
   function syncFromCode() {
+    if (DYN) {
+      remoteSync();
+      return;
+    }
     try {
       const parsed = parseProgram(state.codeText);
       state.syntaxError = null;
@@ -261,6 +304,7 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
     } catch (error) {
       if (!(error instanceof LangError)) throw error;
       state.syntaxError = error;
+      // (Python / JavaScript errors arrive from remoteSync)
       showBanner(t("editor.syntaxBanner", { line: error.line, message: syntaxErrorMessage(error) }));
     }
     rebuildLineMap();
@@ -331,8 +375,8 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
 
   function snippetOf(node) {
     try {
-      if (isExpression(node)) return generate({ type: "program", body: [{ type: "exprstmt", expr: node }] }).code.trim().replace(/;$/, "");
-      return generate({ type: "program", body: [node] }).code.trim();
+      if (isExpression(node)) return gen({ type: "program", body: [{ type: "exprstmt", expr: node }] }).code.trim().replace(/;$/, "");
+      return gen({ type: "program", body: [node] }).code.trim();
     } catch {
       return "";
     }
@@ -416,7 +460,7 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
           node.branches.splice(index, 1);
           break;
         case "add-param":
-          node.params.push({ type: "param", id: crypto.randomUUID(), vtype: "int", name: nextName(node.params.map((p) => p.name), "p"), ref: false, array: false, const: false });
+          node.params.push({ type: "param", id: crypto.randomUUID(), vtype: DYN ? "auto" : "int", name: nextName(node.params.map((p) => p.name), "p"), ref: false, array: false, const: false });
           break;
         case "remove-param":
           node.params.splice(index, 1);
@@ -454,10 +498,10 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
           node.value = null;
           break;
         case "add-for-init":
-          node.init = parseStatements("int i = 0;")[0];
+          node.init = DYN ? { type: "decl", id: crypto.randomUUID(), vtype: "auto", name: "i", init: { type: "num", id: crypto.randomUUID(), value: "0" }, const: false } : parseStatements("int i = 0;")[0];
           break;
         case "add-for-update":
-          node.update = parseStatements("i++;")[0];
+          node.update = DYN ? { type: "incr", id: crypto.randomUUID(), target: { type: "var", id: crypto.randomUUID(), name: "i" }, op: "++", prefix: false } : parseStatements("i++;")[0];
           break;
         default:
           break;
@@ -586,6 +630,12 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
 
   /** Where a click-inserted statement goes: after the selection, or at the end of main(). */
   function insertionPoint(kind) {
+    // Python / JavaScript: a script, no main(): after the selection or at the end
+    if (DYN) {
+      const sel = state.selected ? doc.entry(state.selected) : null;
+      if (sel && !isExpression(sel.node) && sel.parent && sel.index != null) return { owner: sel.parent.id, key: sel.key, index: sel.index + 1 };
+      return { owner: doc.program.id, key: "body", index: doc.program.body.length };
+    }
     const sel = state.selected ? doc.entry(state.selected) : null;
     if (sel && !isExpression(sel.node) && sel.parent && sel.index != null) {
       const isTop = sel.parent.type === "program";
@@ -943,6 +993,8 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
   if (initialError) showBanner(t("editor.syntaxBanner", { line: initialError.line, message: syntaxErrorMessage(initialError) }));
   applyMarks();
   renderCanvas();
+  // Python / JavaScript: build the blocks from the starting code (parsed on the server)
+  if (DYN && code.trim()) syncFromCode();
   return api;
 }
 

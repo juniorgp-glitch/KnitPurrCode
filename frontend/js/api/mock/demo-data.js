@@ -636,3 +636,107 @@ projects.push(
     code: '#include <iostream>\nusing namespace std;\n\nlong long potencia(int base, int exp) {\n    if (exp == 0) {\n        return 1;\n    }\n    return base * potencia(base, exp - 1);\n}\n\nint main() {\n    cout << potencia(2, 10) << endl;\n    return 0;\n}\n' },
   { id: "pr-22", courseId: "k-fun", ownerId: "s-marc", color: "sand", updatedDaysAgo: 1, title: L("Calculadora con funciones", "Calculadora amb funcions", "Calculator with functions"), description: L("Una función para cada operación.", "Una funció per a cada operació.", "One function per operation."), code: CPP_START },
 );
+
+// ── Python and JavaScript classes (same blocks, same colours, same methodology) ──
+courses.push(
+  {
+    id: "k-py", centerId: "c-teix", teacherId: "t-nuria", color: "teal", language: "py",
+    name: L("Python desde cero", "Python des de zero", "Python from scratch"),
+    concept: L("El lenguaje más usado para empezar", "El llenguatge més fet servir per començar", "The most popular first language"),
+    description: L(
+      "Python con bloques: print, input, condiciones, range, listas y funciones. Sin punto y coma: aquí manda la sangría.",
+      "Python amb blocs: print, input, condicions, range, llistes i funcions. Sense punt i coma: aquí mana el sagnat.",
+      "Python with blocks: print, input, conditions, range, lists and functions. No semicolons: indentation rules here.",
+    ),
+    schedule: { days: [1, 4], time: "15:00" },
+    studentIds: ["s-pol", "s-aina", "s-nil", "s-julia", "s-clara"],
+  },
+  {
+    id: "k-js", centerId: "c-teix", teacherId: "t-jordi", color: "sand", language: "js",
+    name: L("JavaScript desde cero", "JavaScript des de zero", "JavaScript from scratch"),
+    concept: L("El lenguaje de la web", "El llenguatge del web", "The language of the web"),
+    description: L(
+      "JavaScript con bloques: console.log, prompt, decisiones, bucles, arrays y funciones, la base para crear páginas web.",
+      "JavaScript amb blocs: console.log, prompt, decisions, bucles, arrays i funcions, la base per crear pàgines web.",
+      "JavaScript with blocks: console.log, prompt, decisions, loops, arrays and functions, the basis for building web pages.",
+    ),
+    schedule: { days: [2, 5], time: "15:00" },
+    studentIds: ["s-eric", "s-marc", "s-nil", "s-clara", "s-pol"],
+  },
+);
+
+activities.push(
+  A("a-py-1", "k-py", "py-pares", 3, 3, L("Pares e impares", "Parells i senars", "Even and odd"), L("split y for", "split i for", "split and for"),
+    L("Cuenta pares e impares de una línea de números.", "Compta parells i senars d'una línia de números.", "Count evens and odds in a line of numbers.")),
+  A("a-py-2", "k-py", "py-media", 5, 9, L("La función media", "La funció mitjana", "The mean function"), L("def y return", "def i return", "def and return"),
+    L("Tu primera función con def, sin sum() ni max().", "La teva primera funció amb def, sense sum() ni max().", "Your first def function, without sum() or max().")),
+  A("a-js-1", "k-js", "js-notas", 3, 4, L("Boletín de notas", "Butlletí de notes", "Report card"), L("else if", "else if", "else if"),
+    L("Una nota, cuatro posibles resultados.", "Una nota, quatre resultats possibles.", "One grade, four possible results.")),
+  A("a-js-2", "k-js", "js-fizzbuzz", 6, 10, L("FizzBuzz gatuno", "FizzBuzz gatuí", "Kitty FizzBuzz"), L("Funciones y %", "Funcions i %", "Functions and %"),
+    L("El clásico de las entrevistas, con gatos.", "El clàssic de les entrevistes, amb gats.", "The interview classic, with cats.")),
+);
+
+units.push(
+  { id: "u-py-1", courseId: "k-py", title: L("Unidad 1 · Hola, Python", "Unitat 1 · Hola, Python", "Unit 1 · Hello, Python"), lessons: [
+    lesson("l-py-1", "reading", 7, L("print, input y por qué Python no lleva ;", "print, input i per què Python no porta ;", "print, input and why Python has no ;")),
+    lesson("l-py-2", "video", 6, L("La sangría: cuatro espacios que lo cambian todo", "El sagnat: quatre espais que ho canvien tot", "Indentation: four spaces that change everything")),
+  ] },
+  { id: "u-py-2", courseId: "k-py", title: L("Unidad 2 · Listas y funciones", "Unitat 2 · Llistes i funcions", "Unit 2 · Lists and functions"), lessons: [
+    lesson("l-py-3", "example", 8, L("range(), listas y for … in", "range(), llistes i for … in", "range(), lists and for … in")),
+    lesson("l-py-4", "reading", 9, L("def, parámetros y return", "def, paràmetres i return", "def, parameters and return")),
+  ] },
+  { id: "u-js-1", courseId: "k-js", title: L("Unidad 1 · Hola, JavaScript", "Unitat 1 · Hola, JavaScript", "Unit 1 · Hello, JavaScript"), lessons: [
+    lesson("l-js-1", "reading", 7, L("console.log, prompt y let / const", "console.log, prompt i let / const", "console.log, prompt and let / const")),
+    lesson("l-js-2", "example", 6, L("=== frente a ==: compara bien", "=== davant ==: compara bé", "=== versus ==: compare properly")),
+  ] },
+  { id: "u-js-2", courseId: "k-js", title: L("Unidad 2 · Arrays y funciones", "Unitat 2 · Arrays i funcions", "Unit 2 · Arrays and functions"), lessons: [
+    lesson("l-js-3", "video", 8, L("Arrays, push y for…of", "Arrays, push i for…of", "Arrays, push and for…of")),
+    lesson("l-js-4", "reading", 9, L("Funciones: la base de cualquier web", "Funcions: la base de qualsevol web", "Functions: the basis of any website")),
+  ] },
+);
+
+exams.push(
+  { id: "e-py", courseId: "k-py", minutes: 8,
+    title: L("Simulacro · Python básico", "Simulacre · Python bàsic", "Mock exam · Basic Python"),
+    description: L("3 preguntas de lectura de código.", "3 preguntes de lectura de codi.", "3 code-reading questions."),
+    questions: [
+      q("q1", L("¿Qué muestra?", "Què mostra?", "What does it print?"), [same("3.5"), same("3"), same("4"), same("Error")], 0,
+        L("En Python, / siempre da decimales; // es la división entera.", "En Python, / sempre dona decimals; // és la divisió entera.", "In Python, / always gives decimals; // is integer division."), "print(7 / 2)"),
+      q("q2", L("¿Cuántas veces se repite?", "Quantes vegades es repeteix?", "How many times does it repeat?"), [same("4"), same("5"), same("6"), same("0")], 1,
+        L("range(5) da 0, 1, 2, 3, 4: cinco vueltas.", "range(5) dona 0, 1, 2, 3, 4: cinc voltes.", "range(5) gives 0, 1, 2, 3, 4: five turns."), 'for i in range(5):\n    print("miau")'),
+      q("q3", L("¿Qué tipo devuelve input()?", "Quin tipus retorna input()?", "What type does input() return?"), [same("int"), same("str"), same("float"), same("bool")], 1,
+        L("Siempre texto: por eso se usa int(input()).", "Sempre text: per això es fa servir int(input()).", "Always text: that's why int(input()) is used."), null),
+    ] },
+  { id: "e-js", courseId: "k-js", minutes: 8,
+    title: L("Simulacro · JavaScript básico", "Simulacre · JavaScript bàsic", "Mock exam · Basic JavaScript"),
+    description: L("3 preguntas de lectura de código.", "3 preguntes de lectura de codi.", "3 code-reading questions."),
+    questions: [
+      q("q1", L("¿Qué muestra?", "Què mostra?", "What does it print?"), [same("6"), same("\"51\""), same("51"), same("Error")], 2,
+        L("Con un texto, + junta en vez de sumar: \"5\" + 1 es \"51\".", "Amb un text, + ajunta en lloc de sumar: \"5\" + 1 és \"51\".", "With a text, + joins instead of adding: \"5\" + 1 is \"51\"."), 'console.log("5" + 1);'),
+      q("q2", L("¿Qué diferencia hay entre let y const?", "Quina diferència hi ha entre let i const?", "What's the difference between let and const?"),
+        [L("Ninguna", "Cap", "None"), L("const no se puede reasignar", "const no es pot reassignar", "const can't be reassigned"), L("let es más rápido", "let és més ràpid", "let is faster"), L("const es para textos", "const és per a textos", "const is for text")], 1,
+        L("Con const el valor queda fijo; con let puede cambiar.", "Amb const el valor queda fix; amb let pot canviar.", "With const the value is fixed; with let it can change."), null),
+      q("q3", L("¿Cuánto vale v.length?", "Quant val v.length?", "What is v.length?"), [same("2"), same("3"), same("4"), same("undefined")], 1,
+        L("Tres elementos: 1, 2 y 3.", "Tres elements: 1, 2 i 3.", "Three items: 1, 2 and 3."), "const v = [1, 2];\nv.push(3);"),
+    ] },
+);
+
+threads.push(
+  { id: "t-py-1", courseId: "k-py", authorId: "t-nuria", daysAgo: 4, pinned: true,
+    title: L("¿Por qué Python? 🐍", "Per què Python? 🐍", "Why Python? 🐍"),
+    body: L("Python es el lenguaje que más se usa para aprender. Los bloques son los mismos que en C: fijaos en qué cambia en el código.", "Python és el llenguatge que més es fa servir per aprendre. Els blocs són els mateixos que en C: fixeu-vos què canvia al codi.", "Python is the most used language for learning. The blocks are the same as in C: look at what changes in the code."),
+    replies: [{ authorId: "s-aina", daysAgo: 3, body: L("¡Qué raro que no haya punto y coma!", "Que estrany que no hi hagi punt i coma!", "So weird there are no semicolons!") }] },
+  { id: "t-js-1", courseId: "k-js", authorId: "s-marc", daysAgo: 2, pinned: false,
+    title: L("¿Para qué sirve === ?", "Per a què serveix === ?", "What is === for?"),
+    body: L("He visto == y === y no sé cuál usar.", "He vist == i === i no sé quin fer servir.", "I've seen == and === and don't know which one to use."),
+    replies: [{ authorId: "t-jordi", daysAgo: 2, body: L("Usa siempre ===: compara valor y tipo. Los bloques ya lo escriben así.", "Fes servir sempre ===: compara valor i tipus. Els blocs ja ho escriuen així.", "Always use ===: it compares value and type. The blocks already write it that way.") }] },
+);
+
+projects.push(
+  { id: "pr-23", courseId: "k-py", ownerId: "t-nuria", color: "teal", updatedDaysAgo: 2, title: L("Ejemplo: adivina el número", "Exemple: endevina el número", "Example: guess the number"), description: L("Un juego que te dice si te pasas o te quedas corto.", "Un joc que et diu si et passes o et quedes curt.", "A game telling you if you're too high or too low."),
+    code: 'secreto = 7\nintento = int(input())\nif intento == secreto:\n    print("¡Acertaste!")\nelif intento < secreto:\n    print("Más alto")\nelse:\n    print("Más bajo")\n' },
+  { id: "pr-24", courseId: "k-py", ownerId: "s-pol", color: "peach", updatedDaysAgo: 1, title: L("Mi lista de tareas", "La meva llista de tasques", "My to-do list"), description: L("Añade tareas a una lista y las muestra.", "Afegeix tasques a una llista i les mostra.", "Adds tasks to a list and shows them."), code: 'tareas = []\ntareas.append("Hacer los deberes")\nfor t in tareas:\n    print("-", t)\n' },
+  { id: "pr-25", courseId: "k-js", ownerId: "t-jordi", color: "sand", updatedDaysAgo: 3, title: L("Ejemplo: contador de clics", "Exemple: comptador de clics", "Example: click counter"), description: L("La lógica de un botón que cuenta (sin la página).", "La lògica d'un botó que compta (sense la pàgina).", "The logic of a counting button (without the page)."),
+    code: 'let clics = 0;\nfunction clic() {\n  clics++;\n  console.log("Clics: " + clics);\n}\nclic();\nclic();\nclic();\n' },
+  { id: "pr-26", courseId: "k-js", ownerId: "s-eric", color: "green", updatedDaysAgo: 1, title: L("Calculadora de propinas", "Calculadora de propines", "Tip calculator"), description: L("Calcula la propina con toFixed(2).", "Calcula la propina amb toFixed(2).", "Works out the tip with toFixed(2)."), code: 'const cuenta = Number(prompt());\nconsole.log("Propina: " + (cuenta * 0.1).toFixed(2));\n' },
+);

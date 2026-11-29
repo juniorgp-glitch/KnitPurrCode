@@ -4,10 +4,11 @@ from fastapi import APIRouter, Path, Query, Request
 
 from backend.core import ratelimit
 from backend.core.security import UserDep
-from backend.engine import run_code
+from backend.engine import compile_code, run_code
 from backend.schemas.requests import (
     IntegrityCheck,
     LivePush,
+    ParseRequest,
     RunReport,
     RunRequest,
     SubmitRequest,
@@ -66,6 +67,14 @@ def tutor_integrity(body: IntegrityCheck, user: UserDep) -> dict:
 @router.get("/tutor/history")
 def tutor_history(user: UserDep, exercise: str = Query(max_length=80)) -> list[dict]:
     return tutor.history(user, exercise)
+
+
+@router.post("/code/parse")
+def parse_code(body: ParseRequest, user: UserDep) -> dict:
+    """Python / JavaScript code -> blocks (only parsed, never executed here)."""
+    ratelimit.enforce(user.id, "live")
+    result = compile_code(body.code, body.lang)
+    return {"ok": result["ok"], "program": result["program"], "diagnostics": result["diagnostics"]}
 
 
 @router.post("/code/debug")

@@ -20,6 +20,8 @@ export const CATEGORIES = [
 /** Category of each node type (decides its colour). */
 export function categoryOf(node) {
   switch (node.type) {
+    case "list":
+    case "prop":
     case "decl":
     case "assign":
     case "incr":
@@ -38,6 +40,7 @@ export function categoryOf(node) {
     case "dowhile":
     case "for":
     case "foreach":
+    case "forrange":
     case "break":
     case "continue":
       return "loop";
@@ -56,6 +59,7 @@ export function categoryOf(node) {
     case "include":
     case "using":
       return "lib";
+    case "print":
     case "printf":
     case "scanf":
     case "cout":
@@ -175,6 +179,70 @@ function items(lang) {
 }
 
 export function paletteFor(lang) {
-  const all = items(lang);
+  const all = lang === "py" || lang === "js" ? dynItems(lang) : items(lang);
   return CATEGORIES.map((c) => ({ ...c, items: all[c.id] ?? [] })).filter((c) => c.items.length);
+}
+
+// ── Python and JavaScript palettes (same families and colours, built as blocks directly) ──
+const V = (name) => ({ type: "var", name });
+const NUM = (value) => ({ type: "num", value: String(value) });
+const S = (value) => ({ type: "str", value });
+const SL = () => ({ type: "slot" });
+const CALL = (name, args = []) => ({ type: "call", name, args });
+const MCALL = (obj, name, args = []) => ({ type: "mcall", obj, name, args });
+const BIN = (op, left = SL(), right = SL()) => ({ type: "bin", op, left, right });
+const one = (node) => () => [node];
+const ex = (node) => () => [node];
+
+function dynItems(lang) {
+  const py = lang === "py";
+  const decl = (name, init, isConst = false) => ({ type: "decl", vtype: "auto", name, init, const: isConst });
+  const branch = (cond) => ({ type: "branch", cond, body: [] });
+  const func = (name, params) => ({ type: "func", ret: "auto", name, params: params.map((p) => ({ type: "param", vtype: "auto", name: p, ref: false, array: false, const: false })), body: [{ type: "return", value: SL() }] });
+  return {
+    data: [
+      { id: "dynVar", kind: "stmt", make: one(decl("x", NUM(0))) },
+      ...(py ? [] : [{ id: "dynConst", kind: "stmt", make: one(decl("MAX", NUM(10), true)) }]),
+      { id: "dynList", kind: "stmt", make: one(decl("lista", { type: "list", items: [NUM(1), NUM(2), NUM(3)] })) },
+      { id: "assign", kind: "stmt", make: one({ type: "assign", target: V("x"), op: "=", value: SL() }) },
+      { id: "assignAdd", tip: "assign", kind: "stmt", make: one({ type: "assign", target: V("x"), op: "+=", value: NUM(1) }) },
+      { id: "var", tip: "varRef", kind: "expr", make: ex(V("x")) },
+      { id: "dynText", kind: "expr", make: ex(S("texto")) },
+      { id: "index", tip: "indexRef", kind: "expr", make: ex({ type: "index", obj: V("lista"), index: NUM(0) }) },
+    ],
+    cond: [
+      { id: "if", kind: "stmt", make: one({ type: "if", branches: [branch(SL())], orelse: null }) },
+      { id: "ifElse", kind: "stmt", make: one({ type: "if", branches: [branch(SL())], orelse: [] }) },
+      { id: "ifElseIf", kind: "stmt", make: one({ type: "if", branches: [branch(SL()), branch(SL())], orelse: [] }) },
+    ],
+    loop: [
+      ...(py
+        ? [{ id: "dynRange", kind: "stmt", make: one({ type: "forrange", name: "i", start: NUM(0), stop: NUM(10), step: NUM(1), body: [] }) }]
+        : [{ id: "for", kind: "stmt", make: one({ type: "for", init: decl("i", NUM(0)), cond: BIN("<", V("i"), NUM(10)), update: { type: "incr", target: V("i"), op: "++", prefix: false }, body: [] }) }]),
+      { id: "while", kind: "stmt", make: one({ type: "while", cond: SL(), body: [] }) },
+      { id: "dynForEach", kind: "stmt", make: one({ type: "foreach", vtype: "auto", ref: false, name: "x", iter: V("lista"), body: [] }) },
+      { id: "break", kind: "stmt", make: one({ type: "break" }) },
+    ],
+    func: [
+      { id: "dynFunc", kind: "both", make: one(func("funcion", ["a"])) },
+      { id: "return", kind: "stmt", make: one({ type: "return", value: SL() }) },
+      { id: "call", tip: "callRef", kind: "expr", make: ex(CALL("funcion", [SL()])) },
+      { id: "dynLen", kind: "expr", make: ex(py ? CALL("len", [V("lista")]) : { type: "prop", obj: V("lista"), name: "length" }) },
+      { id: "dynAppend", kind: "stmt", make: one({ type: "exprstmt", expr: MCALL(V("lista"), py ? "append" : "push", [SL()]) }) },
+    ],
+    op: [
+      ...["+", "-", "*", "/", "%"].map((op) => ({ id: `op${op}`, tip: "opArith", op, kind: "expr", make: ex(BIN(op)) })),
+      ...(py ? [{ id: "op//", tip: "opFloor", op: "//", kind: "expr", make: ex(BIN("//")) }] : []),
+      ...["==", "!=", "<", ">", "<=", ">="].map((op) => ({ id: `op${op}`, tip: "opCompare", op, kind: "expr", make: ex(BIN(op)) })),
+      ...["&&", "||"].map((op) => ({ id: `op${op}`, tip: op === "&&" ? "opAnd" : "opOr", op: py ? (op === "&&" ? "and" : "or") : op, kind: "expr", make: ex(BIN(op)) })),
+      { id: "opNot", tip: "opNot", op: py ? "not" : "!", kind: "expr", make: ex({ type: "un", op: "!", expr: SL() }) },
+    ],
+    io: [
+      { id: "dynPrint", kind: "stmt", make: one({ type: "print", items: [S("Hola")], sep: null, end: null }) },
+      { id: "dynPrintVar", kind: "stmt", make: one({ type: "print", items: [S("Valor:"), V("x")], sep: null, end: null }) },
+      { id: "dynInput", kind: "expr", make: ex(py ? CALL("input") : CALL("prompt")) },
+      { id: "dynInputNum", kind: "expr", make: ex(py ? CALL("int", [CALL("input")]) : CALL("Number", [CALL("prompt")])) },
+    ],
+    misc: [{ id: "comment", kind: "both", make: () => [{ type: "comment", text: "" }] }],
+  };
 }

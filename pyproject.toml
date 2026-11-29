@@ -10,6 +10,7 @@ dependencies = [
   "pydantic-settings>=2.6",
   "supabase>=2.10",
   "openai>=1.50",
+  "esprima>=4.0.1",
 ]
 
 [dependency-groups]

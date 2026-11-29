@@ -41,7 +41,7 @@ export function mountStudentScreen(el, data, { title, badge }) {
       <div class="sscreen__header">
         <div><span class="sscreen__eyebrow">${data.exercise.startsWith("project:") ? t("solve.project") : t("solve.challenge")}</span><strong>${title}</strong></div>
         <span data-level></span>
-        <span class="sscreen__lang">${data.lang === "cpp" ? "C++" : "C"}</span>
+        <span class="sscreen__lang">${t(`langName.${data.lang}`)}</span>
       </div>
       <div class="sscreen__body">
         <aside class="sscreen__brief">

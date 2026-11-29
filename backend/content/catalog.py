@@ -6,10 +6,12 @@ from backend.content import (
     course_art,
     course_fun,
     course_ini,
+    course_js,
     course_log2,
     course_mak,
     course_pc1,
     course_pc2,
+    course_py,
     course_rob,
     course_txt,
 )
@@ -39,6 +41,8 @@ _ALL: list[Exercise] = [
     *course_txt.EXERCISES,
     *course_arr.EXERCISES,
     *course_fun.EXERCISES,
+    *course_py.EXERCISES,
+    *course_js.EXERCISES,
 ]
 _BY_SLUG = {e.slug: e for e in _ALL}
 

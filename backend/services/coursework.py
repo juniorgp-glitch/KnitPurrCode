@@ -74,7 +74,7 @@ def get_exercise(user: CurrentUser, slug: str) -> dict:
 
 
 def _sandbox_lang(slug: str, lang: str | None) -> str:
-    if lang not in ("c", "cpp"):
+    if lang not in ("c", "cpp", "py", "js"):
         raise ApiError(422, "invalid_lang")
     return lang
 

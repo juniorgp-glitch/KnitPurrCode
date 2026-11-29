@@ -23,7 +23,7 @@ export async function renderPractice(el, ctx) {
   const Card = (e) => {
     const status = resultStatus(e.result);
     return html`<article class="card card--hover practice-card practice-card--${e.levelKey}">
-      <div class="practice-card__top">${LevelBadge(e.level)}${Badge(e.lang === "cpp" ? "C++" : "C", "plain")}<span class="small muted">${icon("clock")} ${t("content.minutes", { count: e.minutes })}</span></div>
+      <div class="practice-card__top">${LevelBadge(e.level)}${Badge(t(`langName.${e.lang}`), "plain")}<span class="small muted">${icon("clock")} ${t("content.minutes", { count: e.minutes })}</span></div>
       <h3>${e.title}</h3>
       <p class="muted small practice-card__summary">${e.statement.split("\n")[0]}</p>
       <div class="practice-card__foot">

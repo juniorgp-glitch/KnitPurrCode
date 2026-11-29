@@ -27,7 +27,7 @@ export function Statement(ex, { sandbox = false } = {}) {
   ];
   return html`
     <div class="brief-section">
-      <div class="brief-meta">${LevelBadge(ex.level)}<span class="badge badge--plain">${ex.lang === "cpp" ? "C++" : "C"}</span><span class="badge badge--plain">${icon("clock")} ${t("content.minutes", { count: ex.minutes })}</span></div>
+      <div class="brief-meta">${LevelBadge(ex.level)}<span class="badge badge--plain">${t(`langName.${ex.lang}`)}</span><span class="badge badge--plain">${icon("clock")} ${t("content.minutes", { count: ex.minutes })}</span></div>
       <p class="brief-statement">${ex.statement}</p>
     </div>
     <div class="brief-section">

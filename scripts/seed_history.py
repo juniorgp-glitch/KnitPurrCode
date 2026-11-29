@@ -53,8 +53,13 @@ def generated_versions(slug: str) -> list[str]:
     compile), an output mistake (some tests fail) and the right answer."""
     solution = catalog.get(slug).solution
     lines = solution.split("\n")
-    i = next(n for n, line in enumerate(lines) if line.rstrip().endswith(";") and ("printf" in line or "cout" in line))
+    i = next(
+        n
+        for n, line in enumerate(lines)
+        if ("printf" in line or "cout" in line or "print(" in line or "console.log" in line)
+    )
     broken = lines.copy()
+    # A knot: the missing ; in C / C++ / JavaScript, the missing ) in Python
     broken[i] = broken[i].rstrip()[:-1]
     # Output mistake: two stray spaces at the start of the first printed text
     wrong = (

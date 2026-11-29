@@ -40,6 +40,7 @@ NO_HINTS = {
     "en": "Free projects have no prepared hints, but I can explain any block or error.",
 }
 LANG_NAME = {"es": "Spanish", "ca": "Catalan", "en": "English"}
+LANG_LABEL = {"c": "C", "cpp": "C++", "py": "Python", "js": "JavaScript"}
 
 
 def _session(user: CurrentUser, slug: str, course: str | None, lang: str | None, code: str) -> dict:
@@ -48,7 +49,7 @@ def _session(user: CurrentUser, slug: str, course: str | None, lang: str | None,
         return session
     if slug.startswith(SANDBOX_PREFIX):
         classroom = classroom_access(user, course or "")
-        lang = lang if lang in ("c", "cpp") else "c"
+        lang = lang if lang in ("c", "cpp", "py", "js") else "c"
     else:
         exercise, classroom = exercise_access(user, slug)
         lang = exercise.lang
@@ -214,7 +215,7 @@ def _ai_answer(exercise, mode: str, message: str, locale: str, code: str, local_
                 {
                     "role": "system",
                     "content": SYSTEM_PROMPT.format(
-                        language="C++" if exercise and exercise.lang == "cpp" else "C", locale_name=LANG_NAME[locale]
+                        language=LANG_LABEL.get(exercise.lang if exercise else "c", "C"), locale_name=LANG_NAME[locale]
                     ),
                 },
                 {"role": "user", "content": "\n\n".join(context)},

@@ -74,6 +74,8 @@ COURSES = [
         "cpp",
         ["s-aina", "s-nil", "s-eric", "s-marc", "s-pol"],
     ),
+    ("k-py", "Python desde cero", "t-nuria", "c-teix", "py", ["s-pol", "s-aina", "s-nil", "s-julia", "s-clara"]),
+    ("k-js", "JavaScript desde cero", "t-jordi", "c-teix", "js", ["s-eric", "s-marc", "s-nil", "s-clara", "s-pol"]),
 ]
 
 
