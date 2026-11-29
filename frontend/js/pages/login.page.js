@@ -13,6 +13,8 @@ import { platformEmail, required } from "../utils/validation.js";
 const DEMO_ACCOUNTS = [
   { name: "Aina Costa Ribas", email: "aina.costa@knitpurrcode.com", roleKey: "login.demoStudent", center: "Escola Teixidors del Codi" },
   { name: "Marta Vidal Puig", email: "marta.vidal@knitpurrcode.com", roleKey: "login.demoTeacher", center: "Escola Teixidors del Codi" },
+  { name: "Núria Soler Vidal", email: "nuria.soler@knitpurrcode.com", roleKey: "login.demoTeacher", center: "Escola Teixidors del Codi" },
+  { name: "Pol Roca Font", email: "pol.roca@knitpurrcode.com", roleKey: "login.demoStudent", center: "Escola Teixidors del Codi" },
   { name: "Laura Ferrer Soler", email: "laura.ferrer@knitpurrcode.com", roleKey: "login.demoTeacher", center: "Acadèmia Cabdell" },
   { name: "Técnico de soporte", email: "tecnico@knitpurrcode.com", roleKey: "login.demoTech", center: "KnitPurrCode" },
 ];

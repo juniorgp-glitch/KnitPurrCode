@@ -43,6 +43,8 @@ export function initTutorialPage() {
 
   const editor = createBlockEditor(qs(".tut__editor", root), { lang: "c", code: START });
   editor.setView("blocks");
+  // Start with every block family folded, so "Console" is visible without scrolling
+  qs("[data-toggle-cat][aria-expanded='true']", root)?.click();
   const outEl = qs("[data-tut-out]", root);
   const statusEl = qs(".console__status", root);
   let lastOutput = "";
@@ -70,11 +72,11 @@ export function initTutorialPage() {
   const STEPS = [
     { id: "hello" },
     { id: "family", targets: ["[data-toggle-cat='io']"], check: () => qs("[data-toggle-cat='io']")?.getAttribute("aria-expanded") === "true" },
-    { id: "drag", targets: [".kbe__palette [data-palette='printf']", ".kbe__canvas"], check: () => editor.looseCount() > 0 || hasPrintf() },
-    { id: "tie", targets: [".kb-loose", ".kb-program"], skip: () => editor.looseCount() === 0 && hasPrintf(), check: () => editor.looseCount() === 0 && hasPrintf() },
+    { id: "drag", place: "inside", targets: [".kbe__palette [data-palette='printf']", ".kbe__canvas"], check: () => editor.looseCount() > 0 || hasPrintf() },
+    { id: "tie", place: "inside", targets: [".kb-loose", ".kb-program", ".kbe__canvas"], skip: () => editor.looseCount() === 0 && hasPrintf(), check: () => editor.looseCount() === 0 && hasPrintf() },
     { id: "text", targets: [".kb-program .kb-stmt[data-cat='io']"], check: () => /MichiCode/i.test(code()) },
     { id: "code", targets: ["[data-view-btn='code']"], check: () => editor.getView() === "code" },
-    { id: "semicolon", targets: [".kbe__code"] },
+    { id: "semicolon", place: "inside", targets: [".kbe__code"] },
     { id: "run", targets: ["[data-tut-run]", ".tut__console"], check: () => /MichiCode/i.test(lastOutput) },
     { id: "done" },
   ];
@@ -101,6 +103,7 @@ export function initTutorialPage() {
       title: t(`tutorialRun.steps.${step.id}.title`),
       text: t(`tutorialRun.steps.${step.id}.text`),
       targets: step.targets,
+      place: step.place,
       action: Boolean(step.check),
       onNext: () => go(i + 1),
     });

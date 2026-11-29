@@ -39,6 +39,8 @@ export const users = [
   user("s-hugo", "Hugo Martín Gil", "hugo.martin", "student", "c-cabd"),
   user("s-lucia", "Lucía Romero Vega", "lucia.romero", "student", "c-cabd"),
   user("s-oriol", "Oriol Pons Ferré", "oriol.pons", "student", "c-fila"),
+  user("t-nuria", "Núria Soler Vidal", "nuria.soler", "teacher", "c-teix", "Informática en 4º de ESO. Me gusta que mis alumnos se equivoquen y lo arreglen solos."),
+  user("s-pol", "Pol Roca Font", "pol.roca", "student", "c-teix", "4º ESO B. Fan de los videojuegos retro."),
 ];
 
 /** schedule.days: ISO weekday numbers (1 = Monday). language: "c" | "cpp" (block editor + compiler). */
@@ -114,6 +116,18 @@ export const courses = [
     ),
     schedule: { days: [5], time: "09:00" },
     studentIds: ["s-oriol"],
+  },
+  {
+    id: "k-pc2", centerId: "c-teix", teacherId: "t-nuria", color: "mint", language: "c",
+    name: L("Programación en C · 4º ESO B", "Programació en C · 4t ESO B", "C programming · Year 10 B"),
+    concept: L("Salida, variables y entrada", "Sortida, variables i entrada", "Output, variables and input"),
+    description: L(
+      "Primeros programas en C con bloques: mostrar mensajes, guardar datos, leerlos y calcular. Seis desafíos de Fácil a Hacker.",
+      "Primers programes en C amb blocs: mostrar missatges, desar dades, llegir-les i calcular. Sis desafiaments de Fàcil a Hacker.",
+      "First C programs with blocks: print messages, store data, read it and compute. Six challenges from Easy to Hacker.",
+    ),
+    schedule: { days: [2, 4], time: "11:30" },
+    studentIds: ["s-pol"],
   },
 ];
 

@@ -49,19 +49,31 @@ export function createCoach({ onSkip } = {}) {
     Object.assign(right.style, { left: `${hole.right}px`, top: `${hole.top}px`, width: `${Math.max(0, vw - hole.right)}px`, height: `${hole.height}px` });
     ring.hidden = !r;
     if (r) Object.assign(ring.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
-    // Bubble: below the lit area if there is room, otherwise above, otherwise centred
+    // Bubble: the first place where it fits entirely without covering the lit area:
+    // below, above, right, left; otherwise the corner farthest from it
     const bw = Math.min(380, vw - 32);
-    const bh = bubble.offsetHeight || 180;
-    let bx = r ? Math.min(Math.max(16, r.left), vw - bw - 16) : (vw - bw) / 2;
-    let by;
-    if (!r) by = (vh - bh) / 2;
-    else if (r.bottom + bh + 16 < vh) by = r.bottom + 12;
-    else if (r.top - bh - 16 > 0) by = r.top - bh - 12;
-    else {
-      by = Math.max(16, vh - bh - 16);
-      bx = r.left > vw / 2 ? 16 : vw - bw - 16;
-    }
-    Object.assign(bubble.style, { left: `${bx}px`, top: `${by}px`, width: `${bw}px` });
+    const bh = bubble.offsetHeight || 220;
+    const M = 12;
+    const clampX = (x) => Math.min(Math.max(16, x), vw - bw - 16);
+    const clampY = (y) => Math.min(Math.max(16, y), vh - bh - 16);
+    let bx = (vw - bw) / 2;
+    let by = (vh - bh) / 2;
+    if (r) {
+      const options = [
+        { ok: r.bottom + M + bh <= vh - 8, x: clampX(r.left), y: r.bottom + M },
+        { ok: r.top - M - bh >= 8, x: clampX(r.left), y: r.top - M - bh },
+        { ok: r.right + M + bw <= vw - 8, x: r.right + M, y: clampY(r.top) },
+        { ok: r.left - M - bw >= 8, x: r.left - M - bw, y: clampY(r.top) },
+      ];
+      // Big lit areas (the whole board, the whole code): inside, in their empty top-right corner
+      if (step.place === "inside") options.unshift({ ok: true, x: clampX(r.right - bw - 16), y: clampY(r.top + 16) });
+      const best = options.find((o) => o.ok);
+      if (best) ({ x: bx, y: by } = best);
+      else {
+        bx = r.left + r.width / 2 > vw / 2 ? 16 : vw - bw - 16;
+        by = r.top + r.height / 2 > vh / 2 ? 16 : vh - bh - 16;
+      }
+    }    Object.assign(bubble.style, { left: `${bx}px`, top: `${by}px`, width: `${bw}px` });
     raf = requestAnimationFrame(layout);
   }
 
@@ -82,6 +94,9 @@ export function createCoach({ onSkip } = {}) {
         </div>`,
     );
     bubble.classList.remove("is-done");
+    // Bring what has to be used into view (e.g. a palette family below the visible area)
+    const first = next.targets?.map((sel) => document.querySelector(sel)).find(Boolean);
+    first?.scrollIntoView({ block: "nearest", inline: "nearest" });
     cancelAnimationFrame(raf);
     layout();
     qs("[data-coach-next]", bubble)?.focus();
