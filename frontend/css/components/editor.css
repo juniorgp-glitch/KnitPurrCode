@@ -756,3 +756,14 @@ body.kb-tying, body.kb-tying * { cursor: crosshair !important; user-select: none
 /* Code zoom */
 .kbe__code { position: relative; }
 .kbe__code .code-view { font-size: calc(0.86rem * var(--cv-zoom, 1)); }
+
+/* ── Debugger: breakpoints and the line about to run ── */
+.code-view__line { cursor: pointer; position: relative; }
+.code-view__line:hover::before { content: ""; position: absolute; left: -0.55rem; top: 50%; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: rgba(229,57,53,.35); transform: translateY(-50%); }
+.code-view__line.has-bp::before { content: ""; position: absolute; left: -0.55rem; top: 50%; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #e53935; box-shadow: 0 0 0 2px #fff; transform: translateY(-50%); }
+.code-view__line.is-exec { background: #ffd23f; color: #1b2a2e; font-weight: 900; }
+.code-view__line.is-exec::after { content: "▶"; position: absolute; right: -0.85rem; top: 50%; transform: translateY(-50%); font-size: 0.65rem; color: #b26a00; }
+.code-view__band.is-exec { background: rgba(255, 210, 63, 0.32); border-left: 3px solid #e0a800; }
+.code-view__gutter { padding-left: 1rem; }
+.kb-stmt.has-bp::after { content: ""; position: absolute; left: -0.5rem; top: 0.55rem; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: #e53935; box-shadow: 0 0 0 2px #fff; z-index: 3; }
+.kb-stmt.is-exec { outline: 3px solid #ffd23f; outline-offset: 2px; border-radius: 1rem; box-shadow: 0 0 0 7px rgba(255,210,63,.25); }

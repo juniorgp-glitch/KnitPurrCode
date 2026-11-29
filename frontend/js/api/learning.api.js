@@ -14,3 +14,4 @@ export const mySubmissions = (slug) => apiGet(`/me/submissions${slug ? `?exercis
 export const submission = (id) => apiGet(`/submissions/${Number(id)}`);
 export const tutorIntegrity = (payload) => apiPost("/tutor/integrity", payload);
 export const tutorialRun = (payload) => apiPost("/tutorial/run", payload, { auth: false });
+export const debugRun = (payload) => apiPost("/code/debug", payload);

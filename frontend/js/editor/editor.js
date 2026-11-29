@@ -37,7 +37,7 @@ export function syntaxErrorMessage(error) {
   return describeDiagnostic({ code: `syntax_${error.code}`, line: error.line, params: error.params ?? {} });
 }
 
-export function createBlockEditor(container, { lang = "c", code = "", readonly = false, onChange, onSelect, onRun, onView } = {}) {
+export function createBlockEditor(container, { lang = "c", code = "", readonly = false, onChange, onSelect, onRun, onView, onBreakpoints } = {}) {
   let program;
   let initialError = null;
   try {
@@ -61,6 +61,9 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
     paletteFilter: "",
     openCategory: "data",
     loose: [], // blocks placed on the board but not tied to the program yet: [{ id, x, y, nodes }]
+    breakpoints: new Set(), // debugger: code lines with a breakpoint
+    execLine: 0, // debugger: line about to run
+    highlight: null,
     programPos: { x: 112, y: 24 },
   };
 
@@ -110,12 +113,13 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
   const paletteEl = qs(".kbe__palette", root);
   const banner = qs(".kbe__banner", root);
   const selectionBar = qs(".kbe__selection", root);
-  const codeView = createCodeView(qs(".kbe__code", root), { label: t("editor.codeLabel"), readonly, onInput: onCodeInput });
+  const codeView = createCodeView(qs(".kbe__code", root), { label: t("editor.codeLabel"), readonly, onInput: onCodeInput, onGutterClick: (line) => toggleBreakpoint(line) });
   codeView.setValue(code);
 
   // ── rendering ──
   function ctx() {
-    return { lang, readonly: state.readonly, errors: state.errors, warnings: state.warnings, selected: state.selected };
+    const bps = new Set([...state.breakpoints].map((line) => nodeAtLine(line)).filter(Boolean));
+    return { lang, readonly: state.readonly, errors: state.errors, warnings: state.warnings, selected: state.selected, highlight: state.highlight, breakpoints: bps };
   }
 
   function renderCanvas() {
@@ -286,6 +290,27 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
       if (l <= line && (best === null || l > best[0])) best = [l, id];
     });
     return best?.[1] ?? null;
+  }
+
+  // ── debugger: breakpoints and the line about to run ──
+  function lineOfNode(id) {
+    for (const [line, nodeId] of state.lineToNode) if (nodeId === id) return line;
+    return 0;
+  }
+  function toggleBreakpoint(line) {
+    if (!line) return;
+    if (state.breakpoints.has(line)) state.breakpoints.delete(line);
+    else state.breakpoints.add(line);
+    codeView.setBreakpoints(state.breakpoints);
+    renderCanvas();
+    onBreakpoints?.([...state.breakpoints]);
+  }
+  function setExecLine(line) {
+    state.execLine = line || 0;
+    state.highlight = line ? nodeAtLine(line) : null;
+    codeView.setExecLine(state.execLine);
+    renderCanvas();
+    if (state.highlight) qs(`[data-id="${state.highlight}"]`, canvas)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
 
   // ── selection ──
@@ -869,6 +894,14 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
     getProgram: () => doc.program,
     hasSyntaxError: () => Boolean(state.syntaxError),
     looseCount: () => state.loose.length,
+    toggleBreakpoint,
+    /** F9: breakpoint on the selected block (blocks view) or on the cursor line (code view) */
+    toggleBreakpointHere() {
+      const line = state.view === "blocks" && state.selected ? lineOfNode(state.selected) : codeView.cursorLine();
+      toggleBreakpoint(line);
+    },
+    breakpoints: () => [...state.breakpoints],
+    setExecLine,
     /** Git-style marks in the code view: Map(line -> "new" | "changed" | "latest") */
     setLineClasses: (classes) => codeView.setLineClasses(classes),
     getView: () => state.view,

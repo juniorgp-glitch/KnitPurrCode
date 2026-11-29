@@ -8,7 +8,7 @@ from backend.content import catalog
 from backend.core import ratelimit
 from backend.core.errors import ApiError
 from backend.core.security import CurrentUser
-from backend.engine import evaluate, run_code
+from backend.engine import compile_code, debugger, evaluate, run_code
 from backend.repositories import classrooms as classrooms_repo
 from backend.repositories import coursework as coursework_repo
 from backend.repositories import live as live_repo
@@ -88,6 +88,21 @@ def run(user: CurrentUser, slug: str | None, lang: str | None, code: str, stdin:
         lang = _sandbox_lang(slug or "", lang)
     result = run_code(code, lang, stdin)
     result["unlocked"] = rewards.on_activity(user, compile_ok=result["compile"]["ok"])
+    return result
+
+
+def debug(user: CurrentUser, slug: str | None, lang: str | None, code: str, stdin: str) -> dict:
+    """Run once with tracing for the step-by-step debugger (same access rules and limits as a run)."""
+    ratelimit.enforce(user.id, "run")
+    if slug and not slug.startswith(SANDBOX_PREFIX):
+        exercise, _ = exercise_access(user, slug)
+        lang = exercise.lang
+    else:
+        lang = _sandbox_lang(slug or "", lang)
+    compiled = compile_code(code, lang)
+    result = {"compile": {"ok": compiled["ok"], "diagnostics": compiled["diagnostics"]}, "debug": None}
+    if compiled["ok"]:
+        result["debug"] = debugger.debug(compiled["program"], lang, stdin[:5000])
     return result
 
 

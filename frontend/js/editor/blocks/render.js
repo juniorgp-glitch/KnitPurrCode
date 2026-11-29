@@ -112,8 +112,9 @@ function stmtClass(node, ctx, extra = "") {
   const err = ctx.errors?.has(node.id) ? "kb--error" : "";
   const warn = ctx.warnings?.has(node.id) ? "kb--warning" : "";
   const sel = ctx.selected === node.id ? "is-selected" : "";
-  const live = ctx.highlight === node.id ? "is-live" : "";
-  return `kb kb-stmt ${extra} ${err} ${warn} ${sel} ${live}`;
+  const live = ctx.highlight === node.id ? "is-live is-exec" : "";
+  const bp = ctx.breakpoints?.has(node.id) ? "has-bp" : "";
+  return `kb kb-stmt ${extra} ${err} ${warn} ${sel} ${live} ${bp}`;
 }
 
 const KNOT = raw('<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 15c3 0 4-8 9-8s5 8 2 8-3-6 1-8 6 3 6 3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M3 15c3 0 6 3 10 1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>');

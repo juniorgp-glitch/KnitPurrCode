@@ -13,6 +13,7 @@ import { LanguageSelect } from "../components/language-select.js";
 import { ThemeToggle, TutorialButton, wireShellControls } from "../components/navbar.js";
 import { DiffView, HistoryList, LevelBadge, Results, Statement } from "../components/solve/brief.js";
 import { createCompileOverlay } from "../components/solve/compile-overlay.js";
+import { createDebugger } from "../components/solve/debugger.js";
 import { mountMichiPanel } from "../components/solve/michicode-panel.js";
 import { toast } from "../components/toast.js";
 import { mountUserMenu } from "../components/user-menu.js";
@@ -111,11 +112,13 @@ export async function initSolvePage() {
         <section class="console" aria-label="${t("solve.console")}">
           <div class="console__bar">
             <button type="button" class="btn btn--primary" data-run>${icon("play")} ${t("solve.run")}</button>
+            <button type="button" class="btn btn--outline btn--debug" data-debug title="${t("debug.startTitle")}">${icon("bug")} ${t("debug.start")} <kbd>F5</kbd></button>
             ${canSubmit ? html`<button type="button" class="btn btn--accent" data-submit>${icon("upload")} ${t("solve.submit")}</button>` : ""}
             ${!isStudent && !sandbox ? html`<span class="small muted">${t("solve.teacherNote")}</span>` : ""}
             <span class="console__status" role="status" aria-live="polite"></span>
             <span class="console__sync small muted" aria-live="polite"></span>
           </div>
+          <div class="dbg-host" hidden></div>
           <div class="console__grid">
             <label class="console__stdin"><span class="example__label">${t("solve.stdin")}</span><textarea class="input" rows="4" spellcheck="false" placeholder="${t("solve.stdinPh")}"></textarea></label>
             <div class="console__out"><span class="example__label">${t("solve.output")}</span><pre class="io-block console__pre" tabindex="0" aria-label="${t("solve.output")}"></pre></div>
@@ -424,6 +427,15 @@ export async function initSolvePage() {
   }
 
   qs("[data-run]", root).addEventListener("click", run);
+  // Step-by-step debugger (breakpoints, F5 / F10 / F11 / Shift+F11, variables, call stack)
+  const debuggerPanel = createDebugger(qs(".dbg-host", root), {
+    editor,
+    getStdin: () => stdinEl.value,
+    getExercise: () => liveSlug,
+    getLang: () => lang,
+    onState: (on) => root.classList.toggle("is-debugging", on),
+  });
+  qs("[data-debug]", root).addEventListener("click", () => (debuggerPanel.active() ? debuggerPanel.stop() : debuggerPanel.start()));
   qs("[data-submit]", root)?.addEventListener("click", submit);
 
   await showTab("statement");

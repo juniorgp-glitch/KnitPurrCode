@@ -30,7 +30,7 @@ export function highlight(code) {
   return out.join("");
 }
 
-export function createCodeView(container, { label, onInput, readonly = false } = {}) {
+export function createCodeView(container, { label, onInput, onGutterClick, readonly = false } = {}) {
   render(
     container,
     html`<div class="code-view ${readonly ? "code-view--readonly" : ""}">
@@ -50,6 +50,8 @@ export function createCodeView(container, { label, onInput, readonly = false } =
   const bands = qs(".code-view__bands", root);
   let marks = new Map();
   let lineClasses = new Map(); // line -> "new" | "changed" | "latest"
+  let breakpoints = new Set(); // debugger: lines with a breakpoint (red dot)
+  let execLine = 0; // debugger: line about to run (yellow arrow)
 
   const paint = () => {
     const value = input.value;
@@ -58,12 +60,16 @@ export function createCodeView(container, { label, onInput, readonly = false } =
     gutter.innerHTML = Array.from({ length: lines }, (_, i) => {
       const mark = marks.get(i + 1);
       const diff = lineClasses.get(i + 1);
-      return `<span class="code-view__line ${mark ? `is-${mark.severity}` : ""} ${diff ? `is-${diff}` : ""}" ${mark ? `title="${escapeHtml(mark.message)}"` : ""}>${i + 1}</span>`;
+      const bp = breakpoints.has(i + 1) ? "has-bp" : "";
+      const exec = execLine === i + 1 ? "is-exec" : "";
+      return `<span class="code-view__line ${mark ? `is-${mark.severity}` : ""} ${diff ? `is-${diff}` : ""} ${bp} ${exec}" data-line="${i + 1}" ${mark ? `title="${escapeHtml(mark.message)}"` : ""}>${i + 1}</span>`;
     }).join("");
     // Green bands behind new / changed lines (git-style), aligned with the text lines
     const lineHeight = parseFloat(getComputedStyle(input).lineHeight) || 20;
     const top = parseFloat(getComputedStyle(input).paddingTop) || 0;
-    bands.innerHTML = [...lineClasses]
+    const bandList = [...lineClasses];
+    if (execLine) bandList.push([execLine, "exec"]);
+    bands.innerHTML = bandList
       .filter(([line]) => line <= lines)
       .map(([line, kind]) => `<span class="code-view__band is-${kind}" style="top:${top + (line - 1) * lineHeight}px;height:${lineHeight}px"></span>`)
       .join("");
@@ -109,6 +115,11 @@ export function createCodeView(container, { label, onInput, readonly = false } =
     }
   });
   input.addEventListener("blur", () => delete input.dataset.escaped);
+  // Debugger: clicking a line number toggles a breakpoint
+  gutter.addEventListener("click", (event) => {
+    const line = event.target.closest("[data-line]");
+    if (line && onGutterClick) onGutterClick(Number(line.dataset.line));
+  });
   // The line numbers scroll together with the code
   scroller.addEventListener("scroll", () => {
     gutter.scrollTop = scroller.scrollTop;
@@ -145,6 +156,22 @@ export function createCodeView(container, { label, onInput, readonly = false } =
       const lineHeight = parseFloat(getComputedStyle(input).lineHeight) || 20;
       scroller.scrollTop = Math.max(0, (line - 3) * lineHeight);
     },
+    setBreakpoints(lines) {
+      breakpoints = new Set(lines);
+      paint();
+    },
+    /** Line about to run in the debugger (0 = none); scrolls it into view */
+    setExecLine(line) {
+      execLine = line || 0;
+      paint();
+      if (execLine) {
+        const lineHeight = parseFloat(getComputedStyle(input).lineHeight) || 20;
+        const y = (execLine - 1) * lineHeight;
+        if (y < scroller.scrollTop || y > scroller.scrollTop + scroller.clientHeight - lineHeight * 2) scroller.scrollTop = Math.max(0, y - lineHeight * 3);
+      }
+    },
+    /** Line of the text cursor (F9 toggles a breakpoint there) */
+    cursorLine: () => input.value.slice(0, input.selectionStart).split("\n").length,
     /** Repaint (after a zoom change: line height and sizes change) */
     refresh: () => paint(),
     focus() {

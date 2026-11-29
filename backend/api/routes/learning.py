@@ -68,6 +68,11 @@ def tutor_history(user: UserDep, exercise: str = Query(max_length=80)) -> list[d
     return tutor.history(user, exercise)
 
 
+@router.post("/code/debug")
+def debug(body: RunRequest, user: UserDep) -> dict:
+    return coursework.debug(user, body.exercise, body.lang, body.code, body.stdin)
+
+
 @router.post("/tutorial/run")
 def tutorial_run(body: TutorialRun, request: Request) -> dict:
     """The "Run a test" tutorial works without an account: C only, small programs, rate-limited per IP."""
