@@ -445,3 +445,194 @@ export const projects = [
     code: "#include <iostream>\nusing namespace std;\n\nint main() {\n    int pasos = 0;\n    for (int lado = 0; lado < 4; lado++) {\n        pasos += 5;\n    }\n    cout << \"Pasos: \" << pasos << endl;\n    return 0;\n}\n" },
   { id: "pr-8", courseId: "k-art", ownerId: "s-aina", color: "peach", updatedDaysAgo: 2, title: L("Flor de asteriscos", "Flor d'asteriscs", "Asterisk flower"), description: L("Pétalos que crecen fila a fila.", "Pètals que creixen fila a fila.", "Petals that grow row by row."), code: C_START },
 ];
+
+// ── More classes (shared by several students and teachers) and content for every class ──
+
+courses.push(
+  {
+    id: "k-txt", centerId: "c-teix", teacherId: "t-nuria", color: "peach", language: "c",
+    name: L("Texto y cadenas en C", "Text i cadenes en C", "Text and strings in C"),
+    concept: L("Cadenas, caracteres y cifrados", "Cadenes, caràcters i xifratges", "Strings, characters and ciphers"),
+    description: L(
+      "Trabajamos con palabras: longitud, vocales, mayúsculas, palíndromos y hasta un cifrado César.",
+      "Treballem amb paraules: longitud, vocals, majúscules, palíndroms i fins i tot un xifratge Cèsar.",
+      "We work with words: length, vowels, upper case, palindromes and even a Caesar cipher.",
+    ),
+    schedule: { days: [1, 3], time: "12:30" },
+    studentIds: ["s-pol", "s-aina", "s-julia", "s-marc", "s-clara"],
+  },
+  {
+    id: "k-arr", centerId: "c-teix", teacherId: "t-marta", color: "sky", language: "c",
+    name: L("Arrays y estadística en C", "Arrays i estadística en C", "Arrays and statistics in C"),
+    concept: L("Listas de datos y estadística", "Llistes de dades i estadística", "Data lists and statistics"),
+    description: L(
+      "Guardamos muchos datos en arrays y calculamos sumas, máximos, medias, ordenamos a mano y buscamos la moda.",
+      "Desem moltes dades en arrays i calculem sumes, màxims, mitjanes, ordenem a mà i busquem la moda.",
+      "We store many values in arrays and compute sums, maximums, means, sort by hand and find the mode.",
+    ),
+    schedule: { days: [2, 5], time: "09:00" },
+    studentIds: ["s-nil", "s-eric", "s-pol", "s-clara", "s-julia"],
+  },
+  {
+    id: "k-fun", centerId: "c-teix", teacherId: "t-jordi", color: "green", language: "cpp",
+    name: L("Funciones y recursividad en C++", "Funcions i recursivitat en C++", "Functions and recursion in C++"),
+    concept: L("Divide y vencerás", "Divideix i venceràs", "Divide and conquer"),
+    description: L(
+      "Escribimos nuestras propias funciones y descubrimos la recursividad: factorial, Fibonacci y las torres de Hanói.",
+      "Escrivim les nostres pròpies funcions i descobrim la recursivitat: factorial, Fibonacci i les torres de Hanoi.",
+      "We write our own functions and discover recursion: factorial, Fibonacci and the towers of Hanoi.",
+    ),
+    schedule: { days: [3, 4], time: "16:00" },
+    studentIds: ["s-aina", "s-nil", "s-eric", "s-marc", "s-pol"],
+  },
+);
+
+activities.push(
+  A("a-pc2-1", "k-pc2", "pc2-ovillos", 2, 2, L("Ovillos para todos", "Cabdells per a tothom", "Yarn for everyone"), L("División y resto", "Divisió i residu", "Division and remainder"),
+    L("Reparte ovillos entre gatos con / y %.", "Reparteix cabdells entre gats amb / i %.", "Share yarn balls among cats with / and %.")),
+  A("a-pc2-2", "k-pc2", "pc2-temperatura", 3, 6, L("El termómetro del taller", "El termòmetre del taller", "The workshop thermometer"), L("double y formato", "double i format", "double and formatting"),
+    L("Convierte grados sin caer en la división entera.", "Converteix graus sense caure en la divisió entera.", "Convert degrees without falling into integer division.")),
+  A("a-txt-1", "k-txt", "txt-vocales", 3, 3, L("Cazador de vocales", "Caçador de vocals", "Vowel hunter"), L("Recorrer un texto", "Recórrer un text", "Walking a text"),
+    L("Cuenta las vocales de una palabra con un bucle.", "Compta les vocals d'una paraula amb un bucle.", "Count the vowels of a word with a loop.")),
+  A("a-txt-2", "k-txt", "txt-palindromo", 5, 9, L("Reconocer palíndromos", "Reconèixer palíndroms", "Spot palindromes"), L("Dos índices", "Dos índexs", "Two indices"),
+    L("Compara la palabra con ella misma al revés.", "Compara la paraula amb ella mateixa al revés.", "Compare the word with itself backwards.")),
+  A("a-arr-1", "k-arr", "arr-media", 3, 4, L("Notas de la clase", "Notes de la classe", "Class grades"), L("Media y recorridos", "Mitjana i recorreguts", "Mean and passes"),
+    L("Media con dos decimales y cuántos la superan.", "Mitjana amb dos decimals i quants la superen.", "Mean with two decimals and how many beat it.")),
+  A("a-arr-2", "k-arr", "arr-ordenar", 5, 10, L("Ordenar a mano", "Ordenar a mà", "Sorting by hand"), L("Burbuja", "Bombolla", "Bubble sort"),
+    L("Ordena sin sort(): compara vecinos e intercámbialos.", "Ordena sense sort(): compara veïns i intercanvia'ls.", "Sort without sort(): compare neighbours and swap them.")),
+  A("a-fun-1", "k-fun", "fun-primo", 3, 5, L("¿Es primo?", "És primer?", "Is it prime?"), L("Funciones bool", "Funcions bool", "bool functions"),
+    L("Una función que responde true o false.", "Una funció que respon true o false.", "A function that answers true or false.")),
+  A("a-fun-2", "k-fun", "fun-hanoi", 6, 12, L("Torres de Hanói", "Torres de Hanoi", "Towers of Hanoi"), L("Recursividad", "Recursivitat", "Recursion"),
+    L("El reto final: tres llamadas y todo encaja.", "El repte final: tres crides i tot encaixa.", "The final challenge: three calls and it all fits.")),
+);
+
+units.push(
+  { id: "u-pc2-1", courseId: "k-pc2", title: L("Unidad 1 · Primeros programas", "Unitat 1 · Primers programes", "Unit 1 · First programs"), lessons: [
+    lesson("l-pc2-1", "reading", 8, L("main, printf y el punto y coma", "main, printf i el punt i coma", "main, printf and the semicolon")),
+    lesson("l-pc2-2", "video", 6, L("Bloques y código: dos caras de lo mismo", "Blocs i codi: dues cares del mateix", "Blocks and code: two sides of the same thing")),
+  ] },
+  { id: "u-pc2-2", courseId: "k-pc2", title: L("Unidad 2 · Datos y operaciones", "Unitat 2 · Dades i operacions", "Unit 2 · Data and operations"), lessons: [
+    lesson("l-pc2-3", "example", 7, L("División entera y resto con ovillos", "Divisió entera i residu amb cabdells", "Integer division and remainder with yarn")),
+    lesson("l-pc2-4", "reading", 9, L("scanf, & y los formatos %d / %lf", "scanf, & i els formats %d / %lf", "scanf, & and the %d / %lf formats")),
+  ] },
+  { id: "u-txt-1", courseId: "k-txt", title: L("Unidad 1 · Las palabras son arrays", "Unitat 1 · Les paraules són arrays", "Unit 1 · Words are arrays"), lessons: [
+    lesson("l-txt-1", "reading", 9, L("char, arrays de char y el carácter '\\0'", "char, arrays de char i el caràcter '\\0'", "char, char arrays and the '\\0' character")),
+    lesson("l-txt-2", "example", 7, L("strlen, strcpy y strcmp", "strlen, strcpy i strcmp", "strlen, strcpy and strcmp")),
+  ] },
+  { id: "u-txt-2", courseId: "k-txt", title: L("Unidad 2 · Letra a letra", "Unitat 2 · Lletra a lletra", "Unit 2 · Letter by letter"), lessons: [
+    lesson("l-txt-3", "video", 6, L("isalpha, isdigit, toupper y tolower", "isalpha, isdigit, toupper i tolower", "isalpha, isdigit, toupper and tolower")),
+    lesson("l-txt-4", "reading", 8, L("Las letras también son números (código ASCII)", "Les lletres també són números (codi ASCII)", "Letters are numbers too (ASCII)")),
+  ] },
+  { id: "u-arr-1", courseId: "k-arr", title: L("Unidad 1 · Muchas cajas en fila", "Unitat 1 · Moltes capses en fila", "Unit 1 · Many boxes in a row"), lessons: [
+    lesson("l-arr-1", "reading", 8, L("Declarar, leer y recorrer un array", "Declarar, llegir i recórrer un array", "Declare, read and walk an array")),
+    lesson("l-arr-2", "example", 6, L("Por qué v[n] se sale del array", "Per què v[n] surt de l'array", "Why v[n] is out of bounds")),
+  ] },
+  { id: "u-arr-2", courseId: "k-arr", title: L("Unidad 2 · Estadística con código", "Unitat 2 · Estadística amb codi", "Unit 2 · Statistics with code"), lessons: [
+    lesson("l-arr-3", "video", 7, L("Máximo, mínimo y media", "Màxim, mínim i mitjana", "Maximum, minimum and mean")),
+    lesson("l-arr-4", "reading", 10, L("Ordenar con la burbuja, paso a paso", "Ordenar amb la bombolla, pas a pas", "Bubble sort, step by step")),
+  ] },
+  { id: "u-fun-1", courseId: "k-fun", title: L("Unidad 1 · Tus propias funciones", "Unitat 1 · Les teves pròpies funcions", "Unit 1 · Your own functions"), lessons: [
+    lesson("l-fun-1", "reading", 8, L("Parámetros, return y void", "Paràmetres, return i void", "Parameters, return and void")),
+    lesson("l-fun-2", "example", 6, L("Funciones bool: preguntas de sí o no", "Funcions bool: preguntes de sí o no", "bool functions: yes-or-no questions")),
+  ] },
+  { id: "u-fun-2", courseId: "k-fun", title: L("Unidad 2 · Recursividad", "Unitat 2 · Recursivitat", "Unit 2 · Recursion"), lessons: [
+    lesson("l-fun-3", "video", 8, L("Caso base y caso recursivo", "Cas base i cas recursiu", "Base case and recursive case")),
+    lesson("l-fun-4", "reading", 10, L("Las torres de Hanói explicadas con ovillos", "Les torres de Hanoi explicades amb cabdells", "The towers of Hanoi explained with yarn")),
+  ] },
+);
+
+exams.push(
+  { id: "e-pc2", courseId: "k-pc2", minutes: 8,
+    title: L("Simulacro · Primeros programas", "Simulacre · Primers programes", "Mock exam · First programs"),
+    description: L("3 preguntas para repasar.", "3 preguntes per repassar.", "3 questions to review."),
+    questions: [
+      q("q1", L("¿Qué muestra?", "Què mostra?", "What does it print?"), [same("2"), same("2.5"), same("3"), same("Error")], 0,
+        L("10 / 4 entre enteros da 2.", "10 / 4 entre enters dona 2.", "10 / 4 between ints is 2."), 'printf("%d\\n", 10 / 4);'),
+      q("q2", L("¿Qué falta?", "Què falta?", "What's missing?"), [L("Un ;", "Un ;", "A ;"), L("Unas llaves", "Unes claus", "Braces"), L("Nada", "Res", "Nothing"), same("&")], 0,
+        L("Cada instrucción de C termina en punto y coma.", "Cada instrucció de C acaba en punt i coma.", "Every C instruction ends with a semicolon."), 'printf("Hola\\n")'),
+      q("q3", L("¿Cuánto vale 17 % 5?", "Quant val 17 % 5?", "What is 17 % 5?"), [same("3"), same("2"), same("3.4"), same("0")], 1,
+        L("Es el resto: 17 = 3·5 + 2.", "És el residu: 17 = 3·5 + 2.", "It's the remainder: 17 = 3·5 + 2."), null),
+    ] },
+  { id: "e-txt", courseId: "k-txt", minutes: 8,
+    title: L("Simulacro · Cadenas", "Simulacre · Cadenes", "Mock exam · Strings"),
+    description: L("3 preguntas sobre texto en C.", "3 preguntes sobre text en C.", "3 questions about text in C."),
+    questions: [
+      q("q1", L("¿Cuánto vale strlen(\"gato\")?", "Quant val strlen(\"gato\")?", "What is strlen(\"gato\")?"), [same("3"), same("4"), same("5"), same("0")], 1,
+        L("Cuenta las letras, sin el '\\0' final.", "Compta les lletres, sense el '\\0' final.", "It counts the letters, not the final '\\0'."), null),
+      q("q2", L("¿Por qué scanf(\"%s\", nombre) no lleva &?", "Per què scanf(\"%s\", nombre) no porta &?", "Why doesn't scanf(\"%s\", nombre) need &?"),
+        [L("Es un error", "És un error", "It's a mistake"), L("El nombre del array ya es una dirección", "El nom de l'array ja és una adreça", "The array name already is an address"), L("Porque es char", "Perquè és char", "Because it's char"), L("Porque es corto", "Perquè és curt", "Because it's short")], 1,
+        L("Un array «se convierte» en la dirección de su primer elemento.", "Un array «es converteix» en l'adreça del primer element.", "An array «decays» into the address of its first element."), null),
+      q("q3", L("¿Qué devuelve toupper('a')?", "Què retorna toupper('a')?", "What does toupper('a') return?"), [same("'a'"), same("'A'"), same("1"), same("0")], 1,
+        L("Convierte la letra a mayúscula.", "Converteix la lletra a majúscula.", "It turns the letter into upper case."), null),
+    ] },
+  { id: "e-arr", courseId: "k-arr", minutes: 8,
+    title: L("Simulacro · Arrays", "Simulacre · Arrays", "Mock exam · Arrays"),
+    description: L("3 preguntas sobre arrays.", "3 preguntes sobre arrays.", "3 questions about arrays."),
+    questions: [
+      q("q1", L("En int v[5], ¿cuál es la última posición?", "A int v[5], quina és l'última posició?", "In int v[5], which is the last position?"), [same("v[5]"), same("v[4]"), same("v[6]"), same("v[0]")], 1,
+        L("Se empieza a contar en 0: v[0] … v[4].", "Es comença a comptar a 0: v[0] … v[4].", "Counting starts at 0: v[0] … v[4]."), null),
+      q("q2", L("¿Qué muestra?", "Què mostra?", "What does it print?"), [same("6"), same("3"), same("1"), same("Error")], 0,
+        L("Suma 1 + 2 + 3.", "Suma 1 + 2 + 3.", "It adds 1 + 2 + 3."), 'int v[3] = {1, 2, 3};\nint s = 0;\nfor (int i = 0; i < 3; i++) {\n    s += v[i];\n}\nprintf("%d", s);'),
+      q("q3", L("¿Para qué sirve la variable aux al intercambiar?", "Per a què serveix la variable aux en intercanviar?", "What is aux for when swapping?"),
+        [L("Para no perder un valor", "Per no perdre un valor", "Not to lose a value"), L("Para ordenar", "Per ordenar", "To sort"), L("No hace falta", "No cal", "It's not needed"), L("Para sumar", "Per sumar", "To add")], 0,
+        L("Si haces a = b; b = a; los dos acaban valiendo b.", "Si fas a = b; b = a; tots dos acaben valent b.", "With a = b; b = a; both end up as b."), null),
+    ] },
+  { id: "e-fun", courseId: "k-fun", minutes: 10,
+    title: L("Simulacro · Funciones y recursividad", "Simulacre · Funcions i recursivitat", "Mock exam · Functions and recursion"),
+    description: L("3 preguntas para pensar como una función.", "3 preguntes per pensar com una funció.", "3 questions to think like a function."),
+    questions: [
+      q("q1", L("¿Qué devuelve f(3)?", "Què retorna f(3)?", "What does f(3) return?"), [same("3"), same("6"), same("9"), same("1")], 1,
+        L("f(3) = 3 + f(2) = 3 + 2 + f(1) = 3 + 2 + 1.", "f(3) = 3 + f(2) = 3 + 2 + f(1) = 3 + 2 + 1.", "f(3) = 3 + f(2) = 3 + 2 + f(1) = 3 + 2 + 1."), "int f(int n) {\n    if (n == 1) return 1;\n    return n + f(n - 1);\n}"),
+      q("q2", L("¿Qué le falta a una recursión infinita?", "Què li falta a una recursió infinita?", "What does an infinite recursion lack?"), [L("Un caso base", "Un cas base", "A base case"), L("Un return", "Un return", "A return"), L("Parámetros", "Paràmetres", "Parameters"), L("Un bucle", "Un bucle", "A loop")], 0,
+        L("Sin caso base, la función se llama a sí misma sin parar.", "Sense cas base, la funció es crida a si mateixa sense parar.", "Without a base case the function calls itself forever."), null),
+      q("q3", L("¿Qué tipo devuelve una función que no devuelve nada?", "Quin tipus retorna una funció que no retorna res?", "What type does a function that returns nothing have?"), [same("int"), same("void"), same("bool"), same("null")], 1,
+        L("void significa «no devuelve nada».", "void vol dir «no retorna res».", "void means «returns nothing»."), null),
+    ] },
+);
+
+threads.push(
+  { id: "t-pc2-1", courseId: "k-pc2", authorId: "t-nuria", daysAgo: 5, pinned: true,
+    title: L("¡Bienvenidos a 4º B! 🐾", "Benvinguts a 4t B! 🐾", "Welcome to Year 10 B! 🐾"),
+    body: L("Preguntad aquí lo que no entendáis. Antes de pedir la solución, probad el depurador: F5 y F10 os enseñan qué hace cada línea.", "Pregunteu aquí el que no entengueu. Abans de demanar la solució, proveu el depurador: F5 i F10 us ensenyen què fa cada línia.", "Ask here whatever you don't understand. Before asking for the solution, try the debugger: F5 and F10 show you what each line does."),
+    replies: [{ authorId: "s-pol", daysAgo: 4, body: L("¡El depurador mola mucho!", "El depurador mola molt!", "The debugger is so cool!") }] },
+  { id: "t-txt-1", courseId: "k-txt", authorId: "s-julia", daysAgo: 2, pinned: false,
+    title: L("¿Por qué mi palabra sale con letras raras?", "Per què la meva paraula surt amb lletres rares?", "Why does my word show weird letters?"),
+    body: L("Al mostrar mi array de char salen símbolos extraños al final.", "En mostrar el meu array de char surten símbols estranys al final.", "When I print my char array, strange symbols appear at the end."),
+    replies: [{ authorId: "t-nuria", daysAgo: 2, body: L("Pista: ¿tu texto termina en '\\0'? Mira la lección 1 de la unidad 1.", "Pista: el teu text acaba en '\\0'? Mira la lliçó 1 de la unitat 1.", "Hint: does your text end with '\\0'? See lesson 1 of unit 1.") }] },
+  { id: "t-arr-1", courseId: "k-arr", authorId: "t-marta", daysAgo: 3, pinned: true,
+    title: L("Reto opcional: el mínimo y el máximo a la vez", "Repte opcional: el mínim i el màxim alhora", "Optional challenge: minimum and maximum at once"),
+    body: L("¿Sabríais encontrar el mínimo y el máximo recorriendo el array una sola vez?", "Sabríeu trobar el mínim i el màxim recorrent l'array un sol cop?", "Can you find the minimum and the maximum walking the array only once?"),
+    replies: [{ authorId: "s-eric", daysAgo: 2, body: L("¡Con dos if dentro del mismo for!", "Amb dos if dins del mateix for!", "With two ifs inside the same for!") }] },
+  { id: "t-fun-1", courseId: "k-fun", authorId: "s-nil", daysAgo: 1, pinned: false,
+    title: L("Hanói me explota la cabeza 🤯", "Hanoi em fa explotar el cap 🤯", "Hanoi blows my mind 🤯"),
+    body: L("No entiendo cómo con tres líneas se mueven todos los discos.", "No entenc com amb tres línies es mouen tots els discos.", "I don't get how three lines move all the disks."),
+    replies: [{ authorId: "t-jordi", daysAgo: 1, body: L("Confía en la función: si sabe mover n − 1, sabe mover n. Pon un breakpoint dentro y pulsa F11.", "Confia en la funció: si sap moure n − 1, sap moure n. Posa un breakpoint dins i prem F11.", "Trust the function: if it can move n − 1, it can move n. Put a breakpoint inside and press F11.") }] },
+);
+
+const CPP_START = "#include <iostream>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}\n";
+projects.push(
+  // Every class has at least one project shared by its teacher (students work on them)
+  { id: "pr-9", courseId: "k-log2", ownerId: "t-jordi", color: "green", updatedDaysAgo: 6, title: L("Ejemplo: tabla de multiplicar", "Exemple: taula de multiplicar", "Example: times table"), description: L("Proyecto de ejemplo del profesor.", "Projecte d'exemple del professor.", "The teacher's example project."),
+    code: '#include <stdio.h>\n\nint main() {\n    int n;\n    scanf("%d", &n);\n    for (int i = 1; i <= 10; i++) {\n        printf("%d x %d = %d\\n", n, i, n * i);\n    }\n    return 0;\n}\n' },
+  { id: "pr-10", courseId: "k-rob", ownerId: "t-marta", color: "sky", updatedDaysAgo: 4, title: L("Ejemplo: sensor de distancia", "Exemple: sensor de distància", "Example: distance sensor"), description: L("El robot frena si un obstáculo está cerca.", "El robot frena si un obstacle és a prop.", "The robot brakes when an obstacle is close."),
+    code: '#include <iostream>\nusing namespace std;\n\nint main() {\n    int distancia;\n    cin >> distancia;\n    if (distancia < 20) {\n        cout << "Frenar" << endl;\n    } else {\n        cout << "Avanzar" << endl;\n    }\n    return 0;\n}\n' },
+  { id: "pr-11", courseId: "k-art", ownerId: "t-jordi", color: "peach", updatedDaysAgo: 5, title: L("Ejemplo: triángulo de asteriscos", "Exemple: triangle d'asteriscs", "Example: asterisk triangle"), description: L("Dos bucles anidados que dibujan.", "Dos bucles niats que dibuixen.", "Two nested loops that draw."),
+    code: '#include <stdio.h>\n\nint main() {\n    int n = 5;\n    for (int f = 1; f <= n; f++) {\n        for (int c = 0; c < f; c++) {\n            printf("*");\n        }\n        printf("\\n");\n    }\n    return 0;\n}\n' },
+  { id: "pr-12", courseId: "k-ini", ownerId: "t-laura", color: "mint", updatedDaysAgo: 3, title: L("Ejemplo: saludo personalizado", "Exemple: salutació personalitzada", "Example: personal greeting"), description: L("Lee tu nombre y tu edad con cin.", "Llegeix el teu nom i la teva edat amb cin.", "Reads your name and age with cin."),
+    code: '#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string nombre;\n    int edad;\n    cin >> nombre >> edad;\n    cout << "Hola, " << nombre << ". Tienes " << edad << " años." << endl;\n    return 0;\n}\n' },
+  { id: "pr-13", courseId: "k-ini", ownerId: "s-hugo", color: "sand", updatedDaysAgo: 2, title: L("Mi lista de la compra", "La meva llista de la compra", "My shopping list"), description: L("Un vector con lo que hay que comprar.", "Un vector amb el que s'ha de comprar.", "A vector with what to buy."), code: CPP_START },
+  { id: "pr-14", courseId: "k-mak", ownerId: "t-pau", color: "sand", updatedDaysAgo: 4, title: L("Ejemplo: ¿dónde está el error?", "Exemple: on és l'error?", "Example: where is the bug?"), description: L("Un programa con un fallo escondido para depurar.", "Un programa amb un error amagat per depurar.", "A program with a hidden bug to debug."),
+    code: '#include <stdio.h>\n\nint main() {\n    int suma = 0;\n    for (int i = 1; i < 10; i++) {\n        suma += i;\n    }\n    printf("Suma del 1 al 10: %d\\n", suma);\n    return 0;\n}\n' },
+  { id: "pr-15", courseId: "k-pc2", ownerId: "t-nuria", color: "mint", updatedDaysAgo: 3, title: L("Ejemplo: calculadora de edad", "Exemple: calculadora d'edat", "Example: age calculator"), description: L("Lee el año de nacimiento y calcula la edad.", "Llegeix l'any de naixement i calcula l'edat.", "Reads the birth year and works out the age."),
+    code: '#include <stdio.h>\n\nint main() {\n    int nacimiento;\n    scanf("%d", &nacimiento);\n    printf("Este año cumples %d\\n", 2026 - nacimiento);\n    return 0;\n}\n' },
+  { id: "pr-16", courseId: "k-pc2", ownerId: "s-pol", color: "peach", updatedDaysAgo: 1, title: L("Mi videojuego de texto", "El meu videojoc de text", "My text adventure"), description: L("Elige puerta 1 o 2 y descubre qué hay detrás.", "Tria la porta 1 o 2 i descobreix què hi ha darrere.", "Pick door 1 or 2 and find out what's behind it."), code: C_START },
+  { id: "pr-17", courseId: "k-txt", ownerId: "t-nuria", color: "peach", updatedDaysAgo: 2, title: L("Ejemplo: contador de letras", "Exemple: comptador de lletres", "Example: letter counter"), description: L("Cuenta letras y dígitos de una palabra.", "Compta lletres i dígits d'una paraula.", "Counts letters and digits in a word."),
+    code: '#include <stdio.h>\n#include <string.h>\n#include <ctype.h>\n\nint main() {\n    char p[60];\n    scanf("%s", p);\n    int letras = 0, digitos = 0;\n    for (int i = 0; i < strlen(p); i++) {\n        if (isalpha(p[i])) {\n            letras++;\n        } else if (isdigit(p[i])) {\n            digitos++;\n        }\n    }\n    printf("Letras: %d, dígitos: %d\\n", letras, digitos);\n    return 0;\n}\n' },
+  { id: "pr-18", courseId: "k-txt", ownerId: "s-aina", color: "sky", updatedDaysAgo: 1, title: L("Generador de nombres de gato", "Generador de noms de gat", "Cat name generator"), description: L("Mezcla dos palabras para inventar nombres.", "Barreja dues paraules per inventar noms.", "Mixes two words to invent names."), code: C_START },
+  { id: "pr-19", courseId: "k-arr", ownerId: "t-marta", color: "sky", updatedDaysAgo: 2, title: L("Ejemplo: estadística de temperaturas", "Exemple: estadística de temperatures", "Example: temperature statistics"), description: L("Máxima, mínima y media de una semana.", "Màxima, mínima i mitjana d'una setmana.", "Max, min and mean of a week."),
+    code: '#include <stdio.h>\n\nint main() {\n    int t[7] = {12, 15, 9, 18, 21, 17, 14};\n    int max = t[0], min = t[0], suma = 0;\n    for (int i = 0; i < 7; i++) {\n        if (t[i] > max) max = t[i];\n        if (t[i] < min) min = t[i];\n        suma += t[i];\n    }\n    printf("Máx: %d, mín: %d, media: %.1f\\n", max, min, suma / 7.0);\n    return 0;\n}\n' },
+  { id: "pr-20", courseId: "k-arr", ownerId: "s-eric", color: "green", updatedDaysAgo: 2, title: L("Ranking de puntuaciones", "Rànquing de puntuacions", "Score ranking"), description: L("Ordena las puntuaciones de un juego.", "Ordena les puntuacions d'un joc.", "Sorts a game's scores."), code: C_START },
+  { id: "pr-21", courseId: "k-fun", ownerId: "t-jordi", color: "green", updatedDaysAgo: 3, title: L("Ejemplo: potencia recursiva", "Exemple: potència recursiva", "Example: recursive power"), description: L("base^exp con una función que se llama a sí misma.", "base^exp amb una funció que es crida a si mateixa.", "base^exp with a function that calls itself."),
+    code: '#include <iostream>\nusing namespace std;\n\nlong long potencia(int base, int exp) {\n    if (exp == 0) {\n        return 1;\n    }\n    return base * potencia(base, exp - 1);\n}\n\nint main() {\n    cout << potencia(2, 10) << endl;\n    return 0;\n}\n' },
+  { id: "pr-22", courseId: "k-fun", ownerId: "s-marc", color: "sand", updatedDaysAgo: 1, title: L("Calculadora con funciones", "Calculadora amb funcions", "Calculator with functions"), description: L("Una función para cada operación.", "Una funció per a cada operació.", "One function per operation."), code: CPP_START },
+);

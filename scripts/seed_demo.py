@@ -57,6 +57,23 @@ COURSES = [
     ("k-ini", "Iniciación a C++", "t-laura", "c-cabd", "cpp", ["s-hugo", "s-lucia"]),
     ("k-mak", "Depuración en C", "t-pau", "c-fila", "c", ["s-oriol"]),
     ("k-pc2", "Programación en C · 4º ESO B", "t-nuria", "c-teix", "c", ["s-pol"]),
+    ("k-txt", "Texto y cadenas en C", "t-nuria", "c-teix", "c", ["s-pol", "s-aina", "s-julia", "s-marc", "s-clara"]),
+    (
+        "k-arr",
+        "Arrays y estadística en C",
+        "t-marta",
+        "c-teix",
+        "c",
+        ["s-nil", "s-eric", "s-pol", "s-clara", "s-julia"],
+    ),
+    (
+        "k-fun",
+        "Funciones y recursividad en C++",
+        "t-jordi",
+        "c-teix",
+        "cpp",
+        ["s-aina", "s-nil", "s-eric", "s-marc", "s-pol"],
+    ),
 ]
 
 

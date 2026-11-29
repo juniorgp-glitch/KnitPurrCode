@@ -93,6 +93,7 @@ export async function initSolvePage() {
         <button type="button" class="btn btn--ghost btn--icon" data-toggle="brief" aria-controls="solve-brief" aria-expanded="true" title="${t("solve.toggleBrief")}" aria-label="${t("solve.toggleBrief")}">${icon("sidebar")}</button>
         ${LanguageSelect({ id: "solve-lang" })}
         ${ThemeToggle()}
+        ${isStudent ? html`<button type="button" class="btn btn--ghost btn--sm solve-header__context" data-context-toggle aria-pressed="${String(user.prefs?.tutorContext ?? true)}" title="${t("michi.contextualText")}">${icon("lightbulb")}<span>${t("michi.contextual")}</span></button>` : ""}
         <button type="button" class="btn btn--ghost btn--icon solve-header__michi" data-toggle="tutor" aria-controls="solve-tutor" aria-expanded="false" title="${t("michi.open")}" aria-label="${t("michi.open")}"><img src="${MASCOT.face.normal}" alt="" width="26" height="26"><span class="chat-bubble chat-bubble--corner" aria-hidden="true">${t("faq.bubbleShort")}</span></button>
         <div class="solve-header__account"></div>
       </div>
@@ -169,6 +170,13 @@ export async function initSolvePage() {
     getSelection: () => editor.selection(),
     getCode: () => editor.getCode(),
     onToggleContext: (value) => updateProfile({ prefs: { tutorContext: value } }).catch(() => {}),
+  });
+  // Contextual help: a button in the top bar (not inside the chat)
+  qs("[data-context-toggle]", root)?.addEventListener("click", (event) => {
+    const on = !michi.isContextual();
+    michi.setContextual(on);
+    event.currentTarget.setAttribute("aria-pressed", String(on));
+    if (on) toggle("tutor", true);
   });
 
   // ── panels open / closed (they push the layout, never overlap) ──

@@ -24,7 +24,11 @@ function load() {
   const fresh = freshCopy();
   const userData = ["users", "progress", "lessonsDone", "examAttempts", "threads", "projects"];
   userData.forEach((name) => {
-    if (Array.isArray(stored[name])) fresh[name] = stored[name];
+    if (!Array.isArray(stored[name])) return;
+    // Keep what people created, and add demo items that appeared in a later update (by id)
+    const known = new Set(stored[name].map((item) => item?.id).filter(Boolean));
+    const added = fresh[name].filter((item) => item?.id && !known.has(item.id));
+    fresh[name] = [...stored[name], ...added];
   });
   return fresh;
 }

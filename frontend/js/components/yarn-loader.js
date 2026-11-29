@@ -22,6 +22,13 @@ let shownAt = 0;
 
 function ensureScreen() {
   if (screen) return screen;
+  // Pages ship the loading screen in their HTML (visible from the very first paint, before any
+  // script runs): reuse it so there is never a gap between two loading screens
+  screen = document.getElementById("kpc-loader");
+  if (screen) {
+    shownAt = performance.now();
+    return screen;
+  }
   screen = document.createElement("div");
   screen.className = "loading-screen";
   screen.hidden = true;

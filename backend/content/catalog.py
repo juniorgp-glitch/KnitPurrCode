@@ -1,10 +1,32 @@
 """Exercise catalogue: six challenges per course, one per difficulty level
 (easy, normal, hard, extreme, expert, hacker)."""
 
-from backend.content import course_art, course_ini, course_log2, course_mak, course_pc1, course_pc2, course_rob
+from backend.content import (
+    course_arr,
+    course_art,
+    course_fun,
+    course_ini,
+    course_log2,
+    course_mak,
+    course_pc1,
+    course_pc2,
+    course_rob,
+    course_txt,
+)
 from backend.content.base import Exercise
 
-COURSE_LANG = {"k-pc1": "c", "k-log2": "c", "k-rob": "cpp", "k-art": "c", "k-ini": "cpp", "k-mak": "c", "k-pc2": "c"}
+COURSE_LANG = {
+    "k-pc1": "c",
+    "k-log2": "c",
+    "k-rob": "cpp",
+    "k-art": "c",
+    "k-ini": "cpp",
+    "k-mak": "c",
+    "k-pc2": "c",
+    "k-txt": "c",
+    "k-arr": "c",
+    "k-fun": "cpp",
+}
 
 _ALL: list[Exercise] = [
     *course_pc1.EXERCISES,
@@ -14,6 +36,9 @@ _ALL: list[Exercise] = [
     *course_ini.EXERCISES,
     *course_mak.EXERCISES,
     *course_pc2.EXERCISES,
+    *course_txt.EXERCISES,
+    *course_arr.EXERCISES,
+    *course_fun.EXERCISES,
 ]
 _BY_SLUG = {e.slug: e for e in _ALL}
 

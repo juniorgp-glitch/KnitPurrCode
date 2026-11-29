@@ -1,7 +1,7 @@
 /**
  * Layer 2: MichiCode inside the solve page. Independent from the landing FAQ assistant.
- *  - Contextual help (on/off, saved in the profile): explains the selected block and the
- *    current error automatically, without spending questions.
+ *  - Contextual help (on/off with the light-bulb button in the editor's top bar, saved in the
+ *    profile): explains the selected block and the current error automatically, as a small card.
  *  - Quick actions: explain this block · explain the error · give me a hint (1→3) · review.
  *  - Free questions about concepts. The whole conversation is visible to the teacher.
  */
@@ -31,15 +31,12 @@ export function mountMichiPanel(container, { context, enabled = true, getState, 
     container,
     html`<section class="michi" aria-label="${t("michi.title")}">
       <header class="michi__header">
-        <img src="${MASCOT.face.normal}" alt="" width="40" height="40">
-        <div class="michi__title"><strong>${t("michi.title")} <span class="chat-bubble chat-bubble--inline">${t("faq.bubbleShort")}</span></strong><span>${t("michi.subtitle")}</span></div>
+        <img src="${MASCOT.face.normal}" alt="" width="34" height="34">
+        <div class="michi__title"><strong>${t("michi.title")}</strong><span>${t("michi.subtitle")}</span></div>
+        <span class="michi__badge">${t("faq.bubbleShort")}</span>
         <button type="button" class="btn btn--ghost btn--icon btn--sm" data-michi-close aria-label="${t("michi.collapse")}" title="${t("michi.collapse")}">${icon("chevronRight")}</button>
       </header>
-      <label class="switch switch--compact michi__switch">
-        <span class="switch__text"><strong>${t("michi.contextual")}</strong><span>${t("michi.contextualText")}</span></span>
-        <input type="checkbox" role="switch" data-michi-context ${contextual ? "checked" : ""}>
-      </label>
-      <div class="michi__context" aria-live="polite"></div>
+      <div class="michi__context" aria-live="polite" hidden></div>
       <div class="tutor__messages michi__messages" role="log" aria-live="polite"></div>
       ${readonly
         ? ""
@@ -65,7 +62,7 @@ export function mountMichiPanel(container, { context, enabled = true, getState, 
 
   function renderMessages() {
     if (!messages.length) {
-      render(messagesEl, html`<div class="tutor__empty"><img src="${MASCOT.thinking}" alt="" width="110" height="125" loading="lazy"><p class="small muted">${t("michi.empty")}</p></div>`);
+      render(messagesEl, html`<div class="michi__empty"><img src="${MASCOT.face.thinking}" alt="" width="56" height="56" loading="lazy"><p class="small muted">${t("michi.empty")}</p></div>`);
     } else {
       render(messagesEl, html`${messages.map(Message)}`);
     }
@@ -73,8 +70,10 @@ export function mountMichiPanel(container, { context, enabled = true, getState, 
   }
 
   function renderContext() {
-    contextEl.hidden = !contextual;
-    if (!contextual) return;
+    if (!contextual) {
+      contextEl.hidden = true;
+      return;
+    }
     const state = getState();
     const selection = getSelection();
     const firstError = state.diagnostics?.find((d) => d.severity === "error");
@@ -83,8 +82,9 @@ export function mountMichiPanel(container, { context, enabled = true, getState, 
     if (firstError) parts.push(html`<div class="michi-card michi-card--error"><strong>${icon("bug")} ${t("michi.cardError")}</strong>${richText(explainError(firstError))}</div>`);
     else if (runtime) parts.push(html`<div class="michi-card michi-card--error"><strong>${icon("bug")} ${t("michi.cardRuntime")}</strong>${richText(explainError(runtime, { runtime: true }))}</div>`);
     if (selection) parts.push(html`<div class="michi-card"><strong>${icon("blocks")} ${t("michi.cardBlock")}</strong>${richText(explainSelection(selection))}</div>`);
-    if (!parts.length) parts.push(html`<p class="small muted michi__idle">${t("michi.idle")}</p>`);
-    render(contextEl, html`${parts}`);
+    // Only when there is something to explain (no permanent idle text taking space)
+    contextEl.hidden = !parts.length;
+    render(contextEl, html`${parts.slice(0, 1)}`);
   }
 
   async function send(mode, text) {
@@ -111,11 +111,6 @@ export function mountMichiPanel(container, { context, enabled = true, getState, 
   container.addEventListener("click", (event) => {
     const action = event.target.closest("[data-michi]");
     if (action) send(action.dataset.michi);
-  });
-  qs("[data-michi-context]", container).addEventListener("change", (event) => {
-    contextual = event.target.checked;
-    renderContext();
-    onToggleContext?.(contextual);
   });
   form?.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -144,6 +139,13 @@ export function mountMichiPanel(container, { context, enabled = true, getState, 
 
   return {
     refreshContext: renderContext,
+    /** Contextual help on / off (button in the editor's top bar) */
+    setContextual(value) {
+      contextual = value;
+      renderContext();
+      onToggleContext?.(value);
+    },
+    isContextual: () => contextual,
     setMessages(list) {
       messages = list.map((m) => ({ role: m.role, mode: m.mode, text: m.text }));
       renderMessages();

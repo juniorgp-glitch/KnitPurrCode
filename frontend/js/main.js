@@ -105,7 +105,7 @@ function boot() {
 
   const pageName = document.body.dataset.page;
   // Pages that load data show the yarn loading screen until they are ready
-  const loads = shell !== "site" && pageName !== "settings";
+  const loads = shell !== "site";
   if (loads) showLoadingScreen(t("common.loadingScreen"), { instant: true });
   Promise.resolve(pages[pageName]?.())
     .catch((error) => console.error(error))

@@ -1,4 +1,4 @@
-﻿"""k-pc2 · Programación en C · 4º ESO B (Núria Soler's class): the six C fundamentals challenges,
+"""k-pc2 · Programación en C · 4º ESO B (Núria Soler's class): the six C fundamentals challenges,
 Easy -> Hacker, with their own slugs so this class's progress and history are separate."""
 
 from dataclasses import replace
