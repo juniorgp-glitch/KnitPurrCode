@@ -182,7 +182,15 @@ content kept in the browser. Another linked pair, teacher `nuria.soler@knitpurrc
 has its own classroom (Programación en C · 4º ESO B) with every feature. Three more classes are
 shared by several students and teachers: Texto y cadenas en C (Núria), Arrays y estadística en C
 (Marta) and Funciones y recursividad en C++ (Jordi), each with six challenges from Easy to Hacker;
-every class has content, assignments, a mock exam, a forum and projects. The demo technician `tecnico@knitpurrcode.com` (admin role, same demo
+every class has content, assignments, a mock exam, a forum and projects. Four programming languages
+share the same blocks, colours and tools: C, C++, **Python** (Python desde cero) and **JavaScript**
+(JavaScript desde cero). Python and JavaScript are only parsed on the server (Python `ast`, `esprima`)
+and run by a small sandboxed dynamic interpreter (`backend/engine/dynamic.py`) with the same limits.
+
+Security: names and texts are moderated (insults, slurs and staff impersonation refused; HTML and
+script URLs stripped), MichiCode refuses prompt injection, harmful requests and insults before any
+AI call and checks the AI's answers, pages carry a Content-Security-Policy and the API sends
+hardening headers. The database is only reached through parameterised queries. The demo technician `tecnico@knitpurrcode.com` (admin role, same demo
 password) opens the incidents panel; the main admin account's password is not public.
 
 In the editor, blocks dragged from the palette land loose on the board and join the program only when

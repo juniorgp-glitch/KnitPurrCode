@@ -161,7 +161,7 @@ function Inline(node, ctx, role) {
   if (!node) return ctx.readonly ? "" : AddButton(ctx.ownerId, role === "init" ? "add-for-init" : "add-for-update", "editor.add.part");
   switch (node.type) {
     case "decl":
-      return html`<span class="kb-inline" data-id="${node.id}">${TypeSelect(node, "vtype", ctx)}${NameInput(node)}${node.init ? html`${punct("=")}${Expr(node.init, ctx)}` : ""}</span>`;
+      return html`<span class="kb-inline" data-id="${node.id}">${isDyn(ctx) && node.vtype === "auto" ? kw("let") : TypeSelect(node, "vtype", ctx)}${NameInput(node)}${node.init ? html`${punct("=")}${Expr(node.init, ctx)}` : ""}</span>`;
     case "assign":
       return html`<span class="kb-inline" data-id="${node.id}">${Expr(node.target, ctx)}${OpSelect(node, ASSIGN_OPERATORS, ctx)}${Expr(node.value, ctx)}</span>`;
     case "incr":
