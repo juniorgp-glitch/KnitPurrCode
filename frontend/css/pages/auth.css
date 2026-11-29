@@ -123,3 +123,8 @@
 .live-pair { margin-top: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); border: 2px dashed var(--brand-teal); background: var(--primary-soft); }
 .live-pair strong { display: flex; align-items: center; gap: 0.4rem; }
 .live-pair p { margin: 0.35rem 0 0; font-size: 0.9rem; }
+
+.demo-account.is-loading { opacity: .7; pointer-events: none; }
+.demo-account.is-loading::after { content: ""; width: 1rem; height: 1rem; margin-left: auto; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 700ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.demo-account--live { border-color: #e53935; }

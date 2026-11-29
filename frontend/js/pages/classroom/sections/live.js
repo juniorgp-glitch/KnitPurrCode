@@ -3,12 +3,9 @@
  * for the selected student, their blocks, code, compiler errors, last output and MichiCode
  * conversation, updated through Supabase Realtime (RLS: only this classroom's teacher).
  */
-import { icon } from "../../../components/icons.js";
-import { mountMichiPanel } from "../../../components/solve/michicode-panel.js";
+import { mountStudentScreen } from "../../../components/live/student-screen.js";
 import { Avatar } from "../../../components/ui.js";
 import { UserName } from "../../../components/user-name.js";
-import { describeDiagnostic } from "../../../editor/diagnostics.js";
-import { createBlockEditor } from "../../../editor/editor.js";
 import { t } from "../../../i18n/index.js";
 import { errorMessage } from "../../../services/auth.service.js";
 import { classroomOverview, isActive, isOnline, liveSession, watchClassroom, watchMessages } from "../../../services/supervision.service.js";
@@ -17,7 +14,10 @@ import { timeAgo } from "../../../utils/text.js";
 import { Empty, SectionHeader } from "./shared.js";
 
 let cleanups = [];
+let detail = null;
 function cleanup() {
+  detail?.destroy?.();
+  detail = null;
   cleanups.forEach((fn) => {
     try {
       fn();
@@ -41,7 +41,6 @@ export async function renderLive(el, ctx) {
   const badges = new Map(overview.students.map((s) => [s.id, s.badge]));
   const sessions = new Map(overview.sessions.map((s) => [s.id, s]));
   let selectedId = null;
-  let detail = null;
   const wanted = ctx.consumeLiveStudent?.();
   if (wanted) selectedId = [...sessions.values()].filter((s) => s.student === wanted).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]?.id ?? null;
 
@@ -93,73 +92,13 @@ export async function renderLive(el, ctx) {
       render(detailEl, html`<p class="form-alert form-alert--error is-visible">${errorMessage(error)}</p>`);
       return;
     }
-    render(
-      detailEl,
-      html`<div class="live-detail card">
-        <header class="live-detail__head">
-          <div><strong>${UserName(data.studentName, badges.get(data.student))}</strong><span class="small muted"> · ${title(data.exercise)} · ${data.lang === "cpp" ? "C++" : "C"}</span></div>
-          <span class="small muted" data-updated>${t("live.updated", { when: timeAgo(data.updatedAt) })}</span>
-        </header>
-        <div class="live-detail__editor"></div>
-        <div class="live-detail__grid">
-          <div><h3 class="h5">${icon("bug")} ${t("live.problems")}</h3><div data-problems></div></div>
-          <div><h3 class="h5">${icon("terminal")} ${t("live.lastOutput")}</h3><pre class="io-block" data-output></pre></div>
-        </div>
-        <div class="live-detail__chat"><h3 class="h5">${icon("chat")} ${t("live.conversation")}</h3><div data-chat></div></div>
-      </div>`,
-    );
-    const editor = createBlockEditor(qs(".live-detail__editor", detailEl), { lang: data.lang, code: data.code, readonly: true });
-    const chat = mountMichiPanel(qs("[data-chat]", detailEl), {
-      context: null,
-      enabled: false,
-      readonly: true,
-      getState: () => ({ diagnostics: data.diagnostics }),
-      getSelection: () => null,
-      getCode: () => data.code,
-    });
-    chat.setMessages(data.messages);
-    let messages = [...data.messages];
-
-    const paint = () => {
-      editor.setDiagnostics(data.diagnostics);
-      render(
-        qs("[data-problems]", detailEl),
-        data.diagnostics.length
-          ? html`<ul class="diag-list">${data.diagnostics.map((d) => html`<li class="diag diag--${d.severity}"><button type="button" class="diag__line" data-line="${d.line}">${t("solve.line", { line: d.line })}</button> ${describeDiagnostic(d)}</li>`)}</ul>`
-          : html`<p class="small text-ok">${t("live.noProblems")}</p>`,
-      );
-      qs("[data-output]", detailEl).textContent = data.lastOutput || t("live.noOutput");
-      qs("[data-updated]", detailEl).textContent = t("live.updated", { when: timeAgo(data.updatedAt) });
-    };
-    paint();
-    qs("[data-problems]", detailEl).addEventListener("click", (event) => {
-      const line = event.target.closest("[data-line]");
-      if (line) editor.revealLine(Number(line.dataset.line));
-    });
-
-    let stopMessages = null;
-    watchMessages(id, (m) => {
-      messages = [...messages, m];
-      chat.setMessages(messages);
-    }).then((stop) => {
-      stopMessages = stop;
-      cleanups.push(stop);
-    }).catch(() => {});
-
-    detail = {
-      id,
-      update(row) {
-        const codeChanged = row.code !== data.code;
-        data = { ...data, code: row.code, diagnostics: row.diagnostics ?? [], lastOutput: row.last_output ?? data.lastOutput, status: row.status, updatedAt: row.updated_at };
-        if (codeChanged) editor.setCode(row.code);
-        paint();
-      },
-      destroy() {
-        stopMessages?.();
-      },
-    };
+    // Mirror of the student's screen, updated in real time
+    const screen = mountStudentScreen(detailEl, data, { title: title(data.exercise), badge: badges.get(data.student) });
+    watchMessages(id, (m) => screen.addMessage(m))
+      .then((stop) => cleanups.push(stop))
+      .catch(() => {});
+    detail = { id, update: (row) => screen.update(row), destroy: () => screen.destroy() };
   }
-
   listEl.addEventListener("click", (event) => {
     const item = event.target.closest("[data-session]");
     if (item) openSession(item.dataset.session);

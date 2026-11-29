@@ -32,7 +32,7 @@ def submit(body: SubmitRequest, user: UserDep, slug: str = SlugPath) -> dict:
 
 @router.post("/live")
 def live_push(body: LivePush, user: UserDep) -> dict:
-    return supervision.push(user, body.exercise, body.code, body.selected, body.course, body.lang)
+    return supervision.push(user, body.exercise, body.code, body.selected, body.course, body.lang, body.screen)
 
 
 @router.post("/live/run")

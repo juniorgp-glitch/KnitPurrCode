@@ -24,6 +24,8 @@ export default {
     },
   },
   online: { label: "En línea", count: { one: "{count} en línea", other: "{count} en línea" }, title: "Alumnos en el editor ahora mismo: pulsa para verlos en tiempo real", watch: "Ver en directo", none: "Nadie en línea", noneTitle: "Cuando un alumno abra un ejercicio, aparecerá aquí en rojo" },
+  screen: { of: "Pantalla de", typing: "escribiendo…", full: "Pantalla completa", exitFull: "Salir", noInput: "(no ha escrito nada en la entrada)", tab: { results: "El alumno está mirando sus resultados.", history: "El alumno está mirando sus versiones." } },
+  projects: { subtitle: "Proyectos libres que comparte tu profe: ábrelos en el editor de bloques.", classProjects: "Proyectos de la clase", noneStudent: "Tu profe todavía no ha creado proyectos en esta clase. Cuando lo haga, aparecerán aquí." },
   logros: {
     subtitle: "Seis niveles: Fácil, Normal, Difícil, Extremo, Experto y Hacker, el último. Cada nivel se desbloquea al superar el anterior.",
     state: { done: "Superado", next: "Siguiente logro", locked: "Bloqueado: supera el nivel anterior" },

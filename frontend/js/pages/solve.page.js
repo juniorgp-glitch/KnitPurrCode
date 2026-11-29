@@ -143,6 +143,7 @@ export async function initSolvePage() {
   if (exercise?.examples?.[0]) stdinEl.value = exercise.examples[0].stdin;
 
   // ── editor ──
+  let screenReady = false; // the editor calls onView while it is being created
   const editor = createBlockEditor(qs(".solve-editor", root), {
     lang,
     code: initialCode,
@@ -150,7 +151,9 @@ export async function initSolvePage() {
     onChange: (code) => onCodeChange(code),
     onSelect: () => michi.refreshContext(),
     onRun: () => run(),
+    onView: () => syncScreen(),
   });
+  screenReady = true;
 
   // ── MichiCode ──
   const prefs = user.prefs ?? {};
@@ -171,6 +174,7 @@ export async function initSolvePage() {
     body.dataset[attr] = next ? "open" : "closed";
     qsa(`[data-toggle="${panel}"]`, root).forEach((b) => b.setAttribute("aria-expanded", String(next)));
     if (panel === "tutor" && next) setTimeout(() => michi.focus(), 300);
+    syncScreen();
   }
   root.addEventListener("click", (event) => {
     const tg = event.target.closest("[data-toggle]");
@@ -186,6 +190,7 @@ export async function initSolvePage() {
     if (tab === "statement") render(briefContent, sandbox ? Statement(null, { sandbox: true }) : Statement(exercise));
     else if (tab === "results") render(briefContent, Results(withLabels(state.lastResult)));
     else if (tab === "history") await renderHistory();
+    syncScreen();
   }
 
   function withLabels(result) {
@@ -266,7 +271,14 @@ export async function initSolvePage() {
       const seq = ++liveSeq;
       try {
         const selection = editor.selection();
-        const res = await pushLive({ exercise: liveSlug, course: sandbox ? course.id : undefined, lang: sandbox ? lang : undefined, code: editor.getCode(), selected: selection?.code?.split("\n")[0] ?? "" });
+        const res = await pushLive({
+          exercise: liveSlug,
+          course: sandbox ? course.id : undefined,
+          lang: sandbox ? lang : undefined,
+          code: editor.getCode(),
+          selected: selection?.code?.split("\n")[0] ?? "",
+          screen: screenState(),
+        });
         if (seq !== liveSeq) return;
         state.diagnostics = res.diagnostics;
         editor.setDiagnostics(res.diagnostics);
@@ -276,8 +288,24 @@ export async function initSolvePage() {
       } catch (error) {
         syncEl.textContent = error.code === "rate_limited" ? t("solve.syncPaused") : t("solve.syncFailed");
       }
-    }, 1200);
+    }, 600);
   }
+
+  // The teacher's live view mirrors the student's screen: view mode, tab, keyboard input, panels
+  function screenState() {
+    return {
+      view: editor.getView(),
+      tab: state.tab ?? "statement",
+      stdin: stdinEl.value.slice(0, 2000),
+      brief: body.dataset.brief,
+      tutor: body.dataset.tutor,
+      loose: editor.looseCount(),
+    };
+  }
+  function syncScreen() {
+    if (isStudent && canEdit && screenReady) onCodeChange(editor.getCode());
+  }
+  stdinEl.addEventListener("input", () => syncScreen());
 
   function renderProblems() {
     const list = state.diagnostics;
@@ -429,8 +457,13 @@ function enableConsoleResize(handle, editorEl, consoleEls) {
   let drag = null;
   const outHeight = () => consoleEls[1].getBoundingClientRect().height;
   function resize(dy) {
-    const editorH = Math.max(MIN_EDITOR, drag.editor + dy);
-    const out = Math.max(MIN_OUT, Math.min(window.innerHeight * 0.7, drag.out - (editorH - drag.editor)));
+    // Limits both ways: the console never gets smaller than MIN_OUT (bottom stop) nor bigger
+    // than 70 % of the window (top stop); the editor never gets smaller than MIN_EDITOR.
+    const maxOut = Math.max(MIN_OUT, window.innerHeight * 0.7);
+    const maxEditor = drag.editor + Math.max(0, drag.out - MIN_OUT);
+    const minEditor = Math.max(MIN_EDITOR, drag.editor - Math.max(0, maxOut - drag.out));
+    const editorH = Math.min(maxEditor, Math.max(Math.min(minEditor, drag.editor), drag.editor + dy));
+    const out = drag.out - (editorH - drag.editor);
     editorEl.style.height = `${editorH}px`;
     apply(out);
     local.set(KEY, Math.round(out));

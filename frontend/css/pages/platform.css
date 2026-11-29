@@ -108,7 +108,7 @@
 .live-status[data-state="live"] .live-status__dot { background: var(--success); box-shadow: 0 0 0 4px var(--success-soft); animation: live-pulse 2s infinite; }
 .live-status[data-state="offline"] .live-status__dot { background: var(--danger); }
 @keyframes live-pulse { 50% { box-shadow: 0 0 0 8px transparent; } }
-.live { display: grid; grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.live { display: grid; grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
 @media (max-width: 900px) { .live { grid-template-columns: 1fr; } }
 .live__list { padding: var(--space-2); max-height: 75vh; overflow-y: auto; }
 .live-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }

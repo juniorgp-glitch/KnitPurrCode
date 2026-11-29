@@ -26,7 +26,30 @@ def _context(user: CurrentUser, slug: str, course: str | None, lang: str | None)
     return classroom, exercise.lang
 
 
-def push(user: CurrentUser, slug: str, code: str, selected: str, course: str | None, lang: str | None) -> dict:
+SCREEN_KEYS = {"view": 10, "tab": 12, "stdin": 2000, "brief": 8, "tutor": 8, "loose": 4, "editing": 8}
+
+
+def clean_screen(screen: dict | None) -> dict:
+    """Only known keys, short strings: the screen mirror can never carry anything else."""
+    out = {}
+    for key, limit in SCREEN_KEYS.items():
+        value = (screen or {}).get(key)
+        if isinstance(value, bool | int) and not isinstance(value, str):
+            out[key] = value
+        elif isinstance(value, str):
+            out[key] = value[:limit]
+    return out
+
+
+def push(
+    user: CurrentUser,
+    slug: str,
+    code: str,
+    selected: str,
+    course: str | None,
+    lang: str | None,
+    screen: dict | None = None,
+) -> dict:
     """Save the student's current code (teacher sees it live) and return compile diagnostics."""
     if user.role != "student":
         raise ApiError(403, "students_only")
@@ -42,6 +65,7 @@ def push(user: CurrentUser, slug: str, code: str, selected: str, course: str | N
             "code": code,
             "diagnostics": diagnostics,
             "selected": selected[:200],
+            "screen": clean_screen(screen),
             "status": "editing",
         }
     )
@@ -131,6 +155,7 @@ def session_detail(user: CurrentUser, session_id: str) -> dict:
         "diagnostics": session["diagnostics"],
         "selected": session["selected"],
         "lastOutput": session["last_output"],
+        "screen": session.get("screen") or {},
         "messages": live_repo.messages(session_id),
     }
 

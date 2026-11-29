@@ -49,6 +49,7 @@ class LivePush(BaseModel):
     lang: Literal["c", "cpp"] | None = None
     code: str = Field(max_length=20000)
     selected: str = Field(default="", max_length=200)
+    screen: dict | None = None  # mirror of the editor screen (validated / trimmed in the service)
 
 
 class RunReport(BaseModel):

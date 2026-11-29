@@ -692,16 +692,17 @@ body.kb-tying, body.kb-tying * { cursor: crosshair !important; user-select: none
 .kb-c__mouth > .kb-stack > .kb-stmt::before {
   content: "";
   position: absolute;
-  left: -23px;
+  /* centred on the parent's strand (arm centre = 23px left of this block's padding edge) */
+  left: -28px;
   top: -3px;
   bottom: -3px;
-  width: 23px;
+  width: 28px;
   pointer-events: none;
   z-index: 1;
   background:
-    linear-gradient(var(--c), var(--c)) 8px 50% / 15px 4px no-repeat,
-    repeating-linear-gradient(45deg, var(--c) 0 3px, transparent 3px 7px) 0 0 / 8px 100% no-repeat,
-    repeating-linear-gradient(-45deg, var(--arm-c) 0 3px, color-mix(in srgb, var(--arm-c) 70%, #000) 3px 4px, transparent 4px 7px) 0 0 / 8px 100% no-repeat;
+    linear-gradient(var(--c), var(--c)) 9px 50% / 19px 4px no-repeat,
+    repeating-linear-gradient(45deg, var(--c) 0 3px, transparent 3px 7px) 0 0 / 10px 100% no-repeat,
+    repeating-linear-gradient(-45deg, var(--arm-c) 0 3px, color-mix(in srgb, var(--arm-c) 70%, #000) 3px 4px, transparent 4px 7px) 0 0 / 10px 100% no-repeat;
   border-radius: 4px;
   filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.12));
 }
@@ -709,3 +710,15 @@ body.kb-tying, body.kb-tying * { cursor: crosshair !important; user-select: none
 @keyframes braid-in { from { transform: scaleY(0); opacity: 0; } }
 .kb-loose .kb-stmt::before { display: none; }
 @media (prefers-reduced-motion: reduce) { .kb-c__mouth > .kb-stack > .kb-stmt.is-tied::before { animation: none; } }
+
+/* A kitten plays with the main yarn ball: it bats it and the ball wobbles */
+.kb-cat { position: absolute; left: -6.9rem; top: -1.15rem; pointer-events: none; overflow: visible; filter: drop-shadow(0 2px 3px rgba(0,0,0,.15)); }
+.kb-cat__paw { transform-origin: 30px 44px; animation: cat-bat 2.4s ease-in-out infinite; }
+.kb-cat__head { transform-origin: 24px 34px; animation: cat-look 2.4s ease-in-out infinite; }
+.kb-cat__tail { transform-origin: 14px 50px; animation: cat-tail 1.6s ease-in-out infinite alternate; }
+.kb-spool > span { animation: spool-hit 2.4s ease-in-out infinite; }
+@keyframes cat-bat { 0%, 30%, 100% { transform: translate(0, 0) rotate(0); } 42% { transform: translate(5px, -7px) rotate(-25deg); } 52% { transform: translate(9px, -2px) rotate(-8deg); } 64% { transform: translate(0, 0); } }
+@keyframes cat-look { 0%, 35%, 100% { transform: rotate(0); } 50% { transform: rotate(6deg); } }
+@keyframes cat-tail { from { transform: rotate(-8deg); } to { transform: rotate(10deg); } }
+@keyframes spool-hit { 0%, 48%, 100% { transform: translateX(0) rotate(0); } 56% { transform: translateX(5px) rotate(40deg); } 70% { transform: translateX(-2px) rotate(-12deg); } 82% { transform: translateX(0) rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .kb-cat__paw, .kb-cat__head, .kb-cat__tail, .kb-spool > span { animation: none; } }

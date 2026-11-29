@@ -24,6 +24,8 @@ export default {
     },
   },
   online: { label: "Online", count: { one: "{count} online", other: "{count} online" }, title: "Students in the editor right now: click to watch them live", watch: "Watch live", none: "Nobody online", noneTitle: "When a student opens an exercise, they will appear here in red" },
+  screen: { of: "Screen of", typing: "typing…", full: "Full screen", exitFull: "Exit", noInput: "(nothing typed in the input)", tab: { results: "The student is looking at their results.", history: "The student is looking at their versions." } },
+  projects: { subtitle: "Free projects shared by your teacher: open them in the block editor.", classProjects: "Class projects", noneStudent: "Your teacher hasn't created any projects in this class yet. When they do, they will appear here." },
   logros: {
     subtitle: "Six levels: Easy, Normal, Hard, Extreme, Expert and Hacker, the last one. Each level unlocks when you pass the previous one.",
     state: { done: "Passed", next: "Next achievement", locked: "Locked: pass the previous level" },

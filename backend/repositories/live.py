@@ -5,7 +5,8 @@ from datetime import UTC, datetime
 from backend.repositories.supabase_client import get_supabase
 
 SESSION_FIELDS = (
-    "id, student_id, classroom_id, exercise_slug, lang, code, diagnostics, selected, status, last_output, updated_at"
+    "id, student_id, classroom_id, exercise_slug, lang, code, diagnostics, selected, status, last_output, "
+    "screen, updated_at"
 )
 
 

@@ -12,7 +12,7 @@
 import { icon } from "../components/icons.js";
 import { t } from "../i18n/index.js";
 import { local } from "../utils/storage.js";
-import { html, qs, qsa, render } from "../utils/dom.js";
+import { html, qs, qsa, raw, render } from "../utils/dom.js";
 import { paletteFor, typesFor } from "./blocks/catalog.js";
 import { enableDragAndDrop } from "./blocks/dnd.js";
 import { enableYarnBoard } from "./blocks/yarn-board.js";
@@ -29,7 +29,7 @@ export function syntaxErrorMessage(error) {
   return describeDiagnostic({ code: `syntax_${error.code}`, line: error.line, params: error.params ?? {} });
 }
 
-export function createBlockEditor(container, { lang = "c", code = "", readonly = false, onChange, onSelect, onRun } = {}) {
+export function createBlockEditor(container, { lang = "c", code = "", readonly = false, onChange, onSelect, onRun, onView } = {}) {
   let program;
   let initialError = null;
   try {
@@ -53,7 +53,7 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
     paletteFilter: "",
     openCategory: "data",
     loose: [], // blocks placed on the board but not tied to the program yet: [{ id, x, y, nodes }]
-    programPos: { x: 64, y: 16 },
+    programPos: { x: 112, y: 24 },
   };
 
   render(
@@ -116,6 +116,7 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
       html`<div class="kb-board" style="min-height:${height}px">
         ${state.loose.length ? html`<p class="kb-loose-note" role="status">${icon("link")} ${t("editor.yarn.looseNote", { count: state.loose.length })}</p>` : ""}
         <div class="kb-program" style="left:${x}px;top:${y}px">
+          ${PlayingCat()}
           <button type="button" class="kb-spool" data-spool title="${t("editor.yarn.spool")}" aria-label="${t("editor.yarn.spool")}"><span aria-hidden="true"></span></button>
           ${Program(doc.program, ctx())}
         </div>
@@ -164,6 +165,7 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
     root.dataset.view = view;
     qsa("[data-view-btn]", root).forEach((b) => b.setAttribute("aria-selected", String(b.dataset.viewBtn === view)));
     if (!state.readonly) local.set(VIEW_KEY, view);
+    onView?.(view);
   }
 
   function showBanner(message, tone = "error") {
@@ -804,6 +806,7 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
     getProgram: () => doc.program,
     hasSyntaxError: () => Boolean(state.syntaxError),
     looseCount: () => state.loose.length,
+    getView: () => state.view,
     syntaxError: () => state.syntaxError,
     setCode(text) {
       state.codeText = text;
@@ -843,4 +846,24 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
   applyMarks();
   renderCanvas();
   return api;
+}
+
+/** A small kitten (MichiCode's colours) sitting by the main yarn ball, batting it with its paw. */
+function PlayingCat() {
+  return raw(`<svg class="kb-cat" viewBox="0 0 64 60" width="58" height="54" aria-hidden="true">
+    <path class="kb-cat__tail" d="M14 50 C2 48 2 34 10 30" fill="none" stroke="#8a7464" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="24" cy="44" rx="14" ry="12" fill="#f6efe6" stroke="#cdbfb1" stroke-width="1.5"/>
+    <g class="kb-cat__head">
+      <path d="M14 22 L16 8 L24 17 Z" fill="#8a7464"/><path d="M34 22 L33 8 L25 17 Z" fill="#8a7464"/>
+      <path d="M16.5 19 L17.5 12 L21.5 17 Z" fill="#f2b8c6"/><path d="M31.5 19 L30.8 12 L27.5 17 Z" fill="#f2b8c6"/>
+      <circle cx="24" cy="25" r="12" fill="#f6efe6" stroke="#cdbfb1" stroke-width="1.5"/>
+      <ellipse cx="24" cy="28" rx="7" ry="5.5" fill="#d8c8b8"/>
+      <ellipse cx="19.5" cy="24" rx="2" ry="2.6" fill="#4a7fb5"/><ellipse cx="28.5" cy="24" rx="2" ry="2.6" fill="#4a7fb5"/>
+      <circle cx="20" cy="23.2" r=".7" fill="#fff"/><circle cx="29" cy="23.2" r=".7" fill="#fff"/>
+      <path d="M22.6 28 h2.8 l-1.4 1.6 z" fill="#d97a93"/>
+      <path d="M24 29.6 q-1.6 2 -3.4 .8 M24 29.6 q1.6 2 3.4 .8" fill="none" stroke="#8a7464" stroke-width=".9" stroke-linecap="round"/>
+    </g>
+    <ellipse cx="17" cy="54" rx="4.5" ry="3" fill="#f6efe6" stroke="#cdbfb1" stroke-width="1.2"/>
+    <g class="kb-cat__paw"><ellipse cx="37" cy="44" rx="4.5" ry="3.2" fill="#f6efe6" stroke="#cdbfb1" stroke-width="1.2"/></g>
+  </svg>`);
 }

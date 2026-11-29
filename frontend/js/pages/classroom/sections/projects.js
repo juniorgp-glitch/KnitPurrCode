@@ -65,11 +65,17 @@ export async function renderProjects(el, ctx) {
   render(
     el,
     html`${SectionHeader({ id: "projects", title: t("ws.nav.projects"), subtitle: isTeacher ? t("projects.subtitleTeacher") : t("projects.subtitle") })}
-    <button type="button" class="new-project" data-new-project>${icon("plus")} ${t("projects.new")}</button>
-    <h3 class="subhead">${isTeacher ? t("projects.yourExamples") : t("projects.yours")}</h3>
-    <div class="project-grid">${mine.length ? mine.map((p) => ProjectCard(p, user)) : html`<p class="muted">${t("projects.noneYours")}</p>`}</div>
-    <h3 class="subhead">${isTeacher ? t("projects.students") : t("projects.classmates")}</h3>
-    <div class="project-grid">${others.length ? others.map((p) => ProjectCard(p, user)) : Empty({ text: t("projects.noneOthers"), mood: "thinking" })}</div>`,
+    ${isTeacher
+      ? html`<button type="button" class="new-project" data-new-project>${icon("plus")} ${t("projects.new")}</button>
+          <h3 class="subhead">${t("projects.yourExamples")}</h3>
+          <div class="project-grid">${mine.length ? mine.map((p) => ProjectCard(p, user)) : html`<p class="muted">${t("projects.noneYours")}</p>`}</div>
+          <h3 class="subhead">${t("projects.students")}</h3>
+          <div class="project-grid">${others.length ? others.map((p) => ProjectCard(p, user)) : Empty({ text: t("projects.noneOthers"), mood: "thinking" })}</div>`
+      : projects.length
+        ? html`${mine.length ? html`<h3 class="subhead">${t("projects.yours")}</h3><div class="project-grid">${mine.map((p) => ProjectCard(p, user))}</div>` : ""}
+            <h3 class="subhead">${t("projects.classProjects")}</h3>
+            <div class="project-grid">${others.map((p) => ProjectCard(p, user))}</div>`
+        : Empty({ text: t("projects.noneStudent"), mood: "thinking" })}`,
   );
 
   const openForm = (project) =>
@@ -97,7 +103,8 @@ export async function renderProjects(el, ctx) {
       },
     });
 
-  qs("[data-new-project]", el).addEventListener("click", () => openForm(null));
+  // Only teachers create projects; students work on the ones their teacher shares
+  qs("[data-new-project]", el)?.addEventListener("click", () => openForm(null));
 
   el.onclick = (event) => {
     const open = event.target.closest("[data-open-project]");

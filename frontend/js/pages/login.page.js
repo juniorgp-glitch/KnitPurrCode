@@ -2,6 +2,7 @@
 import { bindValidation, setAlert, wirePasswordToggles, withBusy } from "../components/form.js";
 import { toast } from "../components/toast.js";
 import { icon } from "../components/icons.js";
+import { hideLoadingScreen, showLoadingScreen } from "../components/yarn-loader.js";
 import { Avatar } from "../components/ui.js";
 import { t } from "../i18n/index.js";
 import { errorMessage, getCurrentUser, homeFor, login, safeNextUrl } from "../services/auth.service.js";
@@ -34,19 +35,32 @@ export function initLoginPage() {
     password: (v) => required(v, t("login.password")),
   });
 
-  async function doLogin(email, password) {
+  let signingIn = false;
+  async function doLogin(email, password, demoButton = null) {
+    if (signingIn) return; // a second click while the first one is on its way does nothing
+    signingIn = true;
     setAlert(alertEl, "");
+    // Immediate feedback on the very first click: the button and the yarn loading screen
+    demoButton?.classList.add("is-loading");
+    demoButton?.setAttribute("aria-busy", "true");
+    showLoadingScreen(t("login.entering"));
     await withBusy(submit, t("login.entering"), async () => {
       try {
         const user = await login(email, password);
         toast(t("login.welcome", { name: user.name.split(" ")[0] }));
         location.assign(safeNextUrl(homeFor(user)));
       } catch (error) {
+        signingIn = false;
+        hideLoadingScreen(0);
+        demoButton?.classList.remove("is-loading");
+        demoButton?.removeAttribute("aria-busy");
         setAlert(alertEl, errorMessage(error));
         qs("#login-password").select();
       }
     });
   }
+  // Wake the server up while the user picks an account (avoids a slow first sign-in)
+  fetch("/api/health", { cache: "no-store" }).catch(() => {});
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -77,7 +91,7 @@ export function initLoginPage() {
     form.elements.email.value = button.dataset.email;
     form.elements.password.value = DEMO_PASSWORD;
     validation.validateAll();
-    doLogin(button.dataset.email, DEMO_PASSWORD);
+    doLogin(button.dataset.email, DEMO_PASSWORD, button);
   });
 
   if (new URLSearchParams(location.search).get("next")) setAlert(qs("#login-info"), t("login.continue"));
