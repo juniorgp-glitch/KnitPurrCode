@@ -34,7 +34,7 @@ export async function renderStudents(el, ctx) {
           const passed = info ? Object.values(info.results).filter((x) => x.passed).length : 0;
           const session = live.get(r.id);
           return html`<tr>
-            <td><span class="who">${Avatar(r)} ${UserName(r.name, info?.badge)}</span><span data-online-slot="${r.id}">${session ? OnlinePill(r.id) : ""}</span></td>
+            <td><span class="who">${Avatar({ ...r, cosmetics: info?.cosmetics })} ${UserName(r.name, info?.badge, { cosmetics: info?.cosmetics })}</span><span data-online-slot="${r.id}">${session ? OnlinePill(r.id) : ""}</span></td>
             <td>${StatusBadge(r.current)}</td>
             <td>${passed}/${challenges}</td>
             <td>${ProgressBar(r.progress, { label: t("students.progressOf", { name: r.name }) })}</td>

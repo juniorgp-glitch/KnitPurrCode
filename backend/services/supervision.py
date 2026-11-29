@@ -14,6 +14,7 @@ from backend.repositories import coursework as coursework_repo
 from backend.repositories import live as live_repo
 from backend.repositories import profiles as profiles_repo
 from backend.repositories.supabase_client import get_supabase
+from backend.services import rewards
 from backend.services.coursework import SANDBOX_PREFIX, classroom_access, exercise_access
 from backend.services.users import effective_badge
 
@@ -116,6 +117,7 @@ def overview(user: CurrentUser, course_slug: str) -> dict:
     ids = classrooms_repo.member_ids(classroom["id"])
     people = {p["id"]: p for p in profiles_repo.by_ids(ids)}
     unlocked = profiles_repo.achievements(ids)
+    looks = rewards.counts_for(ids)
     results = coursework_repo.results_for(ids, course_slug)
     exercises = catalog.for_course(course_slug)
     students = []
@@ -126,6 +128,7 @@ def overview(user: CurrentUser, course_slug: str) -> dict:
                 "id": person["slug"],
                 "name": person["full_name"],
                 "badge": effective_badge(person.get("display_badge") or "none", unlocked.get(sid, [])),
+                "cosmetics": looks.get(sid, {}),
                 "results": {
                     slug: {"passed": r["passed"], "attempts": r["attempts"], "bestScore": r["best_score"]}
                     for slug, r in mine.items()
