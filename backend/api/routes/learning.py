@@ -33,7 +33,7 @@ def exercise(user: UserDep, slug: str = SlugPath) -> dict:
 
 @router.post("/code/run")
 def run(body: RunRequest, user: UserDep) -> dict:
-    return coursework.run(user, body.exercise, body.lang, body.code, body.stdin)
+    return coursework.run(user, body.exercise, body.lang, body.code, body.stdin, body.interactive)
 
 
 @router.post("/exercises/{slug}/submit")

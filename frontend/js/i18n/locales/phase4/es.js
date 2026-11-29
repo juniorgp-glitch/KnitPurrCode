@@ -8,11 +8,13 @@ export default {
   ws: { nav: { achievements: "Logros" } },
   tour: { sec_achievements: { title: "Modo logros", text: "Sube de nivel: Fácil, Normal, Difícil, Extremo, Experto y Hacker, el último. Supera todo en Hacker (o todo a la primera) para desbloquear un color para tu nombre." } },
   solve: {
+    terminal: "Terminal", terminalInput: "Escribe un valor y pulsa Enter", waitingInput: "El programa espera un valor: escríbelo en el terminal y pulsa Enter", stdinOptional: "Entrada predefinida (opcional)",
     resizeConsole: "Arrastra para cambiar el tamaño de la consola",
     compileFail: "Hay un nudo en el código: lo he marcado en rojo.",
     compileFailShort: "Hay un nudo",
   },
   editor: {
+    copied: "Bloque copiado: pégalo con Ctrl+V",
     blocks: {"dynVar": "Variable: nombre = valor", "dynConst": "Constante (const): un valor que no cambia", "dynList": "Lista de valores [1, 2, 3]", "dynText": "Texto entre comillas", "dynRange": "for … in range: repetir un número de veces", "dynForEach": "Recorrer una lista elemento a elemento", "dynFunc": "Función propia con un parámetro", "dynLen": "Longitud de una lista o texto", "dynAppend": "Añadir un elemento al final de la lista", "dynPrint": "Mostrar un texto por pantalla", "dynPrintVar": "Mostrar un texto y un valor", "dynInput": "Leer una línea del teclado (texto)", "dynInputNum": "Leer un número del teclado", "opFloor": "División entera //"},
     zoom: { label: "Zoom de los bloques", in: "Acercar (Ctrl + rueda)", out: "Alejar (Ctrl + rueda)", reset: "Volver al 100 %" },
     syntaxBanner: "Hay un nudo en el código, en la línea {line}: {message}. Los bloques muestran la última versión sin nudos.",

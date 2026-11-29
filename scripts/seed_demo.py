@@ -56,7 +56,7 @@ COURSES = [
     ("k-art", "Arte ASCII con bucles", "t-jordi", "c-teix", "c", ["s-aina", "s-julia", "s-nil", "s-laia"]),
     ("k-ini", "Iniciación a C++", "t-laura", "c-cabd", "cpp", ["s-hugo", "s-lucia"]),
     ("k-mak", "Depuración en C", "t-pau", "c-fila", "c", ["s-oriol"]),
-    ("k-pc2", "Programación en C · 4º ESO B", "t-nuria", "c-teix", "c", ["s-pol"]),
+    ("k-pc2", "Programación en C · 4º ESO B", "t-nuria", "c-teix", "c", ["s-pol", "s-julia", "s-marc", "s-clara"]),
     ("k-txt", "Texto y cadenas en C", "t-nuria", "c-teix", "c", ["s-pol", "s-aina", "s-julia", "s-marc", "s-clara"]),
     (
         "k-arr",

@@ -27,7 +27,7 @@ import { errorMessage, getCurrentUser, refreshUser, requireAuth, updateProfile }
 import { getCourseInfo } from "../services/classroom.service.js";
 import { getProject, saveProjectCode } from "../services/coursework.service.js";
 import { getExercise, getSubmission, mySubmissions, pushLive, reportRun, runCode, submitCode } from "../services/learning.service.js";
-import { html, qs, qsa, render } from "../utils/dom.js";
+import { escapeHtml, html, qs, qsa, render } from "../utils/dom.js";
 import { local } from "../utils/storage.js";
 
 const DEFAULT_PROGRAM = {
@@ -92,7 +92,7 @@ export async function initSolvePage() {
       <div class="solve-header__meta">${exercise ? LevelBadge(exercise.level) : ""}</div>
       <div class="solve-header__actions">
         ${TutorialButton()}
-        <button type="button" class="btn btn--ghost btn--icon" data-toggle="brief" aria-controls="solve-brief" aria-expanded="true" title="${t("solve.toggleBrief")}" aria-label="${t("solve.toggleBrief")}">${icon("sidebar")}</button>
+        <button type="button" class="btn btn--ghost btn--sm solve-header__info" data-toggle="brief" aria-controls="solve-brief" aria-expanded="true" title="${t("solve.toggleBrief")}" aria-label="${t("solve.toggleBrief")}">${icon("sidebar")}<span>Info</span></button>
         ${LanguageSelect({ id: "solve-lang" })}
         ${ThemeToggle()}
         ${isStudent ? html`<button type="button" class="btn btn--ghost btn--sm solve-header__context" data-context-toggle aria-pressed="${String(user.prefs?.tutorContext ?? true)}" title="${t("michi.contextualText")}">${icon("lightbulb")}<span>${t("michi.contextual")}</span></button>` : ""}
@@ -123,8 +123,8 @@ export async function initSolvePage() {
           </div>
           <div class="dbg-host" hidden></div>
           <div class="console__grid">
-            <label class="console__stdin"><span class="example__label">${t("solve.stdin")}</span><textarea class="input" rows="4" spellcheck="false" placeholder="${t("solve.stdinPh")}"></textarea></label>
-            <div class="console__out"><span class="example__label">${t("solve.output")}</span><pre class="io-block console__pre" tabindex="0" aria-label="${t("solve.output")}"></pre></div>
+            <div class="console__out"><span class="example__label">${t("solve.terminal")}</span><pre class="io-block console__pre" tabindex="0" aria-label="${t("solve.terminal")}"></pre>
+              <details class="console__stdin"><summary>${t("solve.stdinOptional")}</summary><textarea class="input" rows="3" spellcheck="false" placeholder="${t("solve.stdinPh")}"></textarea></details></div>
             <img class="console__mascot" src="${MASCOT.normal}" alt="" width="150" height="170">
           </div>
           <div class="console__problems"></div>
@@ -376,7 +376,28 @@ export async function initSolvePage() {
     });
   }
 
-  async function run() {
+  // Interactive terminal: the program pauses when it needs keyboard input; what the student
+  // types is sent and the (deterministic) program runs again up to the next pause
+  let term = null;
+  function renderTerminal(waiting) {
+    outEl.innerHTML = escapeHtml(term.shown);
+    if (!waiting) return;
+    const input = document.createElement("input");
+    input.className = "term__input";
+    input.setAttribute("aria-label", t("solve.terminalInput"));
+    input.spellcheck = false;
+    outEl.append(input);
+    input.focus();
+    input.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      term.typed.push(input.value);
+      term.shown += `${input.value}\n`;
+      run(true);
+    });
+  }
+
+  async function run(continued = false) {
     if (editor.hasSyntaxError()) {
       statusEl.textContent = t("solve.fixSyntaxFirst");
       setMascot("fail");
@@ -385,10 +406,15 @@ export async function initSolvePage() {
     setBusy(true);
     setMascot("compiling");
     statusEl.textContent = t("solve.compiling");
-    overlay.compiling(t("solve.compiling"));
-    outEl.textContent = "";
+    if (!continued) {
+      // optional predefined input (folded under the terminal) is typed first
+      term = { typed: stdinEl.value ? stdinEl.value.replace(/\n$/, "").split("\n") : [], shown: "", seen: 0 };
+      overlay.compiling(t("solve.compiling"));
+      outEl.textContent = "";
+    }
     try {
-      const res = await runCode({ exercise: liveSlug, lang, code: editor.getCode(), stdin: stdinEl.value });
+      const stdin = term.typed.map((v) => `${v}\n`).join("");
+      const res = await runCode({ exercise: liveSlug, lang, code: editor.getCode(), stdin, interactive: true });
       state.diagnostics = res.compile.diagnostics;
       editor.setDiagnostics(res.compile.diagnostics);
       renderProblems();
@@ -401,7 +427,18 @@ export async function initSolvePage() {
         outEl.textContent = res.compile.diagnostics.filter((d) => d.severity === "error").map((d) => `${t("solve.line", { line: d.line })}: ${describeDiagnostic(d)}`).join("\n");
       } else {
         state.lastRun = res.run;
-        outEl.textContent = res.run.stdout || t("solve.emptyOutput");
+        const out = res.run.stdout ?? "";
+        term.shown += out.slice(term.seen);
+        term.seen = out.length;
+        renderTerminal(res.run.waiting);
+        if (res.run.waiting) {
+          overlay.hide();
+          setMascot("normal");
+          statusEl.textContent = t("solve.waitingInput");
+          setBusy(false);
+          return;
+        }
+        if (!term.shown) outEl.textContent = t("solve.emptyOutput");
         if (res.run.error) {
           const loop = ["step_limit", "output_limit"].includes(res.run.error.code);
           setMascot(loop ? "loop" : "fail");

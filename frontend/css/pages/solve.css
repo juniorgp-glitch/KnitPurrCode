@@ -344,3 +344,13 @@ body.is-resizing, body.is-resizing * { cursor: row-resize !important; user-selec
 .ctx-pop__head img { border-radius: 50%; background: var(--brand-sky); }
 .ctx-pop p { margin: 0 0 0.4rem; }
 .ctx-pop code { font-family: var(--font-mono); font-size: 0.82em; padding: 0 0.25rem; border-radius: 4px; background: var(--bg-muted); }
+
+/* Interactive terminal: type straight into it when the program asks for input */
+.console__grid { grid-template-columns: minmax(0, 1fr) auto; }
+.console__pre { min-height: 7rem; white-space: pre-wrap; }
+.term__input { display: inline-block; min-width: 6rem; width: 40%; padding: 0; border: 0; border-bottom: 2px solid #8fd18f; background: transparent; color: #e9f5e4; font: inherit; outline: none; caret-color: #8fd18f; animation: term-blink 1.2s steps(2) infinite; }
+@keyframes term-blink { 50% { border-bottom-color: transparent; } }
+.console__stdin { margin-top: 0.4rem; font-size: 0.8rem; color: var(--text-muted); }
+.console__stdin summary { cursor: pointer; font-weight: 700; }
+.console__stdin textarea { margin-top: 0.35rem; min-height: 3rem; }
+.solve-header__info { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 800; }

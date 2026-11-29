@@ -127,7 +127,7 @@ export const courses = [
       "First C programs with blocks: print messages, store data, read it and compute. Six challenges from Easy to Hacker.",
     ),
     schedule: { days: [2, 4], time: "11:30" },
-    studentIds: ["s-pol"],
+    studentIds: ["s-pol", "s-julia", "s-marc", "s-clara"],
   },
 ];
 
@@ -740,3 +740,4 @@ projects.push(
     code: 'let clics = 0;\nfunction clic() {\n  clics++;\n  console.log("Clics: " + clics);\n}\nclic();\nclic();\nclic();\n' },
   { id: "pr-26", courseId: "k-js", ownerId: "s-eric", color: "green", updatedDaysAgo: 1, title: L("Calculadora de propinas", "Calculadora de propines", "Tip calculator"), description: L("Calcula la propina con toFixed(2).", "Calcula la propina amb toFixed(2).", "Works out the tip with toFixed(2)."), code: 'const cuenta = Number(prompt());\nconsole.log("Propina: " + (cuenta * 0.1).toFixed(2));\n' },
 );
+projects.push({ id: "pr-27", courseId: "k-mak", ownerId: "s-oriol", color: "peach", updatedDaysAgo: 2, title: L("Caza el bug del cajero", "Caça el bug del caixer", "Catch the ATM bug"), description: L("Un cajero que da mal el cambio: encuentra el error con el depurador.", "Un caixer que dona malament el canvi: troba l'error amb el depurador.", "An ATM giving wrong change: find the bug with the debugger."), code: C_START });

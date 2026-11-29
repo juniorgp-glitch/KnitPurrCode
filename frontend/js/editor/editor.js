@@ -743,6 +743,13 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
     });
   }
 
+  let blockClipboard = null;
+  function removeLoose(id) {
+    state.loose = state.loose.filter((p) => p.id !== id);
+    if (state.selectedLoose === id) state.selectedLoose = null;
+    renderCanvas();
+  }
+
   // ── yarn threads: tie loose pieces to the program ──
   function findTie(id, x, y) {
     const piece = state.loose.find((p) => p.id === id);
@@ -797,6 +804,17 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
       },
       onMoveProgram: (pos) => {
         state.programPos = pos;
+      },
+      onSelectPiece(id) {
+        state.selectedLoose = id;
+        qsa(".kb-loose", canvas).forEach((el) => el.classList.toggle("is-selected", el.dataset.loose === id));
+      },
+      onDropOnPalette(id, at) {
+        if (!paletteEl) return false;
+        const r = paletteEl.getBoundingClientRect();
+        if (at.x < r.left || at.x > r.right || at.y < r.top || at.y > r.bottom) return false;
+        removeLoose(id);
+        return true;
       },
     });
   }
@@ -860,8 +878,8 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
       state.openCategory = state.openCategory === toggle.dataset.toggleCat ? null : toggle.dataset.toggleCat;
       return renderPalette();
     }
-    const paletteItem = event.target.closest("[data-palette]");
-    if (paletteItem) return insertFromPalette(paletteItem.dataset.palette);
+    // Palette blocks are dragged, not clicked (a click would drop them in the middle of the board)
+    if (event.target.closest("[data-palette]")) return undefined;
     if (!canvas.contains(event.target)) return undefined;
     const btn = event.target.closest("[data-action]");
     if (btn && !state.readonly) return action(btn);
@@ -887,6 +905,33 @@ export function createBlockEditor(container, { lang = "c", code = "", readonly =
       return;
     }
     const inField = event.target.matches("input, textarea, select");
+    // Loose (untied) piece selected: Delete removes it
+    if (!inField && !state.readonly && state.selectedLoose && (event.key === "Delete" || event.key === "Backspace")) {
+      event.preventDefault();
+      removeLoose(state.selectedLoose);
+      return;
+    }
+    // Ctrl+C / Ctrl+V: copy and paste blocks (the code view keeps the normal text copy / paste)
+    if ((event.ctrlKey || event.metaKey) && !inField && !state.readonly && ["c", "v"].includes(event.key.toLowerCase())) {
+      if (event.key.toLowerCase() === "c") {
+        const node = state.selected ? doc.get(state.selected) : null;
+        if (node && !isExpression(node)) {
+          blockClipboard = structuredClone(node);
+          navigator.clipboard?.writeText(snippetOf(node)).catch(() => {});
+          showBanner(t("editor.copied"), "info");
+          setTimeout(() => showBanner(null), 1200);
+        }
+      } else if (blockClipboard) {
+        const copy = cloneWithIds(blockClipboard);
+        const at = insertionPoint("both");
+        if (doc.canHold(at.owner, at.key, copy.type)) {
+          doc.insertStatements(at.owner, at.key, at.index, [copy]);
+          select(copy.id);
+        }
+      }
+      event.preventDefault();
+      return;
+    }
     if ((event.ctrlKey || event.metaKey) && !inField && !state.readonly) {
       if (event.key.toLowerCase() === "z") {
         event.preventDefault();

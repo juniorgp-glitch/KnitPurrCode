@@ -116,15 +116,23 @@ def cout_number(value, vtype: str, precision: int, fixed: bool) -> str:
     return str(value)
 
 
+class InputNeeded(Exception):
+    """The program wants more keyboard input than the student has typed (interactive terminal)."""
+
+
 class InputStream:
     """stdin shared by scanf, getchar, cin and getline (same position, like a real terminal)."""
 
-    def __init__(self, text: str):
+    def __init__(self, text: str, interactive: bool = False):
         self.text = text or ""
         self.pos = 0
         self.failed = False
+        self.interactive = interactive
 
     def at_eof(self) -> bool:
+        if self.pos >= len(self.text) and self.interactive:
+            # Interactive terminal: stop here and ask the student to type the next value
+            raise InputNeeded()
         return self.pos >= len(self.text)
 
     def skip_ws(self) -> None:

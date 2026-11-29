@@ -14,7 +14,7 @@ export function yarnPath(x1, y1, x2, y2) {
   return `M ${x1} ${y1} C ${x1 - 40} ${y1 + sag}, ${x2 - 60} ${y2 + sag * 0.4}, ${x2} ${y2}`;
 }
 
-export function enableYarnBoard({ canvas, isReadonly, getZoom = () => 1, onMovePiece, onMoveProgram, findTie, onTie, onTieFail }) {
+export function enableYarnBoard({ canvas, isReadonly, getZoom = () => 1, onMovePiece, onMoveProgram, findTie, onTie, onTieFail, onSelectPiece, onDropOnPalette }) {
   let active = null;
 
   const board = () => canvas.querySelector(".kb-board");
@@ -50,6 +50,7 @@ export function enableYarnBoard({ canvas, isReadonly, getZoom = () => 1, onMoveP
         active = { type: "thread", id: knot.dataset.knot, from, path, target: null };
         document.body.classList.add("kb-tying");
       } else if (piece) {
+        onSelectPiece?.(piece.dataset.loose);
         active = { type: "move", el: piece, id: piece.dataset.loose, start, x0: piece.offsetLeft, y0: piece.offsetTop };
       } else {
         const prog = canvas.querySelector(".kb-program");
@@ -80,6 +81,7 @@ export function enableYarnBoard({ canvas, isReadonly, getZoom = () => 1, onMoveP
     active.el.style.left = `${x}px`;
     active.el.style.top = `${y}px`;
     active.moved = { x, y };
+    active.over = { x: event.clientX, y: event.clientY };
   });
 
   function finish(cancel) {
@@ -96,6 +98,8 @@ export function enableYarnBoard({ canvas, isReadonly, getZoom = () => 1, onMoveP
       return;
     }
     if (!done.moved || cancel) return;
+    // A loose piece dropped back on the palette is deleted
+    if (done.type === "move" && done.over && onDropOnPalette?.(done.id, done.over)) return;
     if (done.type === "move") onMovePiece(done.id, done.moved);
     else onMoveProgram(done.moved);
   }

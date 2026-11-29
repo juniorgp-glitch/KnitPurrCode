@@ -37,6 +37,7 @@ class RunRequest(BaseModel):
     lang: Literal["c", "cpp", "py", "js"] | None = None
     code: str = Field(max_length=20000)
     stdin: str = Field(default="", max_length=5000)
+    interactive: bool = False
 
 
 class SubmitRequest(BaseModel):

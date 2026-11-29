@@ -8,11 +8,13 @@ export default {
   ws: { nav: { achievements: "Achievements" } },
   tour: { sec_achievements: { title: "Achievements mode", text: "Level up: Easy, Normal, Hard, Extreme, Expert and Hacker, the last one. Pass everything on Hacker (or everything first try) to unlock a colour for your name." } },
   solve: {
+    terminal: "Terminal", terminalInput: "Type a value and press Enter", waitingInput: "The program is waiting for a value: type it in the terminal and press Enter", stdinOptional: "Predefined input (optional)",
     resizeConsole: "Drag to resize the console",
     compileFail: "There's a knot in the code: I've marked it in red.",
     compileFailShort: "There's a knot",
   },
   editor: {
+    copied: "Block copied: paste it with Ctrl+V",
     blocks: {"dynVar": "Variable: name = value", "dynConst": "Constant (const): a value that doesn't change", "dynList": "List of values [1, 2, 3]", "dynText": "Text in quotes", "dynRange": "for … in range: repeat a number of times", "dynForEach": "Walk a list item by item", "dynFunc": "Your own function with one parameter", "dynLen": "Length of a list or text", "dynAppend": "Add an item at the end of the list", "dynPrint": "Print a text on screen", "dynPrintVar": "Print a text and a value", "dynInput": "Read a line from the keyboard (text)", "dynInputNum": "Read a number from the keyboard", "opFloor": "Integer division //"},
     zoom: { label: "Block zoom", in: "Zoom in (Ctrl + wheel)", out: "Zoom out (Ctrl + wheel)", reset: "Back to 100%" },
     syntaxBanner: "There's a knot in the code, on line {line}: {message}. The blocks show the last version without knots.",

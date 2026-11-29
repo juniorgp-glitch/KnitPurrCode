@@ -520,3 +520,5 @@
 .coins-home .card { text-align: center; }
 .coins-home__icon { display: inline-grid; place-items: center; width: 4rem; height: 4rem; margin-bottom: var(--space-2); font-size: 2.4rem; }
 .coins-home__coin { border-color: #e6b93a; box-shadow: 0 0 0 2px rgba(246,196,67,.25); }
+/* Teachers card cat: peeks over the top edge, centred, so it covers neither the badge, the icon nor the text */
+.path-card--featured .peek--top { right: auto; left: 50%; transform: translateX(-50%); top: -5.2rem; width: 5.2rem; }

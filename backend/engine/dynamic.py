@@ -16,6 +16,7 @@ import re
 
 import esprima
 
+from backend.engine.cio import InputNeeded
 from backend.engine.values import RuntimeFault
 
 MAX_STEPS = 300_000
@@ -439,7 +440,10 @@ def unescape(s: str) -> str:
 
 
 class DynInterpreter:
-    def __init__(self, program: dict, lang: str, stdin: str = "", max_steps: int = MAX_STEPS):
+    def __init__(
+        self, program: dict, lang: str, stdin: str = "", max_steps: int = MAX_STEPS, interactive: bool = False
+    ):
+        self.interactive = interactive
         self.program = program
         self.lang = lang
         self.lines = (stdin or "").split("\n")
@@ -774,6 +778,8 @@ class DynInterpreter:
 
     # ── calls ──
     def read_line(self):
+        if self.pos >= len(self.lines) and self.interactive:
+            raise InputNeeded()
         if self.pos >= len(self.lines):
             if self.lang == "js":
                 return None
@@ -980,14 +986,17 @@ class DynInterpreter:
         return result
 
 
-def execute(program: dict, lang: str, stdin: str, max_steps: int = MAX_STEPS) -> dict:
+def execute(program: dict, lang: str, stdin: str, max_steps: int = MAX_STEPS, interactive: bool = False) -> dict:
     import time
 
-    interp = DynInterpreter(program, lang, stdin, max_steps=max_steps)
+    interp = DynInterpreter(program, lang, stdin, max_steps=max_steps, interactive=interactive)
     started = time.perf_counter()
     error = None
+    waiting = False
     try:
         interp.run()
+    except InputNeeded:
+        waiting = True
     except RuntimeFault as fault:
         error = fault.to_dict()
     except (Break_, Continue_):
@@ -1002,6 +1011,7 @@ def execute(program: dict, lang: str, stdin: str, max_steps: int = MAX_STEPS) ->
         "stdout": interp.output,
         "exit_code": 0 if error is None else 1,
         "error": error,
+        "waiting": waiting,
         "steps": interp.steps,
         "ms": round((time.perf_counter() - started) * 1000, 1),
     }

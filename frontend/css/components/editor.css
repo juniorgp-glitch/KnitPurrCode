@@ -767,3 +767,12 @@ body.kb-tying, body.kb-tying * { cursor: crosshair !important; user-select: none
 .code-view__gutter { padding-left: 1rem; }
 .kb-stmt.has-bp::after { content: ""; position: absolute; left: -0.5rem; top: 0.55rem; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: #e53935; box-shadow: 0 0 0 2px #fff; z-index: 3; }
 .kb-stmt.is-exec { outline: 3px solid #ffd23f; outline-offset: 2px; border-radius: 1rem; box-shadow: 0 0 0 7px rgba(255,210,63,.25); }
+
+/* Palette previews are dragged, never edited */
+.kb-palette__item input, .kb-palette__item select, .kb-palette__item button { pointer-events: none; }
+.kb-palette__item { cursor: grab; }
+.kb-loose.is-selected { border-color: #e53935; box-shadow: 0 0 0 3px rgba(229,57,53,.2); }
+.cv-ac { position: absolute; z-index: 5; min-width: 9rem; margin: 0; padding: 0.2rem; list-style: none; border: 1px solid var(--border); border-radius: 0.5rem; background: var(--surface); box-shadow: 0 8px 22px rgba(0,0,0,.18); font: inherit; }
+.cv-ac li { padding: 0.15rem 0.5rem; border-radius: 0.35rem; cursor: pointer; white-space: nowrap; color: var(--text); }
+.cv-ac li.is-active, .cv-ac li:hover { background: color-mix(in srgb, var(--brand-teal) 18%, transparent); }
+.cv-ac li b { color: var(--brand-teal); }

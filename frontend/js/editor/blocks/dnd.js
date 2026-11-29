@@ -101,7 +101,7 @@ export function enableDragAndDrop({ root, canvas, palette, describe, validate, o
     let target = drag.source.kind === "expr" ? findSlotTarget(x, y) : findStackTarget(x, y);
     // Statement blocks from the palette land loose on the board (they are tied later with a yarn
     // thread); blocks of the program dropped on empty board space are untied and left loose.
-    if (drag.source.kind !== "expr" && !target?.trash && (drag.source.palette || !target)) {
+    if (drag.source.kind !== "expr" && !target?.trash && !target) {
       const els = document.elementsFromPoint(x, y);
       if (els.some((el) => el === canvas || canvas.contains(el))) target = { board: { x: x - drag.offsetX, y: y - drag.offsetY } };
     }

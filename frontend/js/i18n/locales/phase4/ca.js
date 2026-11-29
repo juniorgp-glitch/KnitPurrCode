@@ -8,11 +8,13 @@ export default {
   ws: { nav: { achievements: "Assoliments" } },
   tour: { sec_achievements: { title: "Mode assoliments", text: "Puja de nivell: Fàcil, Normal, Difícil, Extrem, Expert i Hacker, l'últim. Supera-ho tot en Hacker (o tot a la primera) per desbloquejar un color per al teu nom." } },
   solve: {
+    terminal: "Terminal", terminalInput: "Escriu un valor i prem Enter", waitingInput: "El programa espera un valor: escriu-lo al terminal i prem Enter", stdinOptional: "Entrada predefinida (opcional)",
     resizeConsole: "Arrossega per canviar la mida de la consola",
     compileFail: "Hi ha un nus al codi: l'he marcat en vermell.",
     compileFailShort: "Hi ha un nus",
   },
   editor: {
+    copied: "Bloc copiat: enganxa'l amb Ctrl+V",
     blocks: {"dynVar": "Variable: nom = valor", "dynConst": "Constant (const): un valor que no canvia", "dynList": "Llista de valors [1, 2, 3]", "dynText": "Text entre cometes", "dynRange": "for … in range: repetir un nombre de vegades", "dynForEach": "Recórrer una llista element a element", "dynFunc": "Funció pròpia amb un paràmetre", "dynLen": "Longitud d'una llista o text", "dynAppend": "Afegir un element al final de la llista", "dynPrint": "Mostrar un text per pantalla", "dynPrintVar": "Mostrar un text i un valor", "dynInput": "Llegir una línia del teclat (text)", "dynInputNum": "Llegir un número del teclat", "opFloor": "Divisió entera //"},
     zoom: { label: "Zoom dels blocs", in: "Apropar (Ctrl + roda)", out: "Allunyar (Ctrl + roda)", reset: "Tornar al 100 %" },
     syntaxBanner: "Hi ha un nus al codi, a la línia {line}: {message}. Els blocs mostren l'última versió sense nusos.",

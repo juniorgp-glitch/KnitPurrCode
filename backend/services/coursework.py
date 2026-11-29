@@ -79,14 +79,16 @@ def _sandbox_lang(slug: str, lang: str | None) -> str:
     return lang
 
 
-def run(user: CurrentUser, slug: str | None, lang: str | None, code: str, stdin: str) -> dict:
+def run(
+    user: CurrentUser, slug: str | None, lang: str | None, code: str, stdin: str, interactive: bool = False
+) -> dict:
     ratelimit.enforce(user.id, "run")
     if slug and not slug.startswith(SANDBOX_PREFIX):
         exercise, _ = exercise_access(user, slug)
         lang = exercise.lang
     else:
         lang = _sandbox_lang(slug or "", lang)
-    result = run_code(code, lang, stdin)
+    result = run_code(code, lang, stdin, interactive=interactive)
     result["unlocked"] = rewards.on_activity(user, compile_ok=result["compile"]["ok"])
     return result
 

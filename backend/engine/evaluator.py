@@ -11,6 +11,7 @@ import time
 
 from backend.engine import dynamic
 from backend.engine.checker import check
+from backend.engine.cio import InputNeeded
 from backend.engine.interpreter import Interpreter
 from backend.engine.lexer import LangError
 from backend.engine.parser import parse_program
@@ -73,15 +74,21 @@ def compile_code(code: str, lang: str) -> dict:
     return {"ok": ok, "program": program, "diagnostics": diagnostics}
 
 
-def execute(program: dict, lang: str, stdin: str, max_steps: int = 300_000) -> dict:
+def execute(program: dict, lang: str, stdin: str, max_steps: int = 300_000, interactive: bool = False) -> dict:
     if lang in DYNAMIC:
-        return dynamic.execute(program, lang, (stdin or "")[:MAX_STDIN_CHARS], max_steps=max_steps)
+        return dynamic.execute(
+            program, lang, (stdin or "")[:MAX_STDIN_CHARS], max_steps=max_steps, interactive=interactive
+        )
     interp = Interpreter(program, lang, (stdin or "")[:MAX_STDIN_CHARS], max_steps=max_steps)
+    interp.input.interactive = interactive
+    waiting = False
     started = time.perf_counter()
     error = None
     exit_code = None
     try:
         exit_code = interp.run()
+    except InputNeeded:
+        waiting = True
     except RuntimeFault as fault:
         error = fault.to_dict()
     except RecursionError:
@@ -92,16 +99,17 @@ def execute(program: dict, lang: str, stdin: str, max_steps: int = 300_000) -> d
         "stdout": interp.output,
         "exit_code": exit_code,
         "error": error,
+        "waiting": waiting,
         "steps": interp.steps,
         "ms": round((time.perf_counter() - started) * 1000, 1),
     }
 
 
-def run_code(code: str, lang: str, stdin: str = "") -> dict:
+def run_code(code: str, lang: str, stdin: str = "", interactive: bool = False) -> dict:
     compiled = compile_code(code, lang)
     result = {"compile": {"ok": compiled["ok"], "diagnostics": compiled["diagnostics"]}, "run": None}
     if compiled["ok"]:
-        result["run"] = execute(compiled["program"], lang, stdin)
+        result["run"] = execute(compiled["program"], lang, stdin, interactive=interactive)
     return result
 
 
