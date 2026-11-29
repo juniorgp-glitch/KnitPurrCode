@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta
+
 from backend.content import catalog
 from backend.core import ratelimit
 from backend.core.errors import ApiError
@@ -11,6 +13,7 @@ from backend.repositories import classrooms as classrooms_repo
 from backend.repositories import coursework as coursework_repo
 from backend.repositories import live as live_repo
 from backend.repositories import profiles as profiles_repo
+from backend.repositories.supabase_client import get_supabase
 from backend.services.coursework import SANDBOX_PREFIX, classroom_access, exercise_access
 from backend.services.users import effective_badge
 
@@ -184,3 +187,45 @@ def student_submissions(user: CurrentUser, course_slug: str, student_slug: str, 
             for r in rows
         ],
     }
+
+
+ONLINE_SECONDS = 45  # the student's editor sends a heartbeat every 15 s
+
+
+def online_now(user: CurrentUser) -> dict:
+    """Students working in the editor right now, in every classroom this teacher teaches."""
+    classrooms = classrooms_repo.for_teacher(user.id)
+    if not classrooms:
+        return {"students": []}
+    by_id = {c["id"]: c for c in classrooms}
+    since = (datetime.now(UTC) - timedelta(seconds=ONLINE_SECONDS)).isoformat()
+    rows = (
+        get_supabase()
+        .table("live_sessions")
+        .select("id, student_id, classroom_id, exercise_slug, updated_at")
+        .in_("classroom_id", list(by_id))
+        .gte("updated_at", since)
+        .order("updated_at", desc=True)
+        .limit(200)
+        .execute()
+        .data
+    )
+    people = {p["id"]: p for p in profiles_repo.by_ids(list({r["student_id"] for r in rows}))}
+    seen, students = set(), []
+    for r in rows:
+        key = (r["student_id"], r["classroom_id"])
+        if key in seen or r["student_id"] not in people:
+            continue
+        seen.add(key)
+        exercise = catalog.get(r["exercise_slug"])
+        students.append(
+            {
+                "student": people[r["student_id"]]["slug"],
+                "name": people[r["student_id"]]["full_name"],
+                "course": by_id[r["classroom_id"]]["slug"],
+                "exercise": r["exercise_slug"],
+                "exerciseTitle": exercise.title if exercise else None,
+                "updatedAt": r["updated_at"],
+            }
+        )
+    return {"students": students}

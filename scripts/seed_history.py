@@ -72,7 +72,6 @@ PLAN = [
     ("s-eric", "eric.mas", ["pc1-temperatura", "pc1-cambio"]),
     ("s-clara", "clara.bosch", ["pc1-hola", "pc1-reloj"]),
     ("s-marc", "marc.riera", ["pc1-ovillos"]),
-    ("s-directo", "alumno.directo", ["viv-ovillos", "viv-temperatura"]),
 ]
 
 

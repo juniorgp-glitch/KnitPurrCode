@@ -146,7 +146,8 @@ export async function initClassroomPage() {
   if (isTeacher) mountOnlineBadge(qs(".ws-header__online", root), { course, onOpen: (id) => ctx.openLive(id) });
 
   let current = null;
-  let pendingLive = null;
+  // ?student=<id> (from the red "Online" button): open that student's screen in the live section
+  let pendingLive = isTeacher ? new URLSearchParams(location.search).get("student") : null;
   let pendingHistory = null;
   function navigate(id) {
     if (location.hash !== `#${id}`) history.pushState(null, "", `#${id}`);

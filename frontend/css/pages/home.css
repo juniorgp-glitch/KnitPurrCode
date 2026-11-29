@@ -507,3 +507,11 @@
 .download-card .btn--outline { --btn-bg: transparent; --btn-fg: #fff; --btn-border: rgba(255, 255, 255, 0.5); }
 .download-card .btn--outline:hover { --btn-bg: rgba(255, 255, 255, 0.12); --btn-fg: #fff; --btn-border: #fff; }
 .download-card small { display: block; margin-top: var(--space-3); opacity: 0.8; }
+
+/* Hero preview: same look as the real editor (yarn strands, braid, kitten with the main yarn ball, knot) */
+.ide__canvas .kb-mini { position: relative; padding-left: 5.4rem; }
+.ide__canvas .kb-mini .kb-cat { left: -0.4rem; top: -0.9rem; }
+.ide__canvas .kb-mini .kb-spool { left: 2.45rem; top: 0.15rem; width: 2.1rem; height: 2.1rem; pointer-events: none; }
+.ide__canvas .kb-mini .kb-badge--knot { margin-left: 0.3rem; }
+.ide__canvas .kb-mini__bug > .kb-c__head { outline: 2px dashed color-mix(in srgb, var(--danger, #c62828) 60%, transparent); outline-offset: 2px; }
+@media (max-width: 560px) { .ide__canvas .kb-mini { padding-left: 4.4rem; } .ide__canvas .kb-mini .kb-cat { transform: scale(.8); transform-origin: left top; } }

@@ -10,6 +10,11 @@ router = APIRouter()
 
 
 # ── teacher ──
+@router.get("/teacher/online")
+def teacher_online(user: TeacherDep) -> dict:
+    return supervision.online_now(user)
+
+
 @router.get("/teacher/classrooms/{course}")
 def classroom_overview(user: TeacherDep, course: str = Path(max_length=20)) -> dict:
     return supervision.overview(user, course)

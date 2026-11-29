@@ -1,19 +1,26 @@
 /**
- * Layer 4: session tokens (Supabase Auth via our backend). Stored in localStorage and refreshed
- * shortly before they expire. Only the backend ever sees the secret key.
+ * Layer 4: session tokens (Supabase Auth via our backend), refreshed shortly before they expire.
+ * Only the backend ever sees the secret key.
+ *
+ * Stored per TAB (sessionStorage), not per browser: each tab is its own session, like another
+ * computer. Two tabs can be signed in as different people (e.g. a teacher and a student) without
+ * one overwriting the other, and a new tab always starts signed out on the home page.
  */
 import { API_BASE_URL, STORAGE_KEYS } from "../config/constants.js";
-import { local } from "../utils/storage.js";
+import { local, session as tabStore } from "../utils/storage.js";
+
+// Sessions saved by older versions in localStorage (shared by every tab) are removed once
+local.remove(STORAGE_KEYS.session);
 
 let refreshing = null;
 
 export function getSession() {
-  return local.get(STORAGE_KEYS.session);
+  return tabStore.get(STORAGE_KEYS.session);
 }
 
 export function setSession(value) {
-  if (value) local.set(STORAGE_KEYS.session, value);
-  else local.remove(STORAGE_KEYS.session);
+  if (value) tabStore.set(STORAGE_KEYS.session, value);
+  else tabStore.remove(STORAGE_KEYS.session);
 }
 
 export function updateStoredUser(user) {

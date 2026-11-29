@@ -1,7 +1,7 @@
 /** Phase 4 strings (teacher assistant, achievements mode, yarn board, integrity). Spanish. */
 export default {
   common: { loadingScreen: "Cargando…" },
-  login: { demoLiveTeacher: "Profe · ve a su alumno en directo", demoLiveStudent: "Alumno · vinculado a Profe en Directo", livePairTitle: "Pareja en directo: profe y alumno vinculados", livePairText: "Entra como «Alumno en Directo» en una ventana (o en otro navegador / dispositivo) y abre un ejercicio del «Aula en directo». En otra, entra como «Profe en Directo»: en el aula aparecerá arriba el botón rojo «En línea»; púlsalo y verás en tiempo real lo que hace el alumno.", demoTech: "Técnico (admin) · incidencias" },
+  login: { livePairTitle: "Supervisión en directo: profe y alumno", livePairText: "Todos los profes ven en directo a sus alumnos. Entra como Aina Costa (alumna) en una pestaña y abre un ejercicio de «Fundamentos de C». En otra pestaña (cada pestaña es una sesión distinta), entra como Marta Vidal (profesora): arriba aparecerá el botón rojo «En línea»; púlsalo y verás la pantalla de Aina en tiempo real.", demoTech: "Técnico (admin) · incidencias" },
   admin: { automatic: "Automática · MichiCode" },
   michi: { suggestions: "Preguntas rápidas", angryTitle: "¡Eso no se hace!" },
   incidents: { categories: { integrity: "Integridad académica (pidió la solución)" } },

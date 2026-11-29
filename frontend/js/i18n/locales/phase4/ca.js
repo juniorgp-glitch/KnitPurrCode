@@ -1,7 +1,7 @@
 /** Phase 4 strings (teacher assistant, achievements mode, yarn board, integrity). Catalan. */
 export default {
   common: { loadingScreen: "Carregant…" },
-  login: { demoLiveTeacher: "Profe · veu el seu alumne en directe", demoLiveStudent: "Alumne · vinculat al Profe en Directo", livePairTitle: "Parella en directe: profe i alumne vinculats", livePairText: "Entra com a «Alumno en Directo» en una finestra (o en un altre navegador / dispositiu) i obre un exercici de l'«Aula en directe». En una altra, entra com a «Profe en Directo»: a l'aula apareixerà a dalt el botó vermell «En línia»; prem-lo i veuràs en temps real el que fa l'alumne.", demoTech: "Tècnic (admin) · incidències" },
+  login: { livePairTitle: "Supervisió en directe: profe i alumne", livePairText: "Tots els profes veuen en directe els seus alumnes. Entra com a Aina Costa (alumna) en una pestanya i obre un exercici de «Fonaments de C». En una altra pestanya (cada pestanya és una sessió diferent), entra com a Marta Vidal (professora): a dalt apareixerà el botó vermell «En línia»; prem-lo i veuràs la pantalla de l'Aina en temps real.", demoTech: "Tècnic (admin) · incidències" },
   admin: { automatic: "Automàtica · MichiCode" },
   michi: { suggestions: "Preguntes ràpides", angryTitle: "Això no es fa!" },
   incidents: { categories: { integrity: "Integritat acadèmica (va demanar la solució)" } },

@@ -5,6 +5,7 @@ import { getCurrentUser } from "../services/auth.service.js";
 import { html, qs, render } from "../utils/dom.js";
 import { LanguageSelect } from "./language-select.js";
 import { Logo, ThemeToggle, TutorialButton, wireShellControls } from "./navbar.js";
+import { mountOnlineGlobal } from "./online-global.js";
 import { mountUserMenu } from "./user-menu.js";
 
 const LINKS = [
@@ -27,6 +28,7 @@ export function mountAppTopbar(container) {
           ${links.map((l) => html`<li><a href="${l.href}" ${l.page === page ? html`aria-current="page"` : ""}>${t(l.key)}</a></li>`)}
         </ul>
         <div class="navbar__actions">
+          ${getCurrentUser()?.role === "teacher" ? html`<div class="ws-header__online navbar__online" aria-live="polite"></div>` : ""}
           ${TutorialButton()}
           ${LanguageSelect()}
           ${ThemeToggle()}
@@ -36,6 +38,8 @@ export function mountAppTopbar(container) {
     </header>`,
   );
   mountUserMenu(qs(".navbar__account", container));
+  const onlineEl = qs(".navbar__online", container);
+  if (onlineEl) mountOnlineGlobal(onlineEl);
   wireShellControls(container);
   const header = qs(".navbar", container);
   const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 8);

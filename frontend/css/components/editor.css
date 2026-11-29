@@ -722,3 +722,5 @@ body.kb-tying, body.kb-tying * { cursor: crosshair !important; user-select: none
 @keyframes cat-tail { from { transform: rotate(-8deg); } to { transform: rotate(10deg); } }
 @keyframes spool-hit { 0%, 48%, 100% { transform: translateX(0) rotate(0); } 56% { transform: translateX(5px) rotate(40deg); } 70% { transform: translateX(-2px) rotate(-12deg); } 82% { transform: translateX(0) rotate(0); } }
 @media (prefers-reduced-motion: reduce) { .kb-cat__paw, .kb-cat__head, .kb-cat__tail, .kb-spool > span { animation: none; } }
+/* C-shaped blocks (loops, if, functions) have no border of their own: same strand position */
+.kb-c__mouth > .kb-stack > .kb-stmt.kb-c::before { left: -24px; width: 24px; background-size: 15px 4px, 10px 100%, 10px 100%; background-position: 9px 50%, 0 0, 0 0; }

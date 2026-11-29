@@ -10,8 +10,6 @@ import { html, qs, render } from "../utils/dom.js";
 import { platformEmail, required } from "../utils/validation.js";
 
 const DEMO_ACCOUNTS = [
-  { name: "Profe en Directo", email: "profe.directo@knitpurrcode.com", roleKey: "login.demoLiveTeacher", center: "Escola Teixidors del Codi", live: true },
-  { name: "Alumno en Directo", email: "alumno.directo@knitpurrcode.com", roleKey: "login.demoLiveStudent", center: "Escola Teixidors del Codi", live: true },
   { name: "Aina Costa Ribas", email: "aina.costa@knitpurrcode.com", roleKey: "login.demoStudent", center: "Escola Teixidors del Codi" },
   { name: "Marta Vidal Puig", email: "marta.vidal@knitpurrcode.com", roleKey: "login.demoTeacher", center: "Escola Teixidors del Codi" },
   { name: "Laura Ferrer Soler", email: "laura.ferrer@knitpurrcode.com", roleKey: "login.demoTeacher", center: "Acadèmia Cabdell" },

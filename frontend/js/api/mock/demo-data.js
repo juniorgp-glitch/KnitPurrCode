@@ -39,8 +39,6 @@ export const users = [
   user("s-hugo", "Hugo Martín Gil", "hugo.martin", "student", "c-cabd"),
   user("s-lucia", "Lucía Romero Vega", "lucia.romero", "student", "c-cabd"),
   user("s-oriol", "Oriol Pons Ferré", "oriol.pons", "student", "c-fila"),
-  user("t-directo", "Profe en Directo", "profe.directo", "teacher", "c-teix", "Cuenta de demo para ver en tiempo real a su alumno."),
-  user("s-directo", "Alumno en Directo", "alumno.directo", "student", "c-teix", "Cuenta de demo vinculada a «Profe en Directo»."),
 ];
 
 /** schedule.days: ISO weekday numbers (1 = Monday). language: "c" | "cpp" (block editor + compiler). */
@@ -116,18 +114,6 @@ export const courses = [
     ),
     schedule: { days: [5], time: "09:00" },
     studentIds: ["s-oriol"],
-  },
-  {
-    id: "k-vivo", centerId: "c-teix", teacherId: "t-directo", color: "peach", language: "c",
-    name: L("Aula en directo · C", "Aula en directe · C", "Live classroom · C"),
-    concept: L("Supervisión en tiempo real", "Supervisió en temps real", "Real-time supervision"),
-    description: L(
-      "Aula de demostración: el profe ve en tiempo real lo que hace su alumno en el editor (botón rojo «En línea»).",
-      "Aula de demostració: el profe veu en temps real el que fa el seu alumne a l'editor (botó vermell «En línia»).",
-      "Demo classroom: the teacher sees in real time what their student does in the editor (red “Online” button).",
-    ),
-    schedule: { days: [2, 4], time: "12:00" },
-    studentIds: ["s-directo"],
   },
 ];
 

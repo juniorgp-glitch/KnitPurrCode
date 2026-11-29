@@ -1,7 +1,7 @@
 /** Phase 4 strings (teacher assistant, achievements mode, yarn board, integrity). English. */
 export default {
   common: { loadingScreen: "Loading…" },
-  login: { demoLiveTeacher: "Teacher · watches their student live", demoLiveStudent: "Student · linked to Profe en Directo", livePairTitle: "Live pair: linked teacher and student", livePairText: "Sign in as “Alumno en Directo” in one window (or another browser / device) and open an exercise of the “Live classroom”. In another, sign in as “Profe en Directo”: the red “Online” button appears at the top of the classroom; click it to watch what the student does in real time.", demoTech: "Technician (admin) · issues" },
+  login: { livePairTitle: "Live supervision: teacher and student", livePairText: "Every teacher can watch their students live. Sign in as Aina Costa (student) in one tab and open an exercise of “C fundamentals”. In another tab (each tab is a separate session), sign in as Marta Vidal (teacher): the red “Online” button appears at the top; click it to watch Aina's screen in real time.", demoTech: "Technician (admin) · issues" },
   admin: { automatic: "Automatic · MichiCode" },
   michi: { suggestions: "Quick questions", angryTitle: "That's not allowed!" },
   incidents: { categories: { integrity: "Academic integrity (asked for the solution)" } },
