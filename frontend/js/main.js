@@ -30,6 +30,7 @@ import { initProfilePage } from "./pages/profile.page.js";
 import { initRegisterPage } from "./pages/register.page.js";
 import { initSettingsPage } from "./pages/settings.page.js";
 import { initShopPage } from "./pages/shop.page.js";
+import { initTutorialPage } from "./pages/tutorial.page.js";
 import { initSolvePage } from "./pages/solve.page.js";
 import { toast } from "./components/toast.js";
 import { initAdminPage } from "./pages/admin.page.js";
@@ -48,6 +49,7 @@ const pages = {
   solve: initSolvePage,
   admin: initAdminPage,
   shop: initShopPage,
+  tutorial: initTutorialPage,
 };
 
 // Newly unlocked achievements (any API response can report them): celebrate with a toast

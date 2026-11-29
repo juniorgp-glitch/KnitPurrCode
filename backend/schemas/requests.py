@@ -102,3 +102,8 @@ class BuyRequest(BaseModel):
 class EquipRequest(BaseModel):
     slot: Literal["name", "title", "frame"]
     item: str | None = Field(default=None, max_length=40, pattern=r"^[a-z0-9_-]+$")
+
+
+class TutorialRun(BaseModel):
+    code: str = Field(max_length=4000)
+    stdin: str = Field(default="", max_length=500)

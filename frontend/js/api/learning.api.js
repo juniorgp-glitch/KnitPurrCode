@@ -13,3 +13,4 @@ export const myProgress = () => apiGet("/me/progress");
 export const mySubmissions = (slug) => apiGet(`/me/submissions${slug ? `?exercise=${encodeURIComponent(slug)}` : ""}`);
 export const submission = (id) => apiGet(`/submissions/${Number(id)}`);
 export const tutorIntegrity = (payload) => apiPost("/tutor/integrity", payload);
+export const tutorialRun = (payload) => apiPost("/tutorial/run", payload, { auth: false });

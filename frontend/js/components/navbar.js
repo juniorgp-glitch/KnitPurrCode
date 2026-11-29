@@ -54,6 +54,7 @@ export function mountNavbar(container) {
           ${LINKS.map((l) => html`<li><a href="${l.href}">${t(l.key)}</a></li>`)}
         </ul>
         <div class="navbar__actions">
+          <a class="run-test run-test--sm" href="${ROUTES.tutorial}" title="${t("tutorialRun.cta")}"><span class="run-test__dot" aria-hidden="true"></span><span class="run-test__label">RUN A TEST</span></a>
           ${TutorialButton()}
           ${LanguageSelect()}
           ${ThemeToggle()}

@@ -4,6 +4,7 @@ import { toast } from "../components/toast.js";
 import { icon } from "../components/icons.js";
 import { hideLoadingScreen, showLoadingScreen } from "../components/yarn-loader.js";
 import { Avatar } from "../components/ui.js";
+import { tutorialComplete } from "../api/rewards.api.js";
 import { t } from "../i18n/index.js";
 import { errorMessage, getCurrentUser, homeFor, login, safeNextUrl } from "../services/auth.service.js";
 import { html, qs, render } from "../utils/dom.js";
@@ -45,6 +46,8 @@ export function initLoginPage() {
     await withBusy(submit, t("login.entering"), async () => {
       try {
         const user = await login(email, password);
+        // Coming from the "Run a test" tutorial: it counts as completed now that there is an account
+        if (new URLSearchParams(location.search).get("tutorial") === "done") await tutorialComplete().catch(() => {});
         toast(t("login.welcome", { name: user.name.split(" ")[0] }));
         location.assign(safeNextUrl(homeFor(user)));
       } catch (error) {

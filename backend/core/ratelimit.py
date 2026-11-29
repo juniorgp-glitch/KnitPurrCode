@@ -12,7 +12,15 @@ LIMITS = {
     "tutor_day": (86400, 150),
     "incident": (3600, 10),
     "review": (86400, 5),
+    "guest_run": (60, 20),  # tutorial runs per minute and IP (no account needed)
 }
+
+
+def enforce_guest(ip: str, bucket: str) -> None:
+    """Same counters for visitors without an account, keyed by a stable id derived from the IP."""
+    import uuid
+
+    enforce(str(uuid.uuid5(uuid.NAMESPACE_URL, f"kpc-guest:{ip}")), bucket)
 
 
 def enforce(user_id: str, bucket: str) -> None:

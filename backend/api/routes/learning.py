@@ -1,9 +1,19 @@
 """Exercises, running code, graded submissions, live sync and MichiCode."""
 
-from fastapi import APIRouter, Path, Query
+from fastapi import APIRouter, Path, Query, Request
 
+from backend.core import ratelimit
 from backend.core.security import UserDep
-from backend.schemas.requests import IntegrityCheck, LivePush, RunReport, RunRequest, SubmitRequest, TutorRequest
+from backend.engine import run_code
+from backend.schemas.requests import (
+    IntegrityCheck,
+    LivePush,
+    RunReport,
+    RunRequest,
+    SubmitRequest,
+    TutorialRun,
+    TutorRequest,
+)
 from backend.services import coursework, supervision, tutor
 
 router = APIRouter()
@@ -56,3 +66,15 @@ def tutor_integrity(body: IntegrityCheck, user: UserDep) -> dict:
 @router.get("/tutor/history")
 def tutor_history(user: UserDep, exercise: str = Query(max_length=80)) -> list[dict]:
     return tutor.history(user, exercise)
+
+
+@router.post("/tutorial/run")
+def tutorial_run(body: TutorialRun, request: Request) -> dict:
+    """The "Run a test" tutorial works without an account: C only, small programs, rate-limited per IP."""
+    ip = (
+        (request.headers.get("x-forwarded-for") or (request.client.host if request.client else ""))
+        .split(",")[0]
+        .strip()
+    )
+    ratelimit.enforce_guest(ip or "unknown", "guest_run")
+    return run_code(body.code, "c", body.stdin)
