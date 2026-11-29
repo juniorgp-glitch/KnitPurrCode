@@ -76,7 +76,12 @@ export function createCoach({ onSkip } = {}) {
           [clampX(r.left + 16), clampY(r.bottom - bh - 16)],
           [clampX(r.left + 16), clampY(r.top + 16)],
         ];
-        const corner = corners.find(([x, y]) => free(x, y)) ?? corners[0];
+        let corner = corners.find(([x, y]) => free(x, y));
+        // No free corner: any free spot inside the lit area (e.g. between the program and the loose block)
+        for (let y = r.top + 16; !corner && y + bh <= r.bottom - 8; y += 20) {
+          for (let x = r.right - bw - 16; !corner && x >= r.left + 16; x -= 30) if (free(x, y)) corner = [x, y];
+        }
+        corner ??= corners[0];
         options.unshift({ ok: true, x: corner[0], y: corner[1] });
       }
       const best = options.find((o) => o.ok);
