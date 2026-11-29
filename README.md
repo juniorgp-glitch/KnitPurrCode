@@ -36,6 +36,36 @@ Browser (vanilla JS, ES modules) ──HTTP──▶ FastAPI on Vercel ──▶
 - **Grading:** reference solutions live only on the server; expected outputs are computed from them and hidden tests never reach the browser.
 - **Security:** moderation of names and texts (insults, slurs, impersonation; HTML / script stripped), AI guard against prompt injection and harmful requests with output checks, rate limits stored in Postgres, Content-Security-Policy and hardening headers, parameterised queries only.
 
+### Backend architecture
+```mermaid
+flowchart LR
+  subgraph Browser["🌐 Browser · vanilla JS"]
+    S["👩‍🎓 Student<br/>yarn block editor"]
+    T["👩‍🏫 Teacher<br/>live mirror · versions"]
+  end
+  subgraph API["⚡ FastAPI on Vercel · backend/"]
+    R["api/routes<br/>auth · learning · supervision"]
+    SV["services<br/>coursework · supervision · tutor<br/>moderation · integrity · rewards"]
+    E["engine<br/>C/C++ lexer · parser · interpreter<br/>Python / JS parser · sandbox · debugger"]
+    RP["repositories"]
+  end
+  subgraph DB["🗄️ Supabase"]
+    PG[("Postgres + RLS<br/>live_sessions · submissions")]
+    RT["Realtime"]
+    AU["Auth"]
+  end
+  AI["🤖 OpenAI<br/>(optional)"]
+  S -- "POST /api/live · /run · /submit" --> R
+  T -- "GET /api/teacher/*" --> R
+  R --> SV
+  SV --> E
+  SV --> RP
+  SV -- "guarded tutor" --> AI
+  RP --> PG
+  R --> AU
+  PG --> RT
+  RT -- "WebSocket · only that class's teacher" --> T
+```
 ### Demo accounts (password `Demo1234`)
 | Role | Account |
 |---|---|
