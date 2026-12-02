@@ -102,7 +102,7 @@ def _teacher_classroom(user: CurrentUser, course_slug: str) -> dict:
     classroom = classrooms_repo.by_slug(course_slug)
     if not classroom:
         raise ApiError(404, "classroom_not_found")
-    if not (user.is_admin or classroom["teacher_id"] == user.id):
+    if not (user.is_admin or classrooms_repo.is_teacher(classroom, user.id)):
         raise ApiError(403, "classroom_forbidden")
     return classroom
 
@@ -162,7 +162,7 @@ def session_detail(user: CurrentUser, session_id: str) -> dict:
         raise ApiError(404, "not_found")
     if session["student_id"] != user.id:
         rows = classrooms_repo.by_id(session["classroom_id"])
-        if not (user.is_admin or (rows and rows["teacher_id"] == user.id)):
+        if not (user.is_admin or (rows and classrooms_repo.is_teacher(rows, user.id))):
             raise ApiError(403, "forbidden")
     person = (profiles_repo.by_ids([session["student_id"]]) or [{}])[0]
     return {

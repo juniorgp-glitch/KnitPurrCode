@@ -11,10 +11,17 @@ function withDueDate(activity) {
   return { ...activity, dueAt: due.toISOString() };
 }
 
+/**
+ * Every class has at least one teacher: its main teacher plus every teacher of the same school
+ * (mirrors the classroom_teachers table), so any exercise a student does can be watched live.
+ */
+export const teachesCourse = (course, user) =>
+  course.teacherId === user.id || (user.role === "teacher" && Boolean(user.centerId) && user.centerId === course.centerId);
+
 export async function listCoursesForUser(user) {
   await delay();
   return getDb()
-    .courses.filter((c) => (user.role === "teacher" ? c.teacherId === user.id : c.studentIds.includes(user.id)))
+    .courses.filter((c) => (user.role === "teacher" ? teachesCourse(c, user) : c.studentIds.includes(user.id)))
     .map((c) => ({ ...c }));
 }
 
@@ -22,7 +29,7 @@ export async function getCourse(courseId, user) {
   await delay(150);
   const course = getDb().courses.find((c) => c.id === courseId);
   if (!course) throw new MockApiError("classroom_not_found");
-  const allowed = course.teacherId === user.id || course.studentIds.includes(user.id);
+  const allowed = teachesCourse(course, user) || course.studentIds.includes(user.id);
   if (!allowed) throw new MockApiError("classroom_forbidden");
   return { ...course };
 }

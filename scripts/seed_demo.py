@@ -179,7 +179,25 @@ def main() -> None:
         ).execute()
         print("classroom", slug, len(students))
 
+    assign_school_teachers(db)
     print("done")
+
+
+def assign_school_teachers(db) -> None:
+    """Every class: its main teacher plus every teacher of its school (the DB triggers keep this
+    up to date; done here too so a re-seed always leaves it complete). Fails if a class has none."""
+    teachers = db.table("profiles").select("id, organization_id").eq("role", "teacher").execute().data
+    rows = []
+    for c in db.table("classrooms").select("id, slug, teacher_id, organization_id").execute().data:
+        assigned = {c["teacher_id"]} | {t["id"] for t in teachers if t["organization_id"] == c["organization_id"]}
+        rows += [{"classroom_id": c["id"], "teacher_id": t} for t in assigned]
+        print("teachers", c["slug"], len(assigned))
+    if rows:
+        db.table("classroom_teachers").upsert(rows, on_conflict="classroom_id,teacher_id").execute()
+    covered = {r["classroom_id"] for r in db.table("classroom_teachers").select("classroom_id").execute().data}
+    missing = [c["slug"] for c in db.table("classrooms").select("id, slug").execute().data if c["id"] not in covered]
+    if missing:
+        sys.exit(f"classes without a teacher: {missing}")
 
 
 if __name__ == "__main__":

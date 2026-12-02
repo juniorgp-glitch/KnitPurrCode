@@ -49,15 +49,35 @@ def for_student(student_id: str) -> list[dict]:
     return [r["classrooms"] for r in rows if r.get("classrooms")]
 
 
-def for_teacher(teacher_id: str) -> list[dict]:
-    return (
+def teacher_ids(classroom: dict) -> set[str]:
+    """Every teacher assigned to the classroom: its main teacher plus the teachers of its school."""
+    rows = (
         get_supabase()
-        .table("classrooms")
-        .select("id, slug, teacher_id, language")
-        .eq("teacher_id", teacher_id)
+        .table("classroom_teachers")
+        .select("teacher_id")
+        .eq("classroom_id", classroom["id"])
         .execute()
         .data
     )
+    return {classroom["teacher_id"], *(r["teacher_id"] for r in rows)}
+
+
+def is_teacher(classroom: dict, teacher_id: str) -> bool:
+    return classroom["teacher_id"] == teacher_id or teacher_id in teacher_ids(classroom)
+
+
+def for_teacher(teacher_id: str) -> list[dict]:
+    """Classrooms the teacher owns or is assigned to."""
+    db = get_supabase()
+    assigned = [
+        r["classroom_id"]
+        for r in db.table("classroom_teachers").select("classroom_id").eq("teacher_id", teacher_id).execute().data
+    ]
+    owned = db.table("classrooms").select("id, slug, teacher_id, language").eq("teacher_id", teacher_id).execute().data
+    extra = [i for i in assigned if i not in {c["id"] for c in owned}]
+    if extra:
+        owned += db.table("classrooms").select("id, slug, teacher_id, language").in_("id", extra).execute().data
+    return owned
 
 
 def by_id(classroom_id: str | None) -> dict | None:

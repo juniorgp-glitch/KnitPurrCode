@@ -23,7 +23,7 @@ def classroom_access(user: CurrentUser, course_slug: str) -> dict:
     classroom = classrooms_repo.by_slug(course_slug)
     if not classroom:
         raise ApiError(404, "classroom_not_found")
-    if user.is_admin or classroom["teacher_id"] == user.id:
+    if user.is_admin or (user.role == "teacher" and classrooms_repo.is_teacher(classroom, user.id)):
         return classroom
     if user.role == "student" and classrooms_repo.is_member(classroom["id"], user.id):
         return classroom
@@ -236,6 +236,6 @@ def submission_detail(user: CurrentUser, submission_id: int) -> dict:
         raise ApiError(404, "not_found")
     if row["student_id"] != user.id:
         classroom = classrooms_repo.by_id(row.get("classroom_id"))
-        if not (user.is_admin or (classroom and classroom["teacher_id"] == user.id)):
+        if not (user.is_admin or (classroom and classrooms_repo.is_teacher(classroom, user.id))):
             raise ApiError(403, "forbidden")
     return _submission_view(row, full=True)
