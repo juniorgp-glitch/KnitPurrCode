@@ -41,11 +41,26 @@ function ensureScreen() {
 /** Show the full-screen loader (MichiCode + rolling yarn) with a message. */
 export function showLoadingScreen(message = "", { instant = false } = {}) {
   const el = ensureScreen();
-  render(el, html`<div class="loading-screen__card">
-    <img class="loading-screen__cat" src="${MASCOT.normal}" alt="" width="640" height="726">
-    ${YarnRoller()}
-    ${message ? html`<p class="loading-screen__text">${message}</p>` : ""}
-  </div>`);
+  const card = el.querySelector(".loading-screen__card");
+  if (card) {
+    // Already on screen (the page's own loader, or shown before): only update the text. Rebuilding
+    // it would recreate the cat image (a blank frame while it decodes) and restart the yarn ball,
+    // so the loading screen would seem to blink right after the page starts
+    let text = card.querySelector(".loading-screen__text");
+    if (message && !text) {
+      text = document.createElement("p");
+      text.className = "loading-screen__text";
+      card.append(text);
+    }
+    if (text && message) text.textContent = message;
+    else text?.remove();
+  } else {
+    render(el, html`<div class="loading-screen__card">
+      <img class="loading-screen__cat" src="${MASCOT.normal}" alt="" width="640" height="726">
+      ${YarnRoller()}
+      ${message ? html`<p class="loading-screen__text">${message}</p>` : ""}
+    </div>`);
+  }
   el.hidden = false;
   shownAt = performance.now();
   if (instant) el.classList.add("is-visible", "is-instant"); // page start: no fade-in, no blank flash
