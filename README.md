@@ -6,6 +6,11 @@
 
 🌐 **Live:** https://knitpurrcode.vercel.app · 🏆 HackEPS 2026 · JetBrains challenge "No code / Low code"
 
+<a href="docs/media/knitpurrcode-demo.mp4"><img src="docs/media/demo-poster.jpg" alt="KnitPurrCode demo video: the block editor, MichiCode, the teacher's live view, the debugger and versions" width="760"></a>
+
+**▶ [Watch the demo video (1:41)](docs/media/knitpurrcode-demo.mp4)** · the block editor, MichiCode, the teacher's live view, the debugger and git-style versions, recorded on the real app.<br>
+<sub>Music: an original track synthesized for this video, free to reuse.</sub>
+
 [English](#-english) · [Español](#-español) · [Català](#-català)
 
 </div>
@@ -102,6 +107,8 @@ We built KnitPurrCode in **PyCharm with JetBrains Air**, running AI coding agent
 
 ## 🇪🇸 Español
 
+▶ **[Vídeo de demostración (1:41)](docs/media/knitpurrcode-demo.mp4)**: editor de bloques, MichiCode, el profe en directo, depurador y versiones, grabado en la app real.
+
 ### La idea
 KnitPurrCode es un aula virtual (tipo Moodle) donde alumnos de ESO, Bachillerato y FP aprenden a programar con **bloques en forma de hilo de lana** que son, en todo momento, código real. El profesor está **dentro del proceso**: ve la pantalla de cada alumno en directo, compara cada versión entregada como en git y tiene un asistente con los datos reales de su clase. Nuestro tutor de IA, **MichiCode**, un gato que teje, **enseña sin resolver**.
 
@@ -132,6 +139,8 @@ Profesoras: `marta.vidal@knitpurrcode.com`, `nuria.soler@knitpurrcode.com` · Al
 ---
 
 ## 🇦🇩 Català
+
+▶ **[Vídeo de demostració (1:41)](docs/media/knitpurrcode-demo.mp4)**: editor de blocs, MichiCode, el professorat en directe, depurador i versions, gravat a l'app real.
 
 ### La idea
 KnitPurrCode és una aula virtual (tipus Moodle) on alumnes d'ESO, Batxillerat i FP aprenen a programar amb **blocs en forma de fil de llana** que són, en tot moment, codi real. El professor és **dins del procés**: veu la pantalla de cada alumne en directe, compara cada versió lliurada com a git i té un assistent amb les dades reals de la seva classe. El nostre tutor d'IA, **MichiCode**, un gat que teixeix, **ensenya sense resoldre**.
