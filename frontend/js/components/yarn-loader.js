@@ -77,10 +77,24 @@ export function hideLoadingScreenWhenReady(minMs = 400) {
     const check = () => {
       const busy = document.querySelector(".section-loading:not(.loading-screen *)");
       if (busy && performance.now() - start < 10000) setTimeout(check, 120);
-      else hideLoadingScreen(minMs).then(resolve);
+      else afterSettled(() => hideLoadingScreen(minMs).then(resolve));
     };
     check();
   });
+}
+
+/**
+ * Runs `fn` once the page under the loader has been laid out and painted and the browser is idle.
+ * Heavy pages (the block editor) keep the main thread busy for a while after they render; fading
+ * out during that work drops the fade's frames and the loading screen looks cut off.
+ */
+function afterSettled(fn) {
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      if ("requestIdleCallback" in window) requestIdleCallback(() => fn(), { timeout: 600 });
+      else setTimeout(fn, 50);
+    }),
+  );
 }
 
 /** Hide it (kept on screen at least `minMs` so it never flickers). */

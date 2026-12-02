@@ -192,8 +192,14 @@
   background: var(--bg);
   opacity: 0;
   transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* Own compositor layer: the fade keeps running smoothly even while the page underneath is busy */
+  will-change: opacity;
 }
 .loading-screen.is-visible { opacity: 1; }
+/* While the loading screen is up, the page building underneath must not show scrollbars: they
+   would pop up over the loader for an instant and shift it (heavy pages like the block editor are
+   briefly larger than the window while they are laid out) */
+html:has(.loading-screen:not([hidden])) { overflow: hidden; }
 .loading-screen__card { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; transform: translateY(10px); transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
 .loading-screen.is-visible .loading-screen__card { transform: none; }
 .loading-screen__cat { width: min(11rem, 45vw); height: auto; }
