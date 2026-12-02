@@ -488,6 +488,9 @@ body.kb-dragging * { cursor: grabbing !important; user-select: none; }
   border: 0;
 }
 .code-view__highlight { position: absolute; inset: 0 auto auto 0; min-width: 100%; pointer-events: none; color: var(--text); }
+/* The browser gives <code> its own "monospace" font; it must use exactly the textarea's font,
+   otherwise the highlighted text and the caret drift apart along the line */
+.code-view__highlight code { font: inherit; letter-spacing: inherit; }
 .code-view__input {
   position: relative;
   display: block;
